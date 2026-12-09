@@ -509,26 +509,6 @@ export const getStockLargeExecutionCountTopResponseSchema = z
 
 // ── getStockCreditBalanceTop: Stock Credit Balance Top ──
 
-export const getStockCreditBalanceTopItemSchema = z
-  .object({
-    mksc_shrn_iscd: s(),
-    hts_kor_isnm: s(),
-    stck_prpr: s(),
-    prdy_vrss: s(),
-    prdy_vrss_sign: s(),
-    prdy_ctrt: s(),
-    acml_vol: s(),
-    acml_tr_pbmn: s(),
-    ssts_cntg_qty: s(),
-    ssts_vol_rlim: s(),
-    ssts_tr_pbmn: s(),
-    ssts_tr_pbmn_rlim: s(),
-    stnd_date1: s(),
-    stnd_date2: s(),
-    avrg_prc: s(),
-  })
-  .passthrough();
-
 export const getStockCreditBalanceTopOutput1ItemSchema = z
   .object({
     bstp_cls_code: s(),

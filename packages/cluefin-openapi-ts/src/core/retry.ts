@@ -1,7 +1,5 @@
 import type { RetryOptions } from './types.js';
 
-export const isRetryableStatus = (status: number): boolean => status === 429 || (status >= 500 && status <= 599);
-
 export const isRetryableError = (error: unknown): boolean => {
   if (!(error instanceof Error)) {
     return false;

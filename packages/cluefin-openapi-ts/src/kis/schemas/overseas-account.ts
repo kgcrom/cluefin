@@ -437,39 +437,6 @@ export const getBalanceBySettlementResponseSchema = z
 
 // ── getDailyTransactionHistory: Daily Transaction History ──
 
-export const getDailyTransactionHistoryItemSchema = z
-  .object({
-    trad_dt: s(),
-    sttl_dt: s(),
-    sll_buy_dvsn_cd: s(),
-    sll_buy_dvsn_name: s(),
-    pdno: s(),
-    ovrs_item_name: s(),
-    ccld_qty: s(),
-    amt_unit_ccld_qty: s(),
-    ft_ccld_unpr2: s(),
-    ovrs_stck_ccld_unpr: s(),
-    tr_frcr_amt2: s(),
-    tr_amt: s(),
-    frcr_excc_amt_1: s(),
-    wcrc_excc_amt: s(),
-    dmst_frcr_fee1: s(),
-    frcr_fee1: s(),
-    dmst_wcrc_fee: s(),
-    ovrs_wcrc_fee: s(),
-    crcy_cd: s(),
-    std_pdno: s(),
-    erlm_exrt: s(),
-    loan_dvsn_cd: s(),
-    loan_dvsn_name: s(),
-    output2: s(),
-    frcr_buy_amt_smtl: s(),
-    frcr_sll_amt_smtl: s(),
-    dmst_fee_smtl: s(),
-    ovrs_fee_smtl: s(),
-  })
-  .passthrough();
-
 export const getDailyTransactionHistoryOutput1ItemSchema = z
   .object({
     trad_dt: s(),
@@ -518,25 +485,6 @@ export const getDailyTransactionHistoryResponseSchema = z
   .passthrough();
 
 // ── getPeriodProfitLoss: Period Profit Loss ──
-
-export const getPeriodProfitLossOutputItemSchema = z
-  .object({
-    trad_day: s(),
-    ovrs_pdno: s(),
-    ovrs_item_name: s(),
-    slcl_qty: s(),
-    pchs_avg_pric: s(),
-    frcr_pchs_amt1: s(),
-    avg_sll_unpr: s(),
-    frcr_sll_amt_smtl1: s(),
-    stck_sll_tlex: s(),
-    ovrs_rlzt_pfls_amt: s(),
-    pftrt: s(),
-    exrt: s(),
-    ovrs_excg_cd: s(),
-    frst_bltn_exrt: s(),
-  })
-  .passthrough();
 
 export const getPeriodProfitLossOutput2ItemSchema = z
   .object({
@@ -673,24 +621,6 @@ export const getLimitOrderExecutionHistoryOutput1ItemSchema = z
     ft_ccld_qty: z.string().optional(),
     ft_ccld_unpr3: s(),
     ft_ccld_amt3: z.string().optional(),
-  })
-  .passthrough();
-
-export const getLimitOrderExecutionHistoryOutput3ItemSchema = z
-  .object({
-    odno: s(),
-    trad_dvsn_name: s(),
-    pdno: s(),
-    item_name: s(),
-    ft_ord_qty: s(),
-    ft_ord_unpr3: s(),
-    ord_tmd: s(),
-    splt_buy_attr_name: s(),
-    ft_ccld_qty: s(),
-    tr_crcy: s(),
-    ft_ccld_unpr3: s(),
-    ft_ccld_amt3: s(),
-    ccld_cnt: s(),
   })
   .passthrough();
 
