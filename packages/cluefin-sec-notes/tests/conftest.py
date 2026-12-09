@@ -130,14 +130,12 @@ STATEMENTS = (
 MDNA = "".join(f"<div>Results of operations paragraph {row}: revenue grew in the period.</div>" for row in range(60))
 
 
-def body(items=TOC_ITEMS, *, anchored=True, page_header=False) -> str:
+def body(items=TOC_ITEMS, *, anchored=True) -> str:
     parts = []
     for _part, number, title in items:
         anchor = f'<div id="{anchor_id(number)}"></div>' if anchored else ""
-        header = '<div><a href="#toc">Table of Contents</a></div>' if page_header else ""
         parts.append(
             '<hr style="page-break-after:always"/>'
-            + header
             + anchor
             + f'<div style="font-weight:700">Item {number}. {title}</div>'
             + f"<div>Body of item {number}.</div>"

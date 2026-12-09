@@ -154,9 +154,6 @@ class PageIndex:
         positions = self._positions.get(normalize_label(label), [])
         return positions[0] if len(positions) == 1 else None
 
-    def is_ambiguous(self, label: str) -> bool:
-        return len(self._positions.get(normalize_label(label), [])) > 1
-
     def ranges(self, spans: Sequence[tuple[str, str]]) -> tuple[tuple[tuple[int, int], ...], tuple[str, ...]]:
         """쪽 쌍들을 블록 구간들로. `(구간들, 못 푼 쪽 쌍 표기)`. 이어지거나 겹치는 구간은 합친다."""
         found: list[tuple[int, int]] = []

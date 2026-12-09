@@ -8,7 +8,6 @@ These tests require valid API credentials in environment variables:
 Run with: uv run pytest packages/cluefin-openapi/tests/kis/test_overseas_market_analysis_integration.py -v -m integration
 """
 
-import time
 from datetime import datetime, timedelta
 
 import pytest
@@ -34,23 +33,6 @@ def date_range():
     end_dt = datetime.now().strftime("%Y%m%d")
     start_dt = (datetime.now() - timedelta(days=90)).strftime("%Y%m%d")  # 3 months ago
     return start_dt, end_dt
-
-
-def handle_api_error(func):
-    """Decorator to handle API errors and skip tests if endpoint not available."""
-
-    def wrapper(*args, **kwargs):
-        time.sleep(1)  # Rate limiting
-        try:
-            return func(*args, **kwargs)
-        except Exception as e:
-            # Skip if API endpoint not available (404) or returns invalid JSON
-            error_msg = str(e)
-            if "404" in error_msg or "JSONDecodeError" in error_msg or "Expecting value" in error_msg:
-                pytest.skip(f"API endpoint not available: {error_msg[:100]}")
-            raise
-
-    return wrapper
 
 
 # Volume Analysis Tests
