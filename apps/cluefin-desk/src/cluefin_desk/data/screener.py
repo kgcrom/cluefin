@@ -14,7 +14,6 @@ class ScreeningItem:
     current_price: str
     change_rate: str
     volume: str
-    change_sign: str = ""
     extra: str = ""
 
 
@@ -53,7 +52,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.now_trde_qty,
-                    change_sign=item.pred_pre_sig,
                 )
                 for idx, item in enumerate(items)
             ]
@@ -73,7 +71,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.now_trde_qty,
-                    change_sign=item.pred_pre_sig,
                 )
                 for idx, item in enumerate(items)
             ]
@@ -93,7 +90,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.trde_qty,
-                    change_sign=item.pred_pre_sig,
                 )
                 for idx, item in enumerate(items)
             ]
@@ -113,7 +109,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.trde_qty,
-                    change_sign=item.pred_pre_sig,
                     extra=_million_won_to_eok(item.trde_amt),
                 )
                 for idx, item in enumerate(items)
@@ -154,7 +149,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.trde_qty,
-                    change_sign=item.pred_pre_sig,
                 )
                 for idx, item in enumerate(items)
             ]
@@ -174,7 +168,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.trde_qty,
-                    change_sign=item.pred_pre_sig,
                     extra=item.jmp_rt,
                 )
                 for idx, item in enumerate(items)
@@ -195,7 +188,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.trde_qty,
-                    change_sign=item.pred_pre_sig,
                     extra=item.jmp_rt,
                 )
                 for idx, item in enumerate(items)
@@ -216,7 +208,6 @@ class StockScreener:
                     current_price=item.cur_prc,
                     change_rate=item.flu_rt,
                     volume=item.now_trde_qty,
-                    change_sign=item.pred_pre_sig,
                     extra=item.crd_rt,
                 )
                 for idx, item in enumerate(items)

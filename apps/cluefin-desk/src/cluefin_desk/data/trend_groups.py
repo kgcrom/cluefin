@@ -31,14 +31,13 @@ def _label(groups: dict[str, Any]) -> str:
     return ",".join(active) if active else NO_GROUP
 
 
-def lookup_trend_groups(codes: list[str], *, cache_path: Any = None) -> dict[str, str]:
+def lookup_trend_groups(codes: list[str]) -> dict[str, str]:
     """code -> 그룹 라벨. 캐시가 없거나 실패하면 빈 dict."""
 
     if not codes:
         return {}
-    path = cache_path if cache_path is not None else store.cache_path()
     try:
-        conn = store.open_store(path, read_only=True)
+        conn = store.open_store(store.cache_path(), read_only=True)
     except Exception as e:
         logger.warning(f"Trend-setup cache unavailable: {e}")
         return {}

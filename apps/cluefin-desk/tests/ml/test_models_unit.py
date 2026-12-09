@@ -66,12 +66,6 @@ def test_predict_after_training_returns_arrays() -> None:
     assert probs.shape[0] == 5
 
 
-def test_cross_validate_returns_aggregate_metrics() -> None:
-    X, y = _dataset(160)
-    metrics = StockPredictor({"n_estimators": 10}).cross_validate(X, y, cv_folds=3)
-    assert {"cv_accuracy_mean", "cv_f1_std"}.issubset(metrics)
-
-
 def test_get_feature_importance_requires_training() -> None:
     with pytest.raises(ValueError, match="must be trained"):
         StockPredictor().get_feature_importance()
@@ -83,59 +77,6 @@ def test_get_feature_importance_after_training() -> None:
     predictor.train(X, y)
     importance = predictor.get_feature_importance(top_n=3)
     assert len(importance) == 3
-
-
-def test_evaluate_model_requires_training() -> None:
-    X, _ = _dataset(20)
-    with pytest.raises(ValueError, match="must be trained"):
-        StockPredictor().evaluate_model(X, pd.Series([0] * 20))
-
-
-def test_evaluate_model_after_training() -> None:
-    X, y = _dataset()
-    predictor = StockPredictor({"n_estimators": 20})
-    predictor.train(X, y)
-    metrics = predictor.evaluate_model(X, y)
-    assert {"test_accuracy", "test_auc"}.issubset(metrics)
-
-
-def test_save_requires_training(tmp_path) -> None:
-    with pytest.raises(ValueError, match="must be trained"):
-        StockPredictor().save_model(str(tmp_path / "m.txt"))
-
-
-def test_save_model_writes_file(tmp_path) -> None:
-    X, y = _dataset()
-    predictor = StockPredictor({"n_estimators": 20})
-    predictor.train(X, y)
-    path = tmp_path / "model.txt"
-    predictor.save_model(str(path))
-    assert path.exists()
-    assert path.stat().st_size > 0
-
-
-def test_save_and_load_round_trip_preserves_predictions(tmp_path) -> None:
-    X, y = _dataset()
-    predictor = StockPredictor({"n_estimators": 20})
-    predictor.train(X, y)
-    path = str(tmp_path / "model.joblib")
-    predictor.save_model(path)
-
-    loaded = StockPredictor()
-    loaded.load_model(path)
-    assert loaded.is_trained is True
-
-    # Reloaded model reproduces the original predictions and exposes importances.
-    original_preds, _ = predictor.predict(X.head(10))
-    reloaded_preds, reloaded_probs = loaded.predict(X.head(10))
-    np.testing.assert_array_equal(original_preds, reloaded_preds)
-    assert reloaded_probs.shape == (10, 2)
-    assert loaded.get_feature_importance(top_n=3).shape[0] == 3
-
-
-def test_load_model_raises_on_missing_file(tmp_path) -> None:
-    with pytest.raises(FileNotFoundError):
-        StockPredictor().load_model(str(tmp_path / "does-not-exist.joblib"))
 
 
 def test_stock_detail_panel_shows_every_validation_metric() -> None:

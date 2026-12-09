@@ -3,13 +3,13 @@ from types import SimpleNamespace
 from cluefin_desk.data.listing import ListedStock, StockListing, is_stock_code, load_listing
 
 
-def _stock(code, name, market="KOSPI", kind="거래소", sector=""):
-    return ListedStock(code=code, name=name, market=market, kind=kind, sector=sector)
+def _stock(code, name, market="KOSPI", kind="거래소"):
+    return ListedStock(code=code, name=name, market=market, kind=kind)
 
 
 LISTING = StockListing(
     [
-        _stock("100010", "가나전자", sector="전기전자"),
+        _stock("100010", "가나전자"),
         _stock("100015", "가나전자우"),
         _stock("200020", "가나 바이오", market="KOSDAQ", kind="코스닥"),
         _stock("300030", "다라 가나전자 ETF", kind="ETF"),
@@ -84,8 +84,8 @@ class TestSuggest:
         assert LISTING.suggest("없는이름") == []
 
 
-def _item(code, name, market_name="거래소", up_name=""):
-    return SimpleNamespace(code=code, name=name, marketName=market_name, upName=up_name)
+def _item(code, name, market_name="거래소"):
+    return SimpleNamespace(code=code, name=name, marketName=market_name)
 
 
 def _response(items, cont_yn="N", next_key=""):
@@ -109,7 +109,7 @@ class TestLoadListing:
     def test_merges_markets_and_follows_continuation(self):
         stock_info = FakeStockInfo(
             {
-                ("0", ""): _response([_item("100010", "가나전자", up_name="전기전자")], cont_yn="Y", next_key="k1"),
+                ("0", ""): _response([_item("100010", "가나전자")], cont_yn="Y", next_key="k1"),
                 ("0", "k1"): _response([_item("300030", "다라 ETF", market_name="ETF")]),
                 ("10", ""): _response([_item("0001A0", "마바테크", market_name="코스닥")]),
             }
@@ -118,7 +118,7 @@ class TestLoadListing:
 
         assert stock_info.calls == [("0", "N", ""), ("0", "Y", "k1"), ("10", "N", "")]
         assert len(listing) == 3
-        assert listing.get("100010") == _stock("100010", "가나전자", sector="전기전자")
+        assert listing.get("100010") == _stock("100010", "가나전자")
         assert listing.get("300030").kind == "ETF"
         assert listing.get("0001A0").market == "KOSDAQ"
 

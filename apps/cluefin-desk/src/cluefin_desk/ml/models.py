@@ -8,12 +8,10 @@ for stock price prediction and classification.
 import logging
 from typing import Any
 
-import joblib
 import lightgbm as lgb
 import numpy as np
 import pandas as pd
 from sklearn.metrics import accuracy_score, f1_score, precision_score, recall_score, roc_auc_score
-from sklearn.model_selection import TimeSeriesSplit, cross_val_score
 
 logger = logging.getLogger(__name__)
 
@@ -196,52 +194,6 @@ class StockPredictor:
             logger.error(f"Error making predictions: {e}")
             raise
 
-    def cross_validate(self, X: pd.DataFrame, y: pd.Series, cv_folds: int = 5) -> dict[str, float]:
-        """
-        Perform time series cross-validation.
-
-        Args:
-            X: Feature dataframe
-            y: Target series
-            cv_folds: Number of cross-validation folds
-
-        Returns:
-            Dictionary of cross-validation metrics
-        """
-        try:
-            # Use TimeSeriesSplit to respect temporal order
-            tscv = TimeSeriesSplit(n_splits=cv_folds)
-
-            # Create model for cross-validation
-            model = lgb.LGBMClassifier(**self.model_params)
-
-            # Perform cross-validation
-            cv_scores = cross_val_score(model, X, y, cv=tscv, scoring="accuracy")
-            cv_precision = cross_val_score(model, X, y, cv=tscv, scoring="precision")
-            cv_recall = cross_val_score(model, X, y, cv=tscv, scoring="recall")
-            cv_f1 = cross_val_score(model, X, y, cv=tscv, scoring="f1")
-
-            metrics = {
-                "cv_accuracy_mean": cv_scores.mean(),
-                "cv_accuracy_std": cv_scores.std(),
-                "cv_precision_mean": cv_precision.mean(),
-                "cv_precision_std": cv_precision.std(),
-                "cv_recall_mean": cv_recall.mean(),
-                "cv_recall_std": cv_recall.std(),
-                "cv_f1_mean": cv_f1.mean(),
-                "cv_f1_std": cv_f1.std(),
-            }
-
-            logger.info(
-                f"Cross-validation completed. Mean accuracy: {metrics['cv_accuracy_mean']:.4f} ± {metrics['cv_accuracy_std']:.4f}"
-            )
-
-            return metrics
-
-        except Exception as e:
-            logger.error(f"Error performing cross-validation: {e}")
-            raise
-
     def get_feature_importance(self, top_n: int = 20) -> pd.Series:
         """
         Get top N most important features.
@@ -256,83 +208,3 @@ class StockPredictor:
             raise ValueError("Model must be trained before getting feature importance")
 
         return self.feature_importance.head(top_n)
-
-    def evaluate_model(self, X_test: pd.DataFrame, y_test: pd.Series) -> dict[str, float]:
-        """
-        Evaluate model performance on test data.
-
-        Args:
-            X_test: Test feature dataframe
-            y_test: Test target series
-
-        Returns:
-            Dictionary of evaluation metrics
-        """
-        if not self.is_trained or self.model is None:
-            raise ValueError("Model must be trained before evaluation")
-
-        try:
-            predictions, probabilities = self.predict(X_test)
-
-            metrics = {
-                "test_accuracy": accuracy_score(y_test, predictions),
-                "test_precision": precision_score(y_test, predictions),
-                "test_recall": recall_score(y_test, predictions),
-                "test_f1": f1_score(y_test, predictions),
-                "test_auc": roc_auc_score(y_test, probabilities[:, 1]),
-            }
-
-            logger.info(f"Model evaluation completed. Test accuracy: {metrics['test_accuracy']:.4f}")
-
-            return metrics
-
-        except Exception as e:
-            logger.error(f"Error evaluating model: {e}")
-            raise
-
-    def save_model(self, filepath: str) -> None:
-        """
-        Save the trained model to disk.
-
-        Persists the fitted scikit-learn estimator (and feature importances) via
-        joblib so that ``predict``/``predict_proba`` remain available after load.
-
-        Args:
-            filepath: Path to save the model
-        """
-        if not self.is_trained or self.model is None:
-            raise ValueError("Model must be trained before saving")
-
-        try:
-            joblib.dump(
-                {
-                    "model": self.model,
-                    "model_params": self.model_params,
-                    "feature_importance": self.feature_importance,
-                },
-                filepath,
-            )
-            logger.info(f"Model saved to {filepath}")
-
-        except Exception as e:
-            logger.error(f"Error saving model: {e}")
-            raise
-
-    def load_model(self, filepath: str) -> None:
-        """
-        Load a trained model from disk.
-
-        Args:
-            filepath: Path to load the model from
-        """
-        try:
-            payload = joblib.load(filepath)
-            self.model = payload["model"]
-            self.model_params = payload.get("model_params", self.model_params)
-            self.feature_importance = payload.get("feature_importance")
-            self.is_trained = True
-            logger.info(f"Model loaded from {filepath}")
-
-        except Exception as e:
-            logger.error(f"Error loading model: {e}")
-            raise

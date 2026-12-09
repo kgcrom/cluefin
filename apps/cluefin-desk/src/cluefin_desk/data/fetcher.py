@@ -125,24 +125,17 @@ class DomesticDataFetcher:
             merged_data.update(
                 {
                     "market_name": price.rprs_mrkt_kor_name,
-                    "industry_name": price.bstp_kor_isnm,
-                    "settlement_month": price.stac_month,
                     "current_price": price.stck_prpr,
-                    "price_change": price.prdy_vrss,
                     "price_change_rate": price.prdy_ctrt,
                     "market_cap": price.hts_avls,
                     "per": price.per,
                     "pbr": price.pbr,
                     "eps": price.eps,
                     "bps": price.bps,
-                    "listed_shares": price.lstn_stcn,
-                    "turnover_ratio": price.vol_tnrt,
                     "foreign_exhaustion_rate": price.hts_frgn_ehrt,
                     "credit_ratio": price.whol_loan_rmnd_rate,
                     "52_week_high": price.w52_hgpr,
-                    "52_week_high_date": price.w52_hgpr_date,
                     "52_week_low": price.w52_lwpr,
-                    "52_week_low_date": price.w52_lwpr_date,
                 }
             )
 
@@ -150,9 +143,7 @@ class DomesticDataFetcher:
             merged_data.update(
                 {
                     "stock_name": product.prdt_abrv_name or product.prdt_name,
-                    "registration_day": product.scts_mket_lstg_dt or product.kosdaq_mket_lstg_dt,
                     "sector_name": product.idx_bztp_mcls_cd_name,
-                    "sector_detail_name": product.idx_bztp_scls_cd_name,
                     "state": self._describe_state(product.admn_item_yn, product.tr_stop_yn),
                 }
             )
@@ -207,7 +198,6 @@ class DomesticDataFetcher:
             {
                 "date": pd.to_datetime(bar.stck_bsop_date),
                 "event": self._CORPORATE_ACTION_LABELS.get(bar.flng_cls_code, bar.flng_cls_code),
-                "split_ratio": self._safe_float(bar.prtt_rate),
             }
             for bar in bars
             if bar.flng_cls_code and bar.flng_cls_code != "00"
@@ -217,19 +207,13 @@ class DomesticDataFetcher:
 
         return pd.DataFrame(rows).set_index("date").sort_index()
 
-    # KIS 종목별 투자자매매동향(일별) breaks 기관 down into 8 sub-categories that
-    # Kiwoom's 기간 누적 endpoint lumps together.
+    # KIS 종목별 투자자매매동향(일별) columns the 수급 tab shows. 연기금 is one of the 기관
+    # sub-categories that Kiwoom's 기간 누적 endpoint lumps together.
     _INVESTOR_COLUMNS = (
         ("개인", "prsn_ntby_qty"),
         ("외국인", "frgn_ntby_qty"),
         ("기관계", "orgn_ntby_qty"),
-        ("금융투자", "scrt_ntby_qty"),
-        ("투신", "ivtr_ntby_qty"),
-        ("사모펀드", "pe_fund_ntby_vol"),
-        ("은행", "bank_ntby_qty"),
-        ("보험", "insu_ntby_qty"),
         ("연기금", "fund_ntby_qty"),
-        ("기타법인", "etc_corp_ntby_vol"),
     )
 
     def get_investor_trend_daily(self, stock_code: str, days: int = 20) -> pd.DataFrame:
@@ -676,24 +660,12 @@ class DomesticDataFetcher:
     def get_all_industry_index(self, inds_cd: str = "001"):
         return self.kiwoom_client.sector.get_all_industry_index(inds_cd=inds_cd)
 
-    def get_industry_current_price(self, mrkt_tp: str = "0001", inds_cd: str = "001"):
-        return self.kiwoom_client.sector.get_industry_current_price(
-            mrkt_tp=mrkt_tp,
-            inds_cd=inds_cd,
-        )
-
     def get_industry_price_by_sector(self, mrkt_tp: str = "0", inds_cd: str = "001"):
         """업종별주가 (ka20002). mrkt_tp 는 코스피 0 / 코스닥 1 / 코스피200 2 — 한 자리."""
         return self.kiwoom_client.sector.get_industry_price_by_sector(
             mrkt_tp=mrkt_tp,
             inds_cd=inds_cd,
             stex_tp="1",
-        )
-
-    def get_daily_industry_current_price(self, mrkt_tp: str = "0001", inds_cd: str = "001"):
-        return self.kiwoom_client.sector.get_daily_industry_current_price(
-            mrkt_tp=mrkt_tp,
-            inds_cd=inds_cd,
         )
 
     def get_industry_investor_net_buy(self, mrkt_tp: str = "0", amt_qty_tp: str = "1"):
@@ -740,19 +712,6 @@ class DomesticDataFetcher:
             stex_tp="1",
         )
 
-    def get_etf_return_rate(self, stk_cd: str, etfobjt_idex_cd: str = "0", dt: int = 0):
-        return self.kiwoom_client.etf.get_etf_return_rate(
-            stk_cd=stk_cd,
-            etfobjt_idex_cd=etfobjt_idex_cd,
-            dt=dt,
-        )
-
-    def get_etf_item_info(self, stk_cd: str):
-        return self.kiwoom_client.etf.get_etf_item_info(stk_cd=stk_cd)
-
-    def get_etf_daily_trend(self, stk_cd: str):
-        return self.kiwoom_client.etf.get_etf_daily_trend(stk_cd=stk_cd)
-
     # ──────────────────────────────────────
     # Investor Flow
     # ──────────────────────────────────────
@@ -768,13 +727,6 @@ class DomesticDataFetcher:
         return self.kiwoom_client.stock_info.get_top_50_program_net_buy(
             trde_upper_tp=trde_upper_tp,
             amt_qty_tp="1",
-            mrkt_tp="000",
-            stex_tp="1",
-        )
-
-    def get_program_trading_status_by_stock(self):
-        return self.kiwoom_client.stock_info.get_program_trading_status_by_stock(
-            dt=now_kst().strftime("%Y%m%d"),
             mrkt_tp="000",
             stex_tp="1",
         )
@@ -795,31 +747,11 @@ class DomesticDataFetcher:
     def get_stock_trading_member(self, stk_cd: str):
         return self.kiwoom_client.stock_info.get_stock_trading_member(stk_cd=stk_cd)
 
-    def get_stock_specific_securities_firm_ranking(self, stk_cd: str):
-        today = now_kst().strftime("%Y%m%d")
-        start = (now_kst() - timedelta(days=30)).strftime("%Y%m%d")
-        return self.kiwoom_client.rank_info.get_stock_specific_securities_firm_ranking(
-            stk_cd=stk_cd,
-            strt_dt=start,
-            end_dt=today,
-            qry_tp="0",
-        )
-
     def get_margin_trading_trend(self, stk_cd: str):
         return self.kiwoom_client.stock_info.get_margin_trading_trend(
             stk_cd=stk_cd,
             dt=now_kst().strftime("%Y%m%d"),
             qry_tp="0",
-        )
-
-    def get_supply_demand_concentration(self):
-        return self.kiwoom_client.stock_info.get_supply_demand_concentration(
-            mrkt_tp="000",
-            prps_cnctr_rt="5",
-            cur_prc_entry="0",
-            prpscnt="0",
-            cycle_tp="0",
-            stex_tp="1",
         )
 
     # ──────────────────────────────────────

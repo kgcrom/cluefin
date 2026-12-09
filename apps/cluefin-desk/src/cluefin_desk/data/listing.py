@@ -29,7 +29,6 @@ class ListedStock:
     name: str
     market: str  # "KOSPI" | "KOSDAQ"
     kind: str  # Kiwoom marketName: 거래소 · 코스닥 · ETF · ETN · 리츠 …
-    sector: str  # upName, "" for ETF/ETN
 
 
 def is_stock_code(text: str) -> bool:
@@ -110,7 +109,7 @@ def _to_listed(item: Any, market: str) -> ListedStock | None:
     name = (item.name or "").strip()
     if not code or not name:
         return None
-    return ListedStock(code=code, name=name, market=market, kind=item.marketName or "", sector=item.upName or "")
+    return ListedStock(code=code, name=name, market=market, kind=item.marketName or "")
 
 
 def load_listing(kiwoom_client: Any) -> StockListing:

@@ -25,10 +25,6 @@ class ThemeSectorScreen(Screen):
         Binding("q", "quit", "Quit"),
     ]
 
-    def __init__(self):
-        super().__init__()
-        self._theme_groups = []
-
     def compose(self) -> ComposeResult:
         yield Header(show_clock=True)
         yield NavBar(id="nav-bar")
@@ -92,8 +88,6 @@ class ThemeSectorScreen(Screen):
         if not items:
             set_text(self, "#theme-status", "테마 데이터 없음")
             return
-
-        self._theme_groups = items
 
         def _update():
             tbl = self.query_one("#theme-group-list", DataTable)

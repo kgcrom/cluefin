@@ -62,12 +62,6 @@ class TestKisClientLazy:
         assert kis_client_cls.call_args.kwargs["env"] == "prod"
 
 
-def _ratio_row(stac_yymm, **overrides):
-    defaults = dict(roe_val="10.0", grs="5.0", bsop_prfi_inrt="3.0", ntin_inrt="2.0", lblt_rate="40.0", rsrv_rate="900")
-    defaults.update(overrides)
-    return SimpleNamespace(stac_yymm=stac_yymm, **defaults)
-
-
 class TestHasHts:
     def test_needs_kis_keys_and_hts_id(self, monkeypatch):
         fetcher = _make_fetcher(monkeypatch, kis_app_key="kis-key", kis_secret_key="kis-secret", kis_hts_user_id="hts")
