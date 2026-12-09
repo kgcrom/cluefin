@@ -10,10 +10,10 @@ fails silently if you skip it:
 - **Missing values become NaN, never 0.0.** A zero-priced candle is not a gap to an
   indicator — it is a crash to zero, and it poisons RSI/MACD/Bollinger for the whole
   warm-up window that follows.
-- **Kiwoom prices carry a direction sign** on at least some responses (`cur_prc` comes
-  back as `"-270406"` on down days in the shipped fixtures). Prices cannot be negative,
-  so magnitude is taken unconditionally: correct whether or not a given endpoint signs
-  its values, with no live call needed to find out which do.
+- **Prices and volumes are read as magnitudes.** Some vendor responses sign a price with
+  its direction (Kiwoom's `cur_prc` is `"-270406"` on down days). Prices cannot be
+  negative, so the sign is dropped unconditionally: correct whether or not a given
+  endpoint signs its values, with no live call needed to find out which do.
 - **`adj_price` polarity is inverted between endpoints.** `chart.daily` reads
   `0:unadjusted, 1:adjusted`; `chart.period` reads `0:adjusted, 1:original`. Callers ask
   for `adjusted=True/False` and `adj_price_flag` picks the right literal, so the two
@@ -51,7 +51,7 @@ def _to_float(raw: Any, *, magnitude: bool = False) -> float:
     """Parse one vendor numeric string; unparseable or blank becomes NaN.
 
     ``magnitude`` takes the absolute value — used for prices and volumes, which cannot
-    be negative but arrive signed from some Kiwoom endpoints.
+    be negative but arrive signed from some vendor endpoints.
     """
 
     if raw is None:
