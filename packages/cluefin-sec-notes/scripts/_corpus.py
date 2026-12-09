@@ -12,7 +12,6 @@ import os
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
-DEFAULT_MANIFEST_DIR = REPO_ROOT / "docs" / "plans" / "sec-notes-corpus"
 
 
 def sec_client():

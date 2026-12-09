@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # Stock Tick Chart
@@ -31,7 +31,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["stock_code", "tic_scope"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kiwoom",
 )
 def handle_kiwoom_stock_tick(params: dict, session) -> dict:
@@ -71,7 +70,6 @@ def handle_kiwoom_stock_tick(params: dict, session) -> dict:
         "required": ["industry_code", "tic_scope"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kiwoom",
 )
 def handle_kiwoom_industry_tick(params: dict, session) -> dict:
@@ -119,7 +117,6 @@ def handle_kiwoom_industry_tick(params: dict, session) -> dict:
         "required": ["date", "stock_code", "amount_qty_type", "trade_type", "unit_type"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kiwoom",
 )
 def handle_kiwoom_institutional_by_stock(params: dict, session) -> dict:
@@ -169,7 +166,6 @@ def handle_kiwoom_institutional_by_stock(params: dict, session) -> dict:
         "required": ["market_type", "amount_qty_type", "trade_type", "stock_code"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kiwoom",
 )
 def handle_kiwoom_intraday_investor_trading(params: dict, session) -> dict:
@@ -195,9 +191,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_institutional_by_stock,
     handle_kiwoom_intraday_investor_trading,
 ]
-
-
-def register_kiwoom_chart_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

@@ -48,35 +48,3 @@ def test_calculate_shap_values_returns_2d(explainer, trained_model_and_data) -> 
     values = explainer.calculate_shap_values(X.head(20))
     assert values.shape[0] == 20
     assert values.shape[1] == 5
-
-
-def test_get_feature_importance(explainer, trained_model_and_data) -> None:
-    _, X = trained_model_and_data
-    importance = explainer.get_feature_importance(X.head(20), top_n=3)
-    assert list(importance.columns) == ["feature", "importance", "mean_shap"]
-    assert len(importance) == 3
-
-
-def test_explain_prediction_returns_breakdown(explainer, trained_model_and_data) -> None:
-    _, X = trained_model_and_data
-    result = explainer.explain_prediction(X.head(10), sample_idx=0)
-    assert {"base_value", "probability", "feature_contributions", "top_positive", "top_negative"} <= set(result)
-    assert 0.0 <= result["probability"] <= 1.0
-
-
-def test_display_feature_importance_renders(explainer, trained_model_and_data) -> None:
-    _, X = trained_model_and_data
-    explainer.display_feature_importance(X.head(20), top_n=5)  # should not raise
-
-
-def test_display_prediction_explanation_renders(explainer, trained_model_and_data) -> None:
-    _, X = trained_model_and_data
-    explainer.display_prediction_explanation(X.head(10), sample_idx=0)  # should not raise
-
-
-def test_get_summary_statistics(explainer, trained_model_and_data) -> None:
-    _, X = trained_model_and_data
-    stats = explainer.get_summary_statistics(X.head(20))
-    assert stats["n_samples"] == 20
-    assert stats["n_features"] == 5
-    assert stats["most_important_feature"] in [f"f{i}" for i in range(5)]

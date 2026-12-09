@@ -9,11 +9,7 @@ from cluefin_openapi_cli.ohlcv import (
     CandleSeries,
     adj_price_flag,
     fetch_kis_daily_series,
-    from_kis_daily,
-    from_kis_minute,
     from_kis_period,
-    from_kiwoom_daily,
-    from_kiwoom_minute,
     is_adjusted,
 )
 
@@ -37,7 +33,7 @@ def _kis_daily_row(date: str, close: str, volume: str = "1000") -> dict[str, str
 def test_blank_and_garbage_values_become_nan_not_zero() -> None:
     """A zero-priced candle reads as a crash to zero and poisons every indicator."""
 
-    series = from_kis_daily(
+    series = from_kis_period(
         [
             {
                 "stck_bsop_date": "20260101",
@@ -57,48 +53,8 @@ def test_blank_and_garbage_values_become_nan_not_zero() -> None:
     assert series.missing_count == 1
 
 
-def test_kiwoom_signed_prices_are_read_as_magnitudes() -> None:
-    """Kiwoom marks down days with a leading `-`; a negative close would break TA outright."""
-
-    series = from_kiwoom_daily(
-        [
-            {
-                "dt": "20260101",
-                "open_pric": "-270000",
-                "high_pric": "-271000",
-                "low_pric": "-269000",
-                "cur_prc": "-270406",
-                "trde_qty": "12345",
-            }
-        ],
-        stock_code="005930",
-    )
-
-    candle = series.candles[0]
-    assert (candle.open, candle.high, candle.low, candle.close) == (270000.0, 271000.0, 269000.0, 270406.0)
-    assert candle.volume == 12345.0
-
-
-def test_unsigned_kiwoom_prices_are_unchanged() -> None:
-    series = from_kiwoom_daily(
-        [
-            {
-                "dt": "20260101",
-                "open_pric": "500",
-                "high_pric": "510",
-                "low_pric": "490",
-                "cur_prc": "505",
-                "trde_qty": "7",
-            }
-        ],
-        stock_code="005930",
-    )
-
-    assert series.candles[0].close == 505.0
-
-
 def test_thousands_separators_are_parsed() -> None:
-    series = from_kis_daily([_kis_daily_row("20260101", "1,234,500", "9,999")], stock_code="005930")
+    series = from_kis_period([_kis_daily_row("20260101", "1,234,500", "9,999")], stock_code="005930")
 
     assert series.candles[0].close == 1234500.0
     assert series.candles[0].volume == 9999.0
@@ -144,48 +100,6 @@ def test_rows_without_a_timestamp_are_dropped() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_kis_minute_uses_bar_close_and_bar_volume() -> None:
-    """Minute bars have no `stck_clpr`, and `acml_vol` is the running day total on output1."""
-
-    series = from_kis_minute(
-        [
-            {
-                "stck_bsop_date": "20260101",
-                "stck_cntg_hour": "090100",
-                "stck_oprc": "100",
-                "stck_hgpr": "110",
-                "stck_lwpr": "90",
-                "stck_prpr": "105",
-                "cntg_vol": "42",
-            }
-        ],
-        stock_code="005930",
-    )
-
-    candle = series.candles[0]
-    assert candle.timestamp == "20260101090100"
-    assert candle.close == 105.0
-    assert candle.volume == 42.0
-
-
-def test_kiwoom_minute_timestamp_comes_from_one_packed_field() -> None:
-    series = from_kiwoom_minute(
-        [
-            {
-                "cntr_tm": "202601010901",
-                "open_pric": "100",
-                "high_pric": "110",
-                "low_pric": "90",
-                "cur_prc": "105",
-                "trde_qty": "42",
-            }
-        ],
-        stock_code="005930",
-    )
-
-    assert series.candles[0].timestamp == "202601010901"
-
-
 def test_normalizers_accept_pydantic_style_objects() -> None:
     """Handlers pass vendor response models straight through, not dicts."""
 
@@ -197,7 +111,7 @@ def test_normalizers_accept_pydantic_style_objects() -> None:
         stck_clpr = "105"
         acml_vol = "42"
 
-    series = from_kis_daily([Row()], stock_code="005930")
+    series = from_kis_period([Row()], stock_code="005930")
 
     assert series.candles[0].close == 105.0
 
@@ -370,20 +284,14 @@ def test_candle_complete_flag() -> None:
     assert Candle("20260101", 1.0, 2.0, 0.5, math.nan, 10.0).complete is False
 
 
-def test_kis_daily_and_period_read_traded_value() -> None:
+def test_kis_period_reads_traded_value() -> None:
     row = {**_kis_daily_row("20260101", "100"), "acml_tr_pbmn": "1,234,500"}
 
-    for normalize in (from_kis_daily, from_kis_period):
-        assert normalize([row], stock_code="005930").candles[0].value == 1234500.0
+    assert from_kis_period([row], stock_code="005930").candles[0].value == 1234500.0
 
 
 def test_missing_traded_value_is_nan_and_bar_stays_complete() -> None:
     candle = from_kis_period([_kis_daily_row("20260101", "100")], stock_code="005930").candles[0]
-    minute = from_kis_minute(
-        [{**_kis_daily_row("20260101", "100"), "stck_cntg_hour": "090100", "stck_prpr": "100", "cntg_vol": "5"}],
-        stock_code="005930",
-    ).candles[0]
 
     assert math.isnan(candle.value)
     assert candle.complete
-    assert math.isnan(minute.value)

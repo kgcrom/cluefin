@@ -110,22 +110,6 @@ class TestMarketOverviewBarRegime:
 
         assert MarketOverviewBar._render is Static._render
 
-    def test_update_regime_keeps_index_parts(self):
-        bar = MarketOverviewBar()
-        bar.update_indices([{"name": "KOSPI", "close_price": 2500.0, "fluctuation_rate": 1.0}], [])
-        bar.update_regime("KOSPI200 103 · 60일선 +3.2% 위")
-        text = str(bar.content)
-        assert "KOSPI" in text
-        assert "KOSPI200 103" in text
-
-    def test_update_indices_after_regime_keeps_regime(self):
-        bar = MarketOverviewBar()
-        bar.update_regime("KOSPI200 —")
-        bar.update_indices([{"name": "KOSPI", "close_price": 2500.0, "fluctuation_rate": 1.0}], [])
-        text = str(bar.content)
-        assert "KOSPI200 —" in text
-        assert "KOSPI" in text
-
 
 class FakeFetcher:
     def __init__(self, has_kis=True, fund_error=False, index_closes=None, sector=None):

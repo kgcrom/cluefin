@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # Stock Trading Member
@@ -22,7 +22,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_trading_member(params: dict, session) -> dict:
@@ -59,7 +58,6 @@ def handle_kiwoom_trading_member(params: dict, session) -> dict:
         "required": ["stock_code", "dt", "qry_tp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_margin_trading_trend(params: dict, session) -> dict:
@@ -93,7 +91,6 @@ def handle_kiwoom_margin_trading_trend(params: dict, session) -> dict:
         "required": ["stock_code", "start_date"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_daily_trading_details(params: dict, session) -> dict:
@@ -138,7 +135,6 @@ def handle_kiwoom_daily_trading_details(params: dict, session) -> dict:
         "required": ["market_type", "updown_tp", "sort_tp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_upper_lower_limit(params: dict, session) -> dict:
@@ -193,7 +189,6 @@ def handle_kiwoom_upper_lower_limit(params: dict, session) -> dict:
         "required": ["market_type", "flu_tp", "tm_tp", "tm"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_price_volatility(params: dict, session) -> dict:
@@ -240,7 +235,6 @@ def handle_kiwoom_price_volatility(params: dict, session) -> dict:
         "required": ["market_type", "cycle_tp", "trde_qty_tp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_volume_renewal(params: dict, session) -> dict:
@@ -287,7 +281,6 @@ def handle_kiwoom_volume_renewal(params: dict, session) -> dict:
         "required": ["market_type", "prps_cnctr_rt", "cur_prc_entry", "prpscnt", "cycle_tp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_supply_demand_concentration(params: dict, session) -> dict:
@@ -332,7 +325,6 @@ def handle_kiwoom_supply_demand_concentration(params: dict, session) -> dict:
         "required": ["pertp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_high_per(params: dict, session) -> dict:
@@ -392,7 +384,6 @@ def handle_kiwoom_high_per(params: dict, session) -> dict:
         "required": ["sort_tp", "market_type", "flu_cnd"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_change_rate_from_open(params: dict, session) -> dict:
@@ -468,7 +459,6 @@ def handle_kiwoom_change_rate_from_open(params: dict, session) -> dict:
         ],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_trading_member_supply_demand(params: dict, session) -> dict:
@@ -520,7 +510,6 @@ def handle_kiwoom_trading_member_supply_demand(params: dict, session) -> dict:
         "required": ["stock_code", "member_company_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_trading_member_instant_volume(params: dict, session) -> dict:
@@ -605,7 +594,6 @@ def handle_kiwoom_trading_member_instant_volume(params: dict, session) -> dict:
         "required": ["market_type", "bf_mkrt_tp", "motn_tp", "skip_stk"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_volatility_control_event(params: dict, session) -> dict:
@@ -653,7 +641,6 @@ def handle_kiwoom_volatility_control_event(params: dict, session) -> dict:
         "required": ["stock_code", "tdy_pred"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_prev_day_execution_volume(params: dict, session) -> dict:
@@ -718,7 +705,6 @@ def handle_kiwoom_prev_day_execution_volume(params: dict, session) -> dict:
         "required": ["start_date", "end_date", "trde_tp", "market_type", "invsr_tp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_daily_trading_by_investor(params: dict, session) -> dict:
@@ -770,7 +756,6 @@ def handle_kiwoom_daily_trading_by_investor(params: dict, session) -> dict:
         "required": ["dt", "stock_code", "amount_qty_type", "trde_tp"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_institutional_by_stock(params: dict, session) -> dict:
@@ -822,7 +807,6 @@ def handle_kiwoom_institutional_by_stock(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date", "amount_qty_type", "trde_tp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_total_institutional_by_stock(params: dict, session) -> dict:
@@ -872,7 +856,6 @@ def handle_kiwoom_total_institutional_by_stock(params: dict, session) -> dict:
         "required": ["stock_code", "tdy_pred"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_prev_day_conclusion(params: dict, session) -> dict:
@@ -909,7 +892,6 @@ def handle_kiwoom_prev_day_conclusion(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_interest_stock(params: dict, session) -> dict:
@@ -943,7 +925,6 @@ def handle_kiwoom_interest_stock(params: dict, session) -> dict:
         "required": ["market_type"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_summary(params: dict, session) -> dict:
@@ -974,7 +955,6 @@ def handle_kiwoom_summary(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_basic_v1(params: dict, session) -> dict:
@@ -1008,7 +988,6 @@ def handle_kiwoom_basic_v1(params: dict, session) -> dict:
         "required": ["market_type"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_industry_code(params: dict, session) -> dict:
@@ -1038,7 +1017,6 @@ def handle_kiwoom_industry_code(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_member_company(params: dict, session) -> dict:
@@ -1086,7 +1064,6 @@ def handle_kiwoom_member_company(params: dict, session) -> dict:
         "required": ["trde_upper_tp", "amount_qty_type", "market_type"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_program_net_buy_top50(params: dict, session) -> dict:
@@ -1129,7 +1106,6 @@ def handle_kiwoom_program_net_buy_top50(params: dict, session) -> dict:
         "required": ["dt", "market_type"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_program_trading_by_stock(params: dict, session) -> dict:
@@ -1174,9 +1150,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_program_net_buy_top50,
     handle_kiwoom_program_trading_by_stock,
 ]
-
-
-def register_kiwoom_stock_info_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

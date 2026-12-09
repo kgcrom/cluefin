@@ -397,8 +397,7 @@ class StockDetailScreen(Screen):
     def _run_ml_prediction(self) -> None:
         """cli --ml-predict 이식: 매 실행마다 인메모리로 학습→예측한다.
 
-        rich Console 을 쓰는 predictor.display_* 는 TUI 를 깨뜨리므로 호출하지
-        않고 결과 dict/metrics 만 받아 Static 으로 렌더링한다.
+        결과 dict/metrics 만 받아 Static 으로 렌더링한다 — rich Console 출력은 TUI 를 깨뜨린다.
         """
         try:
             from cluefin_desk.ml import StockMLPredictor

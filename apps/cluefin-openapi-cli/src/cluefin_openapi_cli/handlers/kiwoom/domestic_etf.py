@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # ETF Return Rate
@@ -28,7 +28,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["stock_code", "index_code", "period"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kiwoom",
 )
 def handle_kiwoom_etf_return_rate(params: dict, session) -> dict:
@@ -86,7 +85,6 @@ def handle_kiwoom_etf_return_rate(params: dict, session) -> dict:
         "required": ["tax_type", "nav_premium", "management_company", "tax_yn", "trace_index", "exchange_type"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kiwoom",
 )
 def handle_kiwoom_etf_full_price(params: dict, session) -> dict:
@@ -122,7 +120,6 @@ def handle_kiwoom_etf_full_price(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kiwoom",
 )
 def handle_kiwoom_etf_hourly_trend(params: dict, session) -> dict:
@@ -153,7 +150,6 @@ def handle_kiwoom_etf_hourly_trend(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kiwoom",
 )
 def handle_kiwoom_etf_hourly_execution(params: dict, session) -> dict:
@@ -184,7 +180,6 @@ def handle_kiwoom_etf_hourly_execution(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kiwoom",
 )
 def handle_kiwoom_etf_daily_execution(params: dict, session) -> dict:
@@ -215,7 +210,6 @@ def handle_kiwoom_etf_daily_execution(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kiwoom",
 )
 def handle_kiwoom_etf_hourly_execution_v2(params: dict, session) -> dict:
@@ -246,7 +240,6 @@ def handle_kiwoom_etf_hourly_execution_v2(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kiwoom",
 )
 def handle_kiwoom_etf_hourly_trend_v2(params: dict, session) -> dict:
@@ -272,9 +265,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_etf_hourly_execution_v2,
     handle_kiwoom_etf_hourly_trend_v2,
 ]
-
-
-def register_kiwoom_etf_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

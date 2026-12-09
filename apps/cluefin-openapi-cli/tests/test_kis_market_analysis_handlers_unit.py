@@ -44,14 +44,6 @@ class _Session:
         return self._kis
 
 
-class _Dispatcher:
-    def __init__(self) -> None:
-        self.registrations: list[tuple[str, object, object]] = []
-
-    def register(self, name, handler, schema) -> None:
-        self.registrations.append((name, handler, schema))
-
-
 def _sample_value(name: str):
     if name == "stocks":
         return [
@@ -126,11 +118,5 @@ def test_member_trend_tick_uses_documented_defaults() -> None:
     }
 
 
-def test_register_kis_market_analysis_handlers_registers_all_handlers() -> None:
-    dispatcher = _Dispatcher()
-
-    handlers.register_kis_market_analysis_handlers(dispatcher)
-
-    registered_names = [name for name, _, _ in dispatcher.registrations]
-    assert registered_names == [handler._rpc_schema.name for handler in handlers._ALL_HANDLERS]
-    assert all(schema.broker == "kis" for _, _, schema in dispatcher.registrations)
+def test_kis_market_analysis_handlers_broker() -> None:
+    assert all(handler._rpc_schema.broker == "kis" for handler in handlers._ALL_HANDLERS)

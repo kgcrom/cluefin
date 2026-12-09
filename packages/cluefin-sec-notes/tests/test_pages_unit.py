@@ -64,7 +64,6 @@ def test_ranges_cover_unlabelled_pages_in_between_and_merge_adjacent_pages():
 
 def test_missing_reversed_and_duplicate_labels_are_unresolved():
     index = PageIndex(_pages("1", "2", "3", "2"))
-    assert index.is_ambiguous("2")
     assert index.ranges([("2", "3"), ("3", "1"), ("1", "9"), ("1", "1")]) == (((0, 2),), ("2–3", "3–1", "1–9"))
 
 

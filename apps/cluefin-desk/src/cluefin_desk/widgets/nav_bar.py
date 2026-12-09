@@ -28,7 +28,6 @@ class NavButton(Static):
         super().__init__(**kwargs)
         self._label = label
         self._key = key
-        self._is_help = is_help
         if is_help:
             self.add_class("help-btn")
 
@@ -68,10 +67,6 @@ class NavBar(Widget):
         ("WATCH", "6"),
     ]
 
-    def __init__(self, **kwargs):
-        super().__init__(**kwargs)
-        self._active_key = "1"
-
     def compose(self) -> ComposeResult:
         yield Static("CLUEFIN DESK", classes="nav-title")
         with Horizontal(classes="nav-buttons"):
@@ -80,7 +75,6 @@ class NavBar(Widget):
             yield NavButton("HELP", "?", is_help=True, id="nav-btn-help")
 
     def set_active(self, key: str) -> None:
-        self._active_key = key
         for btn in self.query(NavButton):
             btn.remove_class("active")
         try:

@@ -184,10 +184,7 @@ CLI 가 말해 주지 않는 것만 적는다.
   `0:unadjusted, 1:adjusted`, `chart.period` is `0:adjusted, 1:original`. Always go through
   `ohlcv.adj_price_flag(endpoint, adjusted=...)`; a raw "0"/"1" silently mixes price bases. Both handlers echo
   `adjusted: bool` at the top of the response.
-- **`ohlcv` parses missing values to NaN, never 0.0** (unlike desk's `_safe_float`), and takes the magnitude of every
-  Kiwoom price — Kiwoom signs some responses (`cur_prc` is `"-270406"` on down days).
-- Minute bars are not daily bars with a finer stamp: KIS minute responses have **no** `stck_clpr` and no per-bar
-  `acml_vol` (that field is the running day total on `output1`). `from_kis_minute` reads `stck_prpr`/`cntg_vol`.
+- **`ohlcv` parses missing values to NaN, never 0.0** (unlike desk's `_safe_float`).
 - **Signals are reported as two families, never one score.** `macd`/`ma_stack` are trend-following and
   `rsi`/`bbands`/`stoch` are mean-reverting; averaging all five cancels out precisely when the reading is strongest
   (a sustained rise and a sustained collapse both score 0.0). Do not collapse them back into a single BUY/SELL.

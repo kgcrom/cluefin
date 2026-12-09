@@ -100,8 +100,6 @@ FACTORS: tuple[tuple[str, str], ...] = (
     ("above_ma50", "수정종가 >= 50거래일 단순이동평균(수정종가)이면 1, 아니면 0. 데이터 50거래일 미만이면 null."),
 )
 FACTOR_NAMES = frozenset(name for name, _ in FACTORS)
-# Factors that reuse cache.magic's EV/invested-capital approximation and are null for its excluded sectors.
-_EV_BASED_FACTORS = ("earnings_yield", "roic")
 
 _NOTES = (
     "유니버스는 cache.trend._universe(그날 상장 보통주, 스팩 제외, KOSPI/KOSDAQ) — 금융 포함(PER/PBR 은 금융도 "

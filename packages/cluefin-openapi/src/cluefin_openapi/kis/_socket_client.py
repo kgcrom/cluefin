@@ -58,15 +58,6 @@ class WebSocketMessage:
 
 
 @dataclass(frozen=True, slots=True)
-class SubscriptionRequest:
-    """WebSocket subscription request."""
-
-    tr_id: str
-    tr_key: str
-    tr_type: SubscriptionType = SubscriptionType.SUBSCRIBE
-
-
-@dataclass(frozen=True, slots=True)
 class WebSocketEvent:
     """Event emitted from WebSocket for queue-based processing."""
 

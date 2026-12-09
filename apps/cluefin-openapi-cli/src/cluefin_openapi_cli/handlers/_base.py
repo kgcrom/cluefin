@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any
 
 
 def extract_output(response, field="output"):
@@ -36,14 +36,7 @@ class MethodSchema:
     description: str
     parameters: dict[str, Any]
     returns: dict[str, Any]
-    category: str = ""
-    requires_session: bool = True
     broker: str | None = None
-
-
-class DispatcherProtocol(Protocol):
-    def register(self, name: str, handler: Any, schema: MethodSchema) -> None:
-        """Register one handler with its schema."""
 
 
 def rpc_method(
@@ -51,8 +44,6 @@ def rpc_method(
     description: str,
     parameters: dict[str, Any],
     returns: dict[str, Any],
-    category: str = "",
-    requires_session: bool = True,
     broker: str | None = None,
 ):
     """Decorator that attaches _rpc_schema metadata to handler functions."""
@@ -63,8 +54,6 @@ def rpc_method(
             description=description,
             parameters=parameters,
             returns=returns,
-            category=category,
-            requires_session=requires_session,
             broker=broker,
         )
         return fn

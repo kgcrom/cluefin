@@ -10,7 +10,7 @@ from typing import Any
 from cluefin_openapi_cli import industry, macro
 from cluefin_openapi_cli.clock import today_kst
 from cluefin_openapi_cli.errors import EXIT_BROKER, EXIT_CREDENTIALS, EXIT_USAGE, CliError
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, rpc_method
+from cluefin_openapi_cli.handlers._base import rpc_method
 
 CYCLES = ("D", "M", "Q", "A", "S", "SM")
 
@@ -118,7 +118,6 @@ def check_period(cycle: str, value: str, field: str) -> None:
         },
     },
     returns={"type": "object"},
-    category="ecos",
     broker="ecos",
 )
 def handle_table_search(params: dict, session) -> dict:
@@ -161,7 +160,6 @@ def handle_table_search(params: dict, session) -> dict:
         "required": ["stat_code"],
     },
     returns={"type": "object"},
-    category="ecos",
     broker="ecos",
 )
 def handle_items(params: dict, session) -> dict:
@@ -230,7 +228,6 @@ def _observation_row(row) -> dict[str, Any]:
         "required": ["stat_code", "cycle", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="ecos",
     broker="ecos",
 )
 def handle_series(params: dict, session) -> dict:
@@ -289,7 +286,6 @@ def handle_series(params: dict, session) -> dict:
         },
     },
     returns={"type": "object"},
-    category="ecos",
     broker="ecos",
 )
 def handle_key_stats(params: dict, session) -> dict:
@@ -324,7 +320,6 @@ def handle_key_stats(params: dict, session) -> dict:
         "required": ["term"],
     },
     returns={"type": "object"},
-    category="ecos",
     broker="ecos",
 )
 def handle_word(params: dict, session) -> dict:
@@ -377,7 +372,6 @@ _MACRO_NOTES = [
         },
     },
     returns={"type": "object"},
-    category="ecos",
     broker="ecos",
 )
 def handle_macro_snapshot(params: dict, session) -> dict:
@@ -469,7 +463,6 @@ _INDUSTRY_NOTES = [
         "required": ["induty_code"],
     },
     returns={"type": "object"},
-    category="ecos",
     broker="ecos",
 )
 def handle_industry_outlook(params: dict, session) -> dict:
@@ -546,9 +539,3 @@ _ALL_HANDLERS = [
     handle_macro_snapshot,
     handle_industry_outlook,
 ]
-
-
-def register_ecos_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

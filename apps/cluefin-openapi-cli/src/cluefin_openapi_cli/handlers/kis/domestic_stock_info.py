@@ -10,7 +10,7 @@ from cluefin_openapi_cli.cache.read import read_ohlcv
 from cluefin_openapi_cli.clock import KST, now_kst
 from cluefin_openapi_cli.errors import EXIT_BROKER, EXIT_USAGE, CliError
 from cluefin_openapi_cli.handlers import dart as dart_handlers
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_output, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_output, rpc_method
 from cluefin_openapi_cli.handlers.ecos import to_number
 from cluefin_openapi_cli.ohlcv import fetch_kis_daily_series
 
@@ -37,7 +37,6 @@ from cluefin_openapi_cli.ohlcv import fetch_kis_daily_series
         "required": ["pdno", "prdt_type_cd"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_product_basic_info(params: dict, session) -> dict:
@@ -72,7 +71,6 @@ def handle_kis_product_basic_info(params: dict, session) -> dict:
         "required": ["pdno"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_basic_info(params: dict, session) -> dict:
@@ -122,7 +120,6 @@ def handle_kis_stock_basic_info(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_margin_tradable_stocks(params: dict, session) -> dict:
@@ -177,7 +174,6 @@ def handle_kis_margin_tradable_stocks(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_dividend_decision(params: dict, session) -> dict:
@@ -224,7 +220,6 @@ def handle_kis_ksd_dividend_decision(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_stock_dividend_decision(params: dict, session) -> dict:
@@ -269,7 +264,6 @@ def handle_kis_ksd_stock_dividend_decision(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_merger_split_decision(params: dict, session) -> dict:
@@ -319,7 +313,6 @@ def handle_kis_ksd_merger_split_decision(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_par_value_change_decision(params: dict, session) -> dict:
@@ -365,7 +358,6 @@ def handle_kis_ksd_par_value_change_decision(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_capital_reduction_schedule(params: dict, session) -> dict:
@@ -410,7 +402,6 @@ def handle_kis_ksd_capital_reduction_schedule(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_listing_info_schedule(params: dict, session) -> dict:
@@ -455,7 +446,6 @@ def handle_kis_ksd_listing_info_schedule(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_ipo_subscription_schedule(params: dict, session) -> dict:
@@ -500,7 +490,6 @@ def handle_kis_ksd_ipo_subscription_schedule(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_forfeited_share_schedule(params: dict, session) -> dict:
@@ -545,7 +534,6 @@ def handle_kis_ksd_forfeited_share_schedule(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_deposit_schedule(params: dict, session) -> dict:
@@ -595,7 +583,6 @@ def handle_kis_ksd_deposit_schedule(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_paid_in_capital_increase_schedule(params: dict, session) -> dict:
@@ -641,7 +628,6 @@ def handle_kis_ksd_paid_in_capital_increase_schedule(params: dict, session) -> d
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_stock_dividend_schedule(params: dict, session) -> dict:
@@ -686,7 +672,6 @@ def handle_kis_ksd_stock_dividend_schedule(params: dict, session) -> dict:
         "required": ["start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="schedule",
     broker="kis",
 )
 def handle_kis_ksd_shareholder_meeting_schedule(params: dict, session) -> dict:
@@ -774,7 +759,6 @@ def _estimate_table(rows, layout, periods: list[str]) -> list[dict]:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_estimated_earnings(params: dict, session) -> dict:
@@ -835,7 +819,6 @@ def handle_kis_estimated_earnings(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_loanable_list(params: dict, session) -> dict:
@@ -889,7 +872,6 @@ def handle_kis_stock_loanable_list(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_investment_opinion(params: dict, session) -> dict:
@@ -942,7 +924,6 @@ def handle_kis_investment_opinion(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_investment_opinion_by_brokerage(params: dict, session) -> dict:
@@ -1003,7 +984,6 @@ def _days_before(day: str, days: int) -> str:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_opinion_summary(params: dict, session) -> dict:
@@ -1091,7 +1071,6 @@ def _common_shares(rows: list[dict]) -> dict | None:
         "required": ["stock_code", "corp_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_valuation(params: dict, session) -> dict:
@@ -1384,7 +1363,6 @@ def _sensitivity_table(base_erp: float, base_risk_free: float, beta: float, buil
         "required": ["stock_code", "corp_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_implied_expectations(params: dict, session) -> dict:  # noqa: PLR0914
@@ -1756,7 +1734,6 @@ def _fetch_band_annual_reports(dart, corp_code: str, years: list[int], as_of: st
         "required": ["stock_code", "corp_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_valuation_band(params: dict, session) -> dict:
@@ -1919,7 +1896,6 @@ _INVESTOR_METRICS_NOTES = (
         "required": ["stock_code", "corp_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_investor_metrics(params: dict, session) -> dict:  # noqa: PLR0914
@@ -2229,7 +2205,6 @@ def _dated_pages(fetch_page, date_field: str, today: str, need: int) -> tuple[li
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_flow_summary(params: dict, session) -> dict:  # noqa: PLR0914
@@ -2449,9 +2424,3 @@ _ALL_HANDLERS = [
     handle_kis_investment_opinion_by_brokerage,
     handle_kis_flow_summary,
 ]
-
-
-def register_kis_stock_info_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

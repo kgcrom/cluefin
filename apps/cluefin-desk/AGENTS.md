@@ -20,8 +20,8 @@ tokens" and the KST clock rule are in `apps/AGENTS.md`.
   forwards them only to the devtools console. `textual console` ships in `textual-dev`, which is not a workspace
   dependency, and `TEXTUAL_LOG=<file>` receives UI-thread records only (headless probe, 2026-11-15). So a failure
   must be written into its panel (Panel conventions); tests read logs with `caplog`.
-- For the same reason never `print`, and never call `ml/predictor.py`'s `display_*` methods (they print through a
-  rich `Console`) from a screen — render the returned dict/metrics into a `Static`.
+- For the same reason never `print` (or a rich `Console`) from a screen — render the returned dict/metrics into a
+  `Static`.
 
 ## Conventions for new screens
 

@@ -49,7 +49,7 @@ class DetectionContext:
             parts: list[str | None] = []
             blocks = self.document.blocks
             for index, each in enumerate(blocks):
-                lines = leading_lines(each)[0]
+                lines = leading_lines(each)
                 part = parse_part(lines[0]) if lines else None
                 if part is not None and not self.is_excluded(index) and not _heads_toc_table(blocks, index):
                     current = part
@@ -72,8 +72,8 @@ def _heads_toc_table(blocks, index: int) -> bool:
     return False
 
 
-def leading_lines(block) -> tuple[list[str], bool]:
-    """헤딩을 읽을 블록 앞 두 줄(표는 글자 있는 앞 두 행)과 굵기.
+def leading_lines(block) -> list[str]:
+    """헤딩을 읽을 블록 앞 두 줄(표는 글자 있는 앞 두 행).
 
     행이 많은 표는 Item 표기 행이 하나뿐이고 그 행이 앞 `MAX_HEADING_TABLE_ROWS`행 안에 있을 때만 그 행(바로 앞 행이
     Part 표기면 함께)을 준다. 8-K "Item 9.01 Financial Statements and Exhibits" 행 아래 전시물 목록이 붙은 표, 10-Q
@@ -81,21 +81,21 @@ def leading_lines(block) -> tuple[list[str], bool]:
     이렇다. Item 표기 행이 여럿이면 목차라 빈 목록이다.
     """
     if isinstance(block, Paragraph):
-        return block.text.split("\n")[:2], block.bold
+        return block.text.split("\n")[:2]
     if not isinstance(block, Table):
-        return [], False
+        return []
     filled = [index for index, row in enumerate(block.rows) if any(cell.text for cell in row)]
     if not filled:
-        return [], False
+        return []
     rows = [block.row_text(index) for index in filled]
     if len(filled) <= MAX_HEADING_TABLE_ROWS:
-        return rows[:2], all(cell.bold for cell in block.rows[filled[0]] if cell.text)
+        return rows[:2]
     labelled = [position for position, row in enumerate(rows) if parse_item_label(row) is not None]
     if len(labelled) != 1 or labelled[0] >= MAX_HEADING_TABLE_ROWS:
-        return [], False
+        return []
     position = labelled[0]
     start = position - 1 if position and parse_part(rows[position - 1]) else position
-    return rows[start : position + 1], all(cell.bold for cell in block.rows[filled[position]] if cell.text)
+    return rows[start : position + 1]
 
 
 @dataclass(frozen=True, slots=True)

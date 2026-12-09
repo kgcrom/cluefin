@@ -10,7 +10,6 @@ import logging
 import cluefin_ta as talib
 import numpy as np
 import pandas as pd
-from sklearn.preprocessing import StandardScaler
 
 logger = logging.getLogger(__name__)
 
@@ -22,10 +21,6 @@ class FeatureEngineer:
     Converts raw stock data and technical indicators into ML-ready features
     using TA-Lib and custom feature engineering techniques.
     """
-
-    def __init__(self):
-        self.scaler = StandardScaler()
-        self.feature_names: list[str] = []
 
     def create_talib_features(self, df: pd.DataFrame) -> pd.DataFrame:
         """
@@ -201,28 +196,22 @@ class FeatureEngineer:
             logger.error(f"Error creating regime features: {e}")
             return df
 
-    def create_target_variable(
-        self, df: pd.DataFrame, target_type: str = "binary", threshold_pct: float = 0.0, prediction_days: int = 1
-    ) -> pd.DataFrame:
+    def create_target_variable(self, df: pd.DataFrame, target_type: str = "binary") -> pd.DataFrame:
         """
-        Create target variable for ML prediction with improved methods.
+        Create target variable for ML prediction.
 
         Args:
             df: DataFrame with stock data
-            target_type: Type of target ("binary", "threshold", "regression")
-            threshold_pct: Percentage threshold for classification (e.g., 0.02 for 2%)
-            prediction_days: Number of days ahead to predict
+            target_type: Type of target (only "binary": 1 if the next close is higher, else 0)
 
         Returns:
             DataFrame with target variable
         """
         try:
-            logger.info(
-                f"Creating {target_type} target variable with threshold {threshold_pct:.2%}, {prediction_days} days ahead"
-            )
+            logger.info(f"Creating {target_type} target variable, 1 day ahead")
 
             # Calculate future price change
-            future_close = df["close"].shift(-prediction_days)
+            future_close = df["close"].shift(-1)
             current_close = df["close"]
             price_change_pct = (future_close - current_close) / current_close
 
@@ -230,35 +219,23 @@ class FeatureEngineer:
                 # Simple binary: 1 if price goes up, 0 if down
                 df["target"] = (price_change_pct > 0).astype(int)
 
-            elif target_type == "threshold":
-                # Threshold-based binary: 1 if change > threshold, 0 if change < -threshold
-                # Ignore small changes (neutral class becomes 0)
-                df["target"] = 0  # Default neutral
-                df.loc[price_change_pct > threshold_pct, "target"] = 1  # Significant up
-                df.loc[price_change_pct < -threshold_pct, "target"] = 0  # Significant down or neutral
-
-            elif target_type == "regression":
-                # Regression: future percentage change
-                df["target"] = price_change_pct
-
             else:
                 raise ValueError(f"Unknown target_type: {target_type}")
 
-            # Remove rows without target (last N rows)
-            df = df[:-prediction_days].copy()
+            # Remove the row without target (last row)
+            df = df[:-1].copy()
 
             # Log target distribution for debugging
-            if target_type in ["binary", "threshold"]:
-                target_dist = df["target"].value_counts()
-                logger.info(f"Target distribution: {target_dist.to_dict()}")
+            target_dist = df["target"].value_counts()
+            logger.info(f"Target distribution: {target_dist.to_dict()}")
 
-                # Check for severe imbalance
-                if len(target_dist) == 2:
-                    ratio = max(target_dist) / min(target_dist)
-                    if ratio > 10:
-                        logger.warning(f"Severe class imbalance detected: {ratio:.2f}:1")
-                    elif ratio > 3:
-                        logger.warning(f"Moderate class imbalance detected: {ratio:.2f}:1")
+            # Check for severe imbalance
+            if len(target_dist) == 2:
+                ratio = max(target_dist) / min(target_dist)
+                if ratio > 10:
+                    logger.warning(f"Severe class imbalance detected: {ratio:.2f}:1")
+                elif ratio > 3:
+                    logger.warning(f"Moderate class imbalance detected: {ratio:.2f}:1")
 
             logger.info(f"Created {target_type} target variable: {len(df)} samples")
             return df
@@ -317,7 +294,6 @@ class FeatureEngineer:
             # Handle missing values
             df = self._handle_missing_values(df, feature_cols)
 
-            self.feature_names = feature_cols
             logger.info(f"Prepared {len(feature_cols)} features for ML training")
 
             return df, feature_cols
@@ -350,29 +326,3 @@ class FeatureEngineer:
             logger.warning(f"Dropped {initial_rows - final_rows} rows due to missing values in feature columns")
 
         return df
-
-    def normalize_features(
-        self, train_features: pd.DataFrame, test_features: pd.DataFrame = None
-    ) -> tuple[pd.DataFrame, pd.DataFrame]:
-        """
-        Normalize features using StandardScaler.
-
-        Args:
-            train_features: Training features
-            test_features: Testing features (optional)
-
-        Returns:
-            Tuple of normalized (train_features, test_features)
-        """
-        # Fit scaler on training data
-        train_normalized = pd.DataFrame(
-            self.scaler.fit_transform(train_features), columns=train_features.columns, index=train_features.index
-        )
-
-        if test_features is not None:
-            test_normalized = pd.DataFrame(
-                self.scaler.transform(test_features), columns=test_features.columns, index=test_features.index
-            )
-            return train_normalized, test_normalized
-
-        return train_normalized, None

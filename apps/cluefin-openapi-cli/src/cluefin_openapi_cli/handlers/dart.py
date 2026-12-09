@@ -23,7 +23,7 @@ from cluefin_openapi_cli.errors import (
     CliError,
     DartQuotaExceededAPIError,
 )
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, dump_model, rpc_method
+from cluefin_openapi_cli.handlers._base import dump_model, rpc_method
 from cluefin_openapi_cli.note_figures import note_figures
 
 
@@ -67,7 +67,6 @@ from cluefin_openapi_cli.note_figures import note_figures
         },
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_disclosure_search(params: dict, session) -> dict:
@@ -103,7 +102,6 @@ def handle_disclosure_search(params: dict, session) -> dict:
         "required": ["corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_company_overview(params: dict, session) -> dict:
@@ -189,7 +187,6 @@ def _paged_response(matched: list, params: dict) -> dict:
         },
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_corp_code_lookup(params: dict, session) -> dict:
@@ -293,7 +290,6 @@ _SHARE_DISCLOSURE_FILTERS = {
         "required": ["corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_large_holding_report(params: dict, session) -> dict:
@@ -314,7 +310,6 @@ def handle_large_holding_report(params: dict, session) -> dict:
         "required": ["corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_executive_ownership_report(params: dict, session) -> dict:
@@ -350,7 +345,6 @@ _PERIODIC_REPORT_KEY = {
         "required": ["corp_code", "bsns_year", "reprt_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_financial_major_accounts(params: dict, session) -> dict:
@@ -383,7 +377,6 @@ def handle_financial_major_accounts(params: dict, session) -> dict:
         "required": ["corp_code", "bsns_year", "reprt_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_financial_full_statements(params: dict, session) -> dict:
@@ -417,7 +410,6 @@ def handle_financial_full_statements(params: dict, session) -> dict:
         "required": ["corp_code", "bsns_year", "reprt_code", "idx_cl_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_financial_major_indicators(params: dict, session) -> dict:
@@ -554,7 +546,6 @@ def _as_filed_rows(statement) -> list[dict]:
         "required": ["rcept_no", "reprt_code", "corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_financial_as_filed(params: dict, session) -> dict:
@@ -744,7 +735,6 @@ def collect_reports(
         "required": ["corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_financial_summary(params: dict, session) -> dict:
@@ -821,7 +811,6 @@ def handle_financial_summary(params: dict, session) -> dict:
         "required": ["corp_code", "bsns_year", "reprt_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_major_shareholder(params: dict, session) -> dict:
@@ -849,7 +838,6 @@ def handle_major_shareholder(params: dict, session) -> dict:
         "required": ["corp_code", "bsns_year", "reprt_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_share_count(params: dict, session) -> dict:
@@ -1056,7 +1044,6 @@ def _check_event_range(params: dict) -> None:
         "required": ["corp_code", "event", "bgn_de", "end_de"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_major_event(params: dict, session) -> dict:
@@ -1156,7 +1143,6 @@ def _latest_share_count(dart, corp_code: str, end_de: str) -> tuple[float | None
         "required": ["corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_dilution_watch(params: dict, session) -> dict:
@@ -1318,7 +1304,6 @@ _REPORT_ITEMS: dict[str, _Endpoint] = {
         "required": ["corp_code", "item", "bsns_year", "reprt_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_report_item(params: dict, session) -> dict:
@@ -1484,7 +1469,6 @@ def _document_header(file: str, document) -> dict:
         "required": ["rcept_no", "corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_document_outline(params: dict, session) -> dict:
@@ -1688,7 +1672,6 @@ def _outermost(sections: list) -> list:
         "required": ["rcept_no", "corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_document_section(params: dict, session) -> dict:
@@ -1811,7 +1794,6 @@ def _note_size(note) -> tuple[int, int]:
         "required": ["rcept_no", "corp_code"],
     },
     returns={"type": "object"},
-    category="dart",
     broker="dart",
 )
 def handle_financial_notes(params: dict, session) -> dict:
@@ -1902,9 +1884,3 @@ _ALL_HANDLERS = [
     handle_document_section,
     handle_financial_notes,
 ]
-
-
-def register_dart_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

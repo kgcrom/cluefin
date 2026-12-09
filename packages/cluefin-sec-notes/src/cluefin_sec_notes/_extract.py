@@ -115,7 +115,7 @@ def extract_items(
     items, reference_findings = resolve_page_references(document, catalog, items, skip=ranged)
     items = tuple(_without_taken_pages(catalog, item, items) for item in items)
     findings.extend(reference_findings)
-    findings.extend(_empty_items(document, catalog, items))
+    findings.extend(_empty_items(catalog, items))
     findings.extend(_short_statements(catalog, items, findings))
     findings.extend(_implausible_lengths(catalog, items, findings, skip=ranged))
     missing = _missing(document, catalog, accepted)
@@ -331,7 +331,7 @@ def _without_taken_pages(catalog: FormCatalog, item: Item, items: tuple[Item, ..
     return replace(item, end=kept[0][1], ranges=tuple(kept))
 
 
-def _empty_items(document: SecDocument, catalog: FormCatalog, items: tuple[Item, ...]) -> list[Finding]:
+def _empty_items(catalog: FormCatalog, items: tuple[Item, ...]) -> list[Finding]:
     """제목 블록 하나뿐이고 그 블록에도 제목 말고는 아무것도 없는 Item. "[Reserved]", "None"은 내용으로 본다."""
     findings = []
     for item in items:

@@ -19,7 +19,7 @@ from typing import Any
 
 from cluefin_openapi_cli.cache.baserate import _STATUS_TO_STATE  # the one place that maps trend-setup status -> group
 
-__all__ = ["CATALOG", "STRING_METRICS", "MetricResult", "catalog_rows", "compute", "raw_path", "read_raw"]
+__all__ = ["CATALOG", "MetricResult", "catalog_rows", "compute", "raw_path", "read_raw"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -28,9 +28,6 @@ class MetricResult:
     as_of: str | None
     reason: str | None = None
 
-
-# A `review checklist` rule may only compare a string metric with `=`/`!=` (never `<`/`>`/...).
-STRING_METRICS = frozenset({"setup_group"})
 
 # `kis chart technical`'s `stop_sizing.levels` holds one width per horizon; a single-value metric needs one pick —
 # the shortest horizon (20 trading days) is the one a checklist gates entries on, not a multi-month forecast.
@@ -56,15 +53,12 @@ def _reason(payload: Any, *path: str) -> str | None:
     return str(value) if value else None
 
 
-def _financial_summary_metric(
-    field_path: tuple[str, ...], *, reason_path: tuple[str, ...] = ()
-) -> Callable[[Any], MetricResult]:
+def _financial_summary_metric(field_path: tuple[str, ...]) -> Callable[[Any], MetricResult]:
     def extract(payload: Any) -> MetricResult:
         value = _get(payload, *field_path)
         as_of = _as_of(payload)
         if value is None:
-            reason = _reason(payload, *reason_path) if reason_path else "statement does not report this account"
-            return MetricResult(None, as_of, reason)
+            return MetricResult(None, as_of, "statement does not report this account")
         return MetricResult(value, as_of)
 
     return extract
@@ -259,10 +253,8 @@ class MetricSpec:
     extract: Callable[[Any, str], MetricResult]
 
 
-def _spec(
-    id_: str, raw: str, description: str, fn: Callable[[Any], MetricResult], *, kind: str = "number"
-) -> MetricSpec:
-    return MetricSpec(id=id_, raw=raw, kind=kind, description=description, extract=_one_arg(fn))
+def _spec(id_: str, raw: str, description: str, fn: Callable[[Any], MetricResult]) -> MetricSpec:
+    return MetricSpec(id=id_, raw=raw, kind="number", description=description, extract=_one_arg(fn))
 
 
 CATALOG: dict[str, MetricSpec] = {

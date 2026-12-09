@@ -19,10 +19,10 @@ from cluefin_desk.screens.stock_search import StockSearchScreen
 
 LISTING = StockListing(
     [
-        ListedStock("100010", "가나전자", "KOSPI", "거래소", "전기전자"),
-        ListedStock("100015", "가나전자우", "KOSPI", "거래소", ""),
-        ListedStock("200020", "가나바이오", "KOSDAQ", "코스닥", ""),
-        ListedStock("0001A0", "마바테크", "KOSDAQ", "코스닥", ""),
+        ListedStock("100010", "가나전자", "KOSPI", "거래소"),
+        ListedStock("100015", "가나전자우", "KOSPI", "거래소"),
+        ListedStock("200020", "가나바이오", "KOSDAQ", "코스닥"),
+        ListedStock("0001A0", "마바테크", "KOSDAQ", "코스닥"),
     ]
 )
 

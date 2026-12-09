@@ -29,7 +29,7 @@ import {
 } from '../../src/nhplug/token-cache';
 import { kiwoomRecordingFetch } from './kiwoom-spec-conformance';
 
-export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function setupKiwoomRateLimit(): void {
   beforeEach(async () => {
@@ -99,7 +99,7 @@ export function getKisClient(): Promise<KisHttpClient> {
 }
 
 /** 테스트가 붙을 키움 환경. dev = 모의투자, prod = 실계좌. */
-export const KIWOOM_ENV: ApiEnv = process.env.KIWOOM_ENV === 'prod' ? 'prod' : 'dev';
+const KIWOOM_ENV: ApiEnv = process.env.KIWOOM_ENV === 'prod' ? 'prod' : 'dev';
 
 /**
  * 모의투자(KIWOOM_ENV=dev)에서 영구적으로 제공되지 않는 API 용 게이트.
@@ -182,7 +182,7 @@ export function assertResponseShape(
 // ────────────────────────────────────────────────────────────────────────────
 
 /** 테스트가 붙을 NH PLUG 환경. dev = 모의투자(moapi), prod = 운영(실제 체결). */
-export const NHPLUG_ENV: ApiEnv = process.env.NHPLUG_ENV?.toLowerCase() === 'prod' ? 'prod' : 'dev';
+const NHPLUG_ENV: ApiEnv = process.env.NHPLUG_ENV?.toLowerCase() === 'prod' ? 'prod' : 'dev';
 
 /** 자격증명이 없으면 통합 테스트를 조용히 건너뛴다 (KIS_CANO 게이팅과 같은 방식). */
 export const runNhplugIntegration = runIntegration && !!process.env.NHPLUG_APP_KEY && !!process.env.NHPLUG_SECRET_KEY;
@@ -204,7 +204,7 @@ export const runNhplugLiveOnlyIntegration = runNhplugIntegration && NHPLUG_ENV =
 export const nhplugMockOmits = (...fields: string[]): string[] => (NHPLUG_ENV === 'prod' ? [] : fields);
 
 /** 계좌번호를 직접 지정하고 싶을 때 쓰는 선택적 오버라이드. 없으면 `/n2/acctinfo` 로 찾는다. */
-export const NHPLUG_ACCOUNT_NO = process.env.NHPLUG_ACCOUNT_NO ?? '';
+const NHPLUG_ACCOUNT_NO = process.env.NHPLUG_ACCOUNT_NO ?? '';
 
 export const NHPLUG_TEST_IEM_CD = '005930'; // 삼성전자
 export const NHPLUG_TEST_ETF_IEM_CD = '069500'; // KODEX 200
@@ -272,7 +272,7 @@ export function getNhplugClient(): Promise<NhplugClient> {
  * 모의투자(dev)는 03 계좌만, 운영(prod)은 01·02 계좌만 유효하다 (krstock·gbstock 공통).
  * 같은 계좌번호가 여러 행으로 내려올 수 있어 첫 매칭을 쓴다.
  */
-export function getNhplugAccount(): Promise<string | null> {
+function getNhplugAccount(): Promise<string | null> {
   if (!g.__nhplugAccountPromise) {
     g.__nhplugAccountPromise = (async () => {
       if (NHPLUG_ACCOUNT_NO) {

@@ -584,33 +584,6 @@ export const accountNextDaySettlementDetailsResponseSchema = z
 
 // ── kt00009: 계좌별주문체결현황 ──
 
-export const accountOrderExecutionStatusItemSchema = z
-  .object({
-    stk_bond_tp: s(),
-    ord_no: s(),
-    stk_cd: s(),
-    trde_tp: s(),
-    io_tp_nm: s(),
-    ord_qty: s(),
-    ord_uv: s(),
-    cnfm_qty: s(),
-    rsrv_oppo: s(),
-    cntr_no: s(),
-    acpt_tp: s(),
-    orig_ord_no: s(),
-    stk_nm: s(),
-    setl_tp: s(),
-    crd_deal_tp: s(),
-    cntr_qty: s(),
-    cntr_uv: s(),
-    comm_ord_tp: s(),
-    mdfy_cncl_tp: s(),
-    cntr_tm: s(),
-    dmst_stex_tp: s(),
-    cond_uv: s(),
-  })
-  .passthrough();
-
 export const accountOrderExecutionStatusAcntOrdCntrPrstArrayItemSchema = z
   .object({
     stk_bond_tp: s(),

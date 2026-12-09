@@ -205,7 +205,6 @@ class _TreeBuilder(HTMLParser):
         for node in self.stack[1:]:
             if node.tag not in _STRUCTURAL_TAGS:
                 self.collector.add(UNCLOSED_AT_EOF, node.line, node.column, f"<{node.tag}>")
-        self.stack = [self.root]
         return self.root
 
 

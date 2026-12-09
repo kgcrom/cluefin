@@ -188,14 +188,6 @@ class FakeSession:
         return self._client(DartClient)
 
 
-class FakeDispatcher:
-    def __init__(self) -> None:
-        self.registrations: list[tuple[str, object, object]] = []
-
-    def register(self, name, handler, schema) -> None:
-        self.registrations.append((name, handler, schema))
-
-
 def sample_params(handler) -> dict[str, str]:
     """Build a params dict covering a handler's required fields."""
     required = handler._rpc_schema.parameters.get("required", [])
@@ -211,9 +203,6 @@ def assert_calls_client_once(handler) -> dict:
     return result
 
 
-def assert_registers_all(register_fn, all_handlers, broker: str) -> None:
-    dispatcher = FakeDispatcher()
-    register_fn(dispatcher)
-    registered_names = [name for name, _, _ in dispatcher.registrations]
-    assert registered_names == [h._rpc_schema.name for h in all_handlers]
-    assert all(schema.broker == broker for _, _, schema in dispatcher.registrations)
+def assert_all_handlers_broker(all_handlers, broker: str) -> None:
+    assert all_handlers
+    assert all(h._rpc_schema.broker == broker for h in all_handlers)

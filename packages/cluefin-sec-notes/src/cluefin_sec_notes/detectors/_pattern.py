@@ -32,7 +32,6 @@ class _Heading:
     part: str | None
     numbers: tuple[str, ...]
     text: str
-    bold: bool
 
 
 class PatternDetector:
@@ -67,9 +66,8 @@ class PatternDetector:
             # 카탈로그에 있지만 이 공시 시점에는 없는 번호(2026년 8-K 5.07 본문의 "Item 2." 안건 = 2004년 전 8-K Item 2)
             specs = [spec for spec in specs if spec is not None and spec.applies_to(context.document.period_end)]
             for spec in specs:
-                if spec is not None:
-                    key = ItemKey(spec.part, spec.number)
-                    candidates.append(Candidate(key, heading.block, self.name, self.confidence, heading.text[:120]))
+                key = ItemKey(spec.part, spec.number)
+                candidates.append(Candidate(key, heading.block, self.name, self.confidence, heading.text[:120]))
         return candidates, unknown
 
 
@@ -81,7 +79,7 @@ def _headings(context: DetectionContext) -> list[_Heading]:
     catalog = context.catalog
     headings = []
     for index, block in enumerate(context.document.blocks):
-        lines, bold = leading_lines(block)
+        lines = leading_lines(block)
         if not lines:
             continue
         label, line = parse_item_label(lines[0]), lines[0]
@@ -93,7 +91,7 @@ def _headings(context: DetectionContext) -> list[_Heading]:
         part = label.part or context.part_at(index)
         if len(line) > _MAX_HEADING and not _starts_with_title(catalog, label.rest, label.numbers, part):
             continue
-        headings.append(_Heading(index, part, label.numbers, line, bold))
+        headings.append(_Heading(index, part, label.numbers, line))
     return headings
 
 

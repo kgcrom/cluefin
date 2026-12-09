@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # Foreign Investor Trading Trend by Stock
@@ -22,7 +22,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_foreign_investor_trading_trend(params: dict, session) -> dict:
@@ -53,7 +52,6 @@ def handle_kiwoom_foreign_investor_trading_trend(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_stock_institution(params: dict, session) -> dict:
@@ -113,7 +111,6 @@ def handle_kiwoom_stock_institution(params: dict, session) -> dict:
         "required": ["period", "market_type", "stock_industry_type", "amount_qty_type", "exchange_type"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_consecutive_net_buy_sell(params: dict, session) -> dict:
@@ -140,9 +137,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_stock_institution,
     handle_kiwoom_consecutive_net_buy_sell,
 ]
-
-
-def register_kiwoom_foreign_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

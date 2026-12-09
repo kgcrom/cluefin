@@ -10,8 +10,6 @@ import logging
 from typing import Any
 
 import pandas as pd
-from rich.console import Console
-from rich.panel import Panel
 
 from .diagnostics import MLDiagnostics
 from .explainer import SHAPExplainer
@@ -29,19 +27,17 @@ class StockMLPredictor:
     into a unified pipeline for stock price movement prediction.
     """
 
-    def __init__(self, model_params: dict | None = None, enable_diagnostics: bool = True):
+    def __init__(self, enable_diagnostics: bool = True):
         """
         Initialize the ML prediction pipeline.
 
         Args:
-            model_params: Optional parameters for the ML model
             enable_diagnostics: Enable diagnostic features
         """
         self.feature_engineer = FeatureEngineer()
-        self.model = StockPredictor(model_params)
+        self.model = StockPredictor()
         self.explainer: SHAPExplainer | None = None
         self.diagnostics = MLDiagnostics() if enable_diagnostics else None
-        self.console = Console()
 
         # Pipeline state
         self.is_fitted = False
@@ -81,7 +77,6 @@ class StockMLPredictor:
         self,
         prepared_df: pd.DataFrame,
         validation_split: float = 0.2,
-        use_class_weights: bool = True,
     ) -> dict[str, float]:
         """
         Train the ML model on prepared data with improved handling for class imbalance.
@@ -89,8 +84,6 @@ class StockMLPredictor:
         Args:
             prepared_df: DataFrame with features and target
             validation_split: Fraction of data for validation
-            use_class_weights: Weight classes by inverse frequency (LightGBM ``class_weight="balanced"``),
-                computed on the training split only
 
         Returns:
             Dictionary of training metrics
@@ -113,7 +106,7 @@ class StockMLPredictor:
             # Oversampling (SMOTE) was dropped 2026-11-08: it ran on the whole series before the
             # time split, so synthetic rows mixed validation-period bars into training.
             # "balanced" weights are fit by LightGBM on the training split only.
-            self.model.model_params["class_weight"] = "balanced" if use_class_weights else None
+            self.model.model_params["class_weight"] = "balanced"
 
             # Train model
             self.training_metrics = self.model.train(X, y, validation_split)
@@ -190,21 +183,17 @@ class StockMLPredictor:
             latest_probability = probabilities[-1]
 
             # Calculate SHAP values for explanation
-            shap_values = None
             if self.explainer is not None:
                 try:
-                    shap_values = self.explainer.calculate_shap_values(feature_df.tail(1))
+                    self.explainer.calculate_shap_values(feature_df.tail(1))
                 except Exception as e:
                     logger.warning(f"Could not calculate SHAP values: {e}")
 
             result = {
-                "prediction": int(latest_prediction),
                 "probability_down": float(latest_probability[0]),
                 "probability_up": float(latest_probability[1]),
                 "confidence": float(max(latest_probability)),
                 "signal": "BUY" if latest_prediction == 1 else "SELL",
-                "shap_available": shap_values is not None,
-                "feature_data": feature_df.tail(1),
             }
 
             logger.info(f"Prediction completed. Signal: {result['signal']}, Confidence: {result['confidence']:.4f}")
@@ -213,132 +202,4 @@ class StockMLPredictor:
 
         except Exception as e:
             logger.error(f"Error making predictions: {e}")
-            raise
-
-    def display_prediction_results(self, prediction_result: dict[str, Any]) -> None:
-        """
-        Display prediction results in a rich format.
-
-        Args:
-            prediction_result: Results from predict() method
-        """
-        try:
-            # Main prediction panel
-            prob_up = prediction_result["probability_up"]
-            prob_down = prediction_result["probability_down"]
-            confidence = prediction_result["confidence"]
-            signal = prediction_result["signal"]
-
-            if signal == "BUY":
-                signal_text = f"[green]📈 {signal} ({prob_up:.1%})[/green]"
-                panel_style = "green"
-            else:
-                signal_text = f"[red]📉 {signal} ({prob_down:.1%})[/red]"
-                panel_style = "red"
-
-            prediction_text = f"""
-Signal: {signal_text}
-Confidence: {confidence:.1%}
-Up Probability: {prob_up:.1%}
-Down Probability: {prob_down:.1%}
-            """
-
-            self.console.print("\n")
-            self.console.print(
-                Panel(prediction_text.strip(), title="🎯 ML Prediction Results", border_style=panel_style)
-            )
-
-            # Model performance panel
-            if self.training_metrics:
-                metrics_text = f"""
-Validation Accuracy: {self.training_metrics.get("val_accuracy", 0):.1%}
-Validation F1-Score: {self.training_metrics.get("val_f1", 0):.3f}
-Validation AUC: {self.training_metrics.get("val_auc", 0):.3f}
-                """
-
-                self.console.print(Panel(metrics_text.strip(), title="📊 Model Performance", border_style="blue"))
-
-        except Exception as e:
-            logger.error(f"Error displaying prediction results: {e}")
-
-    def display_feature_importance(self, prediction_result: dict[str, Any], top_n: int = 10) -> None:
-        """
-        Display feature importance using SHAP values.
-
-        Args:
-            prediction_result: Results from predict() method
-            top_n: Number of top features to display
-        """
-        if not prediction_result["shap_available"] or self.explainer is None:
-            self.console.print("[yellow]⚠️  SHAP analysis not available[/yellow]")
-            return
-
-        try:
-            # Display global feature importance
-            feature_data = prediction_result["feature_data"]
-            self.explainer.display_feature_importance(feature_data, top_n)
-
-            # Display prediction explanation for the latest sample
-            self.console.print("\n")
-            self.explainer.display_prediction_explanation(feature_data, 0)
-
-        except Exception as e:
-            logger.error(f"Error displaying feature importance: {e}")
-
-    def get_model_summary(self) -> dict[str, Any]:
-        """
-        Get summary information about the trained model.
-
-        Returns:
-            Dictionary with model summary
-        """
-        if not self.is_fitted:
-            return {"status": "not_trained"}
-
-        try:
-            # Get feature importance from model
-            model_importance = self.model.get_feature_importance(10)
-
-            summary = {
-                "status": "trained",
-                "n_features": len(self.feature_names),
-                "training_metrics": self.training_metrics,
-                "top_features": model_importance.to_dict(),
-                "model_type": "LightGBM",
-                "shap_available": self.explainer is not None,
-            }
-
-            return summary
-
-        except Exception as e:
-            logger.error(f"Error getting model summary: {e}")
-            return {"status": "error", "error": str(e)}
-
-    def cross_validate_model(self, prepared_df: pd.DataFrame, cv_folds: int = 5) -> dict[str, float]:
-        """
-        Perform cross-validation on the prepared data.
-
-        Args:
-            prepared_df: DataFrame with features and target
-            cv_folds: Number of cross-validation folds
-
-        Returns:
-            Dictionary of cross-validation metrics
-        """
-        try:
-            logger.info(f"Starting {cv_folds}-fold cross-validation...")
-
-            # Split features and target
-            X = prepared_df[self.feature_names]
-            y = prepared_df["target"]
-
-            # Perform cross-validation
-            cv_metrics = self.model.cross_validate(X, y, cv_folds)
-
-            logger.info(f"Cross-validation completed. Mean accuracy: {cv_metrics['cv_accuracy_mean']:.4f}")
-
-            return cv_metrics
-
-        except Exception as e:
-            logger.error(f"Error performing cross-validation: {e}")
             raise

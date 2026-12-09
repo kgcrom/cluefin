@@ -10,7 +10,7 @@ export const SAMPLE_LIMIT_MESSAGE =
 /** /api/{서비스}/{키}/json/{언어}/{시작}/{끝}/... */
 const PATH = /^\/api\/(?<service>\w+)\/(?<key>[^/]+)\/json\/(?<lang>\w+)\/(?<start>\d+)\/(?<end>\d+)/;
 
-export interface FetchCall {
+interface FetchCall {
   url: string;
 }
 

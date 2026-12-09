@@ -11,11 +11,7 @@ class CommandMetadata:
 
     domains: tuple[str, ...]
     tags: tuple[str, ...]
-    use_cases: tuple[str, ...] = ()
-    examples: tuple[dict[str, Any], ...] = ()
-    agent_notes: str | None = None
     required_credentials: tuple[str, ...] = ()
-    side_effect: str = "read"
 
 
 @dataclass(frozen=True, slots=True)
@@ -34,13 +30,11 @@ class TaxonomyMetadata:
 class BrokerRole:
     """Which role a broker plays in the agent-facing surface."""
 
-    name: str
     role: str
     rank: int
     description: str
     when_to_use: str
     credentials: tuple[str, ...]
-    env_var: str | None = None
 
 
 _BROKER_CREDENTIALS: dict[str, tuple[str, ...]] = {
@@ -54,7 +48,6 @@ _BROKER_CREDENTIALS: dict[str, tuple[str, ...]] = {
 
 BROKER_ROLES: dict[str, BrokerRole] = {
     "kis": BrokerRole(
-        name="kis",
         role="primary",
         rank=0,
         description="Korea Investment & Securities. Default source for quotes, charts, rankings, investor flows, "
@@ -63,10 +56,8 @@ BROKER_ROLES: dict[str, BrokerRole] = {
         when_to_use="Start here for every task. Only fall back to another broker when `list --broker kis` "
         "has no command for the data you need.",
         credentials=_BROKER_CREDENTIALS["kis"],
-        env_var="KIS_ENV",
     ),
     "kiwoom": BrokerRole(
-        name="kiwoom",
         role="auxiliary",
         rank=1,
         description="Kiwoom Securities. Fills KIS gaps: theme groups, sector constituents, tick charts, "
@@ -74,10 +65,8 @@ BROKER_ROLES: dict[str, BrokerRole] = {
         when_to_use="Use when a kiwoom command has an empty `kis_alternatives` list, or when the KIS "
         "equivalent returned no usable data. When `kis_alternatives` is non-empty, call the KIS command first.",
         credentials=_BROKER_CREDENTIALS["kiwoom"],
-        env_var="KIWOOM_ENV",
     ),
     "dart": BrokerRole(
-        name="dart",
         role="reference",
         rank=2,
         description="DART (FSS disclosure system). Formal filings, corp-code lookup, company overview, "
@@ -86,7 +75,6 @@ BROKER_ROLES: dict[str, BrokerRole] = {
         credentials=_BROKER_CREDENTIALS["dart"],
     ),
     "sec": BrokerRole(
-        name="sec",
         role="reference",
         rank=3,
         description="SEC EDGAR (US filings). 10-K/10-Q/8-K text by Item and 8-K exhibits such as the earnings "
@@ -96,7 +84,6 @@ BROKER_ROLES: dict[str, BrokerRole] = {
         credentials=_BROKER_CREDENTIALS["sec"],
     ),
     "ecos": BrokerRole(
-        name="ecos",
         role="reference",
         rank=4,
         description="Bank of Korea ECOS (economic statistics). Macro series: base rate, market rates and credit "
@@ -720,7 +707,6 @@ class CommandTaxonomy:
 
     domains: tuple[str, ...]
     tags: tuple[str, ...]
-    keywords: tuple[str, ...] = ()
 
 
 COMMAND_TAXONOMY: dict[str, CommandTaxonomy] = {
@@ -1367,7 +1353,7 @@ def category_defaults(category: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
     return _CATEGORY_DEFAULTS.get(category, (("market",), ("ranking",)))
 
 
-def get_command_metadata(*, broker: str, category: str, name: str, qualified_name: str) -> CommandMetadata:
+def get_command_metadata(*, broker: str, category: str, qualified_name: str) -> CommandMetadata:
     """Return domain/tag metadata for a generated CLI command."""
 
     entry = COMMAND_TAXONOMY.get(qualified_name)

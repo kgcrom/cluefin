@@ -193,22 +193,6 @@ def _batches(items: list[str], size: int) -> list[list[str]]:
     return [items[i : i + size] for i in range(0, len(items), size)]
 
 
-# DART's standard "주요계정" set for `fnlttMultiAcnt` (fixed by the endpoint, not chosen here).
-ACCOUNT_NAMES = (
-    "유동자산",
-    "비유동자산",
-    "자산총계",
-    "유동부채",
-    "비유동부채",
-    "부채총계",
-    "자본금",
-    "이익잉여금(결손금)",
-    "자본총계",
-    "매출액",
-    "영업이익",
-    "당기순이익",
-)
-
 # The table keeps DART's `account_nm` verbatim, and filers label the same line two ways: the 2026-11-11
 # cache has no bare "당기순이익" at all (12,595 rows of "당기순이익(손실)") and 241 rows of "영업이익(손실)"
 # beside 12,364 of "영업이익". Readers ask for both spellings and fold them onto the bare name.

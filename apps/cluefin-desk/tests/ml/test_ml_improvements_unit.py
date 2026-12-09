@@ -79,15 +79,6 @@ class TestTargetVariable:
         assert len(df) == len(stock_data) - 1
         pd.testing.assert_series_equal(df["target"], expected.loc[df.index], check_names=False)
 
-    def test_threshold_target_needs_a_large_enough_move(self):
-        stock_data, _ = create_test_data()
-        df = FeatureEngineer().create_target_variable(stock_data.copy(), "threshold", threshold_pct=0.02)
-        change = stock_data["close"].shift(-1) / stock_data["close"] - 1
-        up = change.loc[df.index] > 0.02
-        assert up.any()
-        assert (df["target"][up] == 1).all()
-        assert (df["target"][~up] == 0).all()
-
 
 class TestPipeline:
     def test_train_uses_balanced_class_weight_and_reports_validation_metrics(self):
@@ -102,13 +93,6 @@ class TestPipeline:
         assert {"val_accuracy", "val_precision", "val_recall", "val_f1", "val_auc"} <= set(metrics)
         for key in ("val_accuracy", "val_precision", "val_recall", "val_f1", "val_auc"):
             assert 0.0 <= metrics[key] <= 1.0
-
-    def test_class_weights_can_be_turned_off(self):
-        stock_data, indicators = create_test_data()
-        predictor = StockMLPredictor(enable_diagnostics=False)
-        prepared_df, _ = predictor.prepare_data(stock_data, indicators)
-        predictor.train_model(prepared_df, use_class_weights=False)
-        assert predictor.model.model.get_params()["class_weight"] is None
 
     def test_predict_returns_a_signal_with_probabilities(self):
         stock_data, indicators = create_test_data()

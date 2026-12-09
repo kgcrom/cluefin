@@ -33,11 +33,6 @@ Screen {
 }
 
 /* Stock Detail Screen */
-#detail-container {
-    layout: horizontal;
-    height: 1fr;
-}
-
 #detail-left {
     width: 35;
     height: 1fr;
@@ -158,11 +153,6 @@ Screen {
     height: 1fr;
     border: solid $secondary;
     padding: 0 1;
-}
-
-#etf-return-table {
-    height: 1fr;
-    border: solid $secondary;
 }
 
 /* Investor Flow Screen */
