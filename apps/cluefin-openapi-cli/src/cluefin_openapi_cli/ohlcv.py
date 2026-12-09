@@ -37,11 +37,7 @@ __all__ = [
     "CandleSeries",
     "adj_price_flag",
     "is_adjusted",
-    "from_kis_daily",
-    "from_kis_minute",
     "from_kis_period",
-    "from_kiwoom_daily",
-    "from_kiwoom_minute",
     "fetch_kis_daily_series",
 ]
 
@@ -170,7 +166,6 @@ _ADJ_POLARITY: dict[str, tuple[str, str]] = {
     # endpoint -> (literal meaning "adjusted", literal meaning "unadjusted")
     "chart.daily": ("1", "0"),  # 0:수정주가미반영, 1:수정주가반영
     "chart.period": ("0", "1"),  # 0:수정주가, 1:원주가
-    "kiwoom.daily": ("1", "0"),  # 0:수정주가적용안함, 1:수정주가
 }
 
 
@@ -231,25 +226,6 @@ def _kis_candle(
     )
 
 
-def from_kis_daily(items: Sequence[Any], *, stock_code: str) -> CandleSeries:
-    """Normalize `chart.daily` (`body.output`) rows."""
-
-    return _build_series(
-        stock_code,
-        "kis.chart.daily",
-        (
-            _kis_candle(
-                item,
-                close_field="stck_clpr",
-                volume_field="acml_vol",
-                value_field="acml_tr_pbmn",
-                timestamp=str(_field(item, "stck_bsop_date") or "").strip(),
-            )
-            for item in items
-        ),
-    )
-
-
 def from_kis_period(items: Sequence[Any], *, stock_code: str) -> CandleSeries:
     """Normalize `chart.period` (`body.output2`) rows."""
 
@@ -266,61 +242,6 @@ def from_kis_period(items: Sequence[Any], *, stock_code: str) -> CandleSeries:
             )
             for item in items
         ),
-    )
-
-
-def from_kis_minute(items: Sequence[Any], *, stock_code: str) -> CandleSeries:
-    """Normalize `chart.minute` / `chart.daily-minute` (`body.output2`) rows.
-
-    Minute bars carry neither `stck_clpr` nor a per-bar `acml_vol`: the close is
-    `stck_prpr` and the bar volume is `cntg_vol`. `acml_vol` exists only on `output1`
-    as the running day total, so using it per bar would feed OBV a monotonic ramp.
-    """
-
-    candles = []
-    for item in items:
-        day = str(_field(item, "stck_bsop_date") or "").strip()
-        hour = str(_field(item, "stck_cntg_hour") or "").strip()
-        candles.append(
-            _kis_candle(item, close_field="stck_prpr", volume_field="cntg_vol", timestamp=f"{day}{hour}" if day else "")
-        )
-    return _build_series(stock_code, "kis.chart.minute", candles)
-
-
-def _kiwoom_candle(item: Any, *, timestamp: str) -> Candle:
-    return Candle(
-        timestamp=timestamp,
-        open=_to_float(_field(item, "open_pric"), magnitude=True),
-        high=_to_float(_field(item, "high_pric"), magnitude=True),
-        low=_to_float(_field(item, "low_pric"), magnitude=True),
-        close=_to_float(_field(item, "cur_prc"), magnitude=True),
-        volume=_to_float(_field(item, "trde_qty"), magnitude=True),
-    )
-
-
-def from_kiwoom_daily(items: Sequence[Any], *, stock_code: str) -> CandleSeries:
-    """Normalize `stk_dt_pole_chart_qry` rows (Kiwoom ka10081 daily chart)."""
-
-    return _build_series(
-        stock_code,
-        "kiwoom.chart.daily",
-        (_kiwoom_candle(item, timestamp=str(_field(item, "dt") or "").strip()) for item in items),
-    )
-
-
-def from_kiwoom_minute(items: Sequence[Any], *, stock_code: str) -> CandleSeries:
-    """Normalize `stk_min_pole_chart_qry` rows (Kiwoom minute chart).
-
-    Kiwoom packs date and time into one `cntr_tm` field, unlike KIS which splits them
-    across `stck_bsop_date` + `stck_cntg_hour`. Its width varies by endpoint (minute
-    bars come back as `YYYYMMDDHHMM`, tick bars as `YYYYMMDDHHMMSS`), which is harmless
-    because ordering only ever compares stamps from the same endpoint.
-    """
-
-    return _build_series(
-        stock_code,
-        "kiwoom.chart.minute",
-        (_kiwoom_candle(item, timestamp=str(_field(item, "cntr_tm") or "").strip()) for item in items),
     )
 
 

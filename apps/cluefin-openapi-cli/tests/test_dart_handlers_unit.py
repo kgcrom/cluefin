@@ -7,7 +7,7 @@ import pytest
 from cluefin_openapi_cli.handlers import dart as handlers
 from cluefin_openapi_cli.validation import validate_params
 
-from ._handler_fakes import FakeSession, assert_calls_client_once, assert_registers_all
+from ._handler_fakes import FakeSession, assert_all_handlers_broker, assert_calls_client_once
 
 # These parse what the client downloaded instead of returning the response, so the generic fake
 # (which writes no file) cannot satisfy them. test_dart_as_filed_handler_unit.py and
@@ -30,8 +30,8 @@ def test_handler_calls_underlying_client(handler) -> None:
     assert_calls_client_once(handler)
 
 
-def test_register_dart_handlers() -> None:
-    assert_registers_all(handlers.register_dart_handlers, handlers._ALL_HANDLERS, "dart")
+def test_dart_handlers_broker() -> None:
+    assert_all_handlers_broker(handlers._ALL_HANDLERS, "dart")
 
 
 def test_disclosure_search_forwards_only_provided_params() -> None:

@@ -18,6 +18,8 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
+from cluefin_openapi_cli.note_series import _number
+
 _MILLION = Decimal(1_000_000)
 _ANNUAL_DAYS = range(350, 381)
 _TO_MILLIONS = {"thousands": Decimal("0.001"), "millions": Decimal(1), "billions": Decimal(1000)}
@@ -142,8 +144,3 @@ def _tolerance(unit: str | None) -> Decimal:
     """행 단위의 한 단위(백만 단위). 단위를 모르면 백만."""
     lowered = (unit or "").lower()
     return next((scale for word, scale in _TO_MILLIONS.items() if word in lowered), Decimal(1))
-
-
-def _number(value: Decimal) -> float | int:
-    rounded = value.quantize(Decimal("0.001"))
-    return int(rounded) if rounded == rounded.to_integral_value() else float(rounded)

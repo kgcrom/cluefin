@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import re
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_output, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_output, rpc_method
 
 # ---------------------------------------------------------------------------
 # kis.issue_other.sector_current_index
@@ -27,7 +27,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_outpu
         "required": ["sector_code"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_sector_current_index(params: dict, session) -> dict:
@@ -72,7 +71,6 @@ def handle_kis_sector_current_index(params: dict, session) -> dict:
         "required": ["sector_code", "start_date"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_sector_daily_index(params: dict, session) -> dict:
@@ -111,7 +109,6 @@ def handle_kis_sector_daily_index(params: dict, session) -> dict:
         "required": ["sector_code"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_sector_time_index_second(params: dict, session) -> dict:
@@ -148,7 +145,6 @@ def handle_kis_sector_time_index_second(params: dict, session) -> dict:
         "required": ["hour", "sector_code"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_sector_time_index_minute(params: dict, session) -> dict:
@@ -194,7 +190,6 @@ def handle_kis_sector_time_index_minute(params: dict, session) -> dict:
         "required": ["sector_code", "hour"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_sector_minute_inquiry(params: dict, session) -> dict:
@@ -247,7 +242,6 @@ def handle_kis_sector_minute_inquiry(params: dict, session) -> dict:
         "required": ["sector_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_sector_period_quote(params: dict, session) -> dict:
@@ -295,7 +289,6 @@ def handle_kis_sector_period_quote(params: dict, session) -> dict:
         "required": ["mkop_cls_code", "hour", "sector_code"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_expected_index_trend(params: dict, session) -> dict:
@@ -343,7 +336,6 @@ def handle_kis_expected_index_trend(params: dict, session) -> dict:
         "required": ["sector_code", "mkop_cls_code"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kis",
 )
 def handle_kis_expected_index_all(params: dict, session) -> dict:
@@ -446,7 +438,6 @@ def _normalize_interest_rate_row(row: dict) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="market",
     broker="kis",
 )
 def handle_kis_interest_rate_summary(params: dict, session) -> dict:
@@ -508,7 +499,6 @@ def handle_kis_interest_rate_summary(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="market",
     broker="kis",
 )
 def handle_kis_market_announcement_schedule(params: dict, session) -> dict:
@@ -553,7 +543,6 @@ def handle_kis_market_announcement_schedule(params: dict, session) -> dict:
         "required": ["bass_dt"],
     },
     returns={"type": "object"},
-    category="market",
     broker="kis",
 )
 def handle_kis_holiday_inquiry(params: dict, session) -> dict:
@@ -580,7 +569,6 @@ def handle_kis_holiday_inquiry(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="market",
     broker="kis",
 )
 def handle_kis_futures_business_day_inquiry(params: dict, session) -> dict:
@@ -607,9 +595,3 @@ _ALL_HANDLERS = [
     handle_kis_holiday_inquiry,
     handle_kis_futures_business_day_inquiry,
 ]
-
-
-def register_kis_issue_other_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

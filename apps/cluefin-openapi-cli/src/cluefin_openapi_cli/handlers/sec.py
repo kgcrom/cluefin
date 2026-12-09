@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 from cluefin_openapi_cli.errors import EXIT_BROKER, EXIT_USAGE, CliError
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, dump_model, rpc_method
+from cluefin_openapi_cli.handlers._base import dump_model, rpc_method
 
 _CIK_PARAM = {
     "type": "string",
@@ -53,7 +53,6 @@ def _ticker_key(value: str) -> str:
         },
     },
     returns={"type": "object"},
-    category="sec",
     broker="sec",
 )
 def handle_company_lookup(params: dict, session) -> dict:
@@ -139,7 +138,6 @@ def _wanted_forms(params: dict) -> set[str]:
         "required": ["cik"],
     },
     returns={"type": "object"},
-    category="sec",
     broker="sec",
 )
 def handle_filings(params: dict, session) -> dict:
@@ -464,7 +462,6 @@ def _main_document(detail):
         "required": ["cik", "accession_number"],
     },
     returns={"type": "object"},
-    category="sec",
     broker="sec",
 )
 def handle_filing_items(params: dict, session) -> dict:
@@ -634,7 +631,6 @@ def _note_tables(blocks, start: int, end: int) -> list[dict]:
         "required": ["cik", "accession_number"],
     },
     returns={"type": "object"},
-    category="sec",
     broker="sec",
 )
 def handle_filing_notes(params: dict, session) -> dict:
@@ -815,7 +811,6 @@ def _series_summary(note: dict) -> dict:
         "required": ["cik"],
     },
     returns={"type": "object"},
-    category="sec",
     broker="sec",
 )
 def handle_note_series(params: dict, session) -> dict:
@@ -919,7 +914,6 @@ _MAX_SUMMARY_YEARS = 10
         "required": ["cik"],
     },
     returns={"type": "object"},
-    category="sec",
     broker="sec",
 )
 def handle_financial_summary(params: dict, session) -> dict:
@@ -1004,7 +998,6 @@ def _document_row(document) -> dict:
         "required": ["cik", "accession_number"],
     },
     returns={"type": "object"},
-    category="sec",
     broker="sec",
 )
 def handle_filing_exhibit(params: dict, session) -> dict:
@@ -1055,9 +1048,3 @@ _ALL_HANDLERS = [
     handle_financial_summary,
     handle_filing_exhibit,
 ]
-
-
-def register_sec_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

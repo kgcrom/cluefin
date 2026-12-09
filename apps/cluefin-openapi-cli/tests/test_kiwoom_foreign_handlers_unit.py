@@ -43,14 +43,6 @@ class _Session:
         return self._kiwoom
 
 
-class _Dispatcher:
-    def __init__(self) -> None:
-        self.registrations: list[tuple[str, object, object]] = []
-
-    def register(self, name, handler, schema) -> None:
-        self.registrations.append((name, handler, schema))
-
-
 def _sample_value(name: str) -> str:
     return {
         "amount_qty_type": "0",
@@ -107,11 +99,5 @@ def test_consecutive_net_buy_sell_maps_optional_defaults() -> None:
     }
 
 
-def test_register_kiwoom_foreign_handlers_registers_all_handlers() -> None:
-    dispatcher = _Dispatcher()
-
-    handlers.register_kiwoom_foreign_handlers(dispatcher)
-
-    registered_names = [name for name, _, _ in dispatcher.registrations]
-    assert registered_names == [handler._rpc_schema.name for handler in handlers._ALL_HANDLERS]
-    assert all(schema.broker == "kiwoom" for _, _, schema in dispatcher.registrations)
+def test_kiwoom_foreign_handlers_broker() -> None:
+    assert all(handler._rpc_schema.broker == "kiwoom" for handler in handlers._ALL_HANDLERS)

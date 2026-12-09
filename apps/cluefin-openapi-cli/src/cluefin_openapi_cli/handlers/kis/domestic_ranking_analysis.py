@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_output, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_output, rpc_method
 
 # ---------------------------------------------------------------------------
 # kis.ranking.trading_volume
@@ -43,7 +43,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_outpu
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_trading_volume_rank(params: dict, session) -> dict:
@@ -94,7 +93,6 @@ def handle_kis_trading_volume_rank(params: dict, session) -> dict:
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_hoga_quantity_rank(params: dict, session) -> dict:
@@ -152,7 +150,6 @@ def handle_kis_hoga_quantity_rank(params: dict, session) -> dict:
         "required": ["market", "fiscal_year", "quarter", "sort_by"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_profitability_indicator_rank(params: dict, session) -> dict:
@@ -205,7 +202,6 @@ def handle_kis_profitability_indicator_rank(params: dict, session) -> dict:
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_market_cap_top(params: dict, session) -> dict:
@@ -261,7 +257,6 @@ def handle_kis_market_cap_top(params: dict, session) -> dict:
         "required": ["market", "fiscal_year", "quarter", "sort_by"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_finance_ratio_rank(params: dict, session) -> dict:
@@ -315,7 +310,6 @@ def handle_kis_finance_ratio_rank(params: dict, session) -> dict:
         "required": ["market", "sort_by"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_time_hoga_rank(params: dict, session) -> dict:
@@ -361,7 +355,6 @@ def handle_kis_time_hoga_rank(params: dict, session) -> dict:
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_preferred_stock_ratio_top(params: dict, session) -> dict:
@@ -419,7 +412,6 @@ def handle_kis_preferred_stock_ratio_top(params: dict, session) -> dict:
         "required": ["market", "sort_by", "disparity_period"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_disparity_index_rank(params: dict, session) -> dict:
@@ -480,7 +472,6 @@ def handle_kis_disparity_index_rank(params: dict, session) -> dict:
         "required": ["market", "fiscal_year", "quarter", "sort_by"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_market_price_rank(params: dict, session) -> dict:
@@ -533,7 +524,6 @@ def handle_kis_market_price_rank(params: dict, session) -> dict:
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_execution_strength_top(params: dict, session) -> dict:
@@ -582,7 +572,6 @@ def handle_kis_execution_strength_top(params: dict, session) -> dict:
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_watchlist_registration_top(params: dict, session) -> dict:
@@ -645,7 +634,6 @@ def handle_kis_watchlist_registration_top(params: dict, session) -> dict:
         "required": ["market", "sort_by"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_expected_execution_rise_decline_top(params: dict, session) -> dict:
@@ -701,7 +689,6 @@ def handle_kis_expected_execution_rise_decline_top(params: dict, session) -> dic
         "required": ["market", "sort_by", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_proprietary_trading_top(params: dict, session) -> dict:
@@ -759,7 +746,6 @@ def handle_kis_proprietary_trading_top(params: dict, session) -> dict:
         "required": ["market", "price_cls_code"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_new_high_low_approaching_top(params: dict, session) -> dict:
@@ -822,7 +808,6 @@ def handle_kis_new_high_low_approaching_top(params: dict, session) -> dict:
         "required": ["market_type", "sector_code", "dividend_type", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_dividend_yield_top(params: dict, session) -> dict:
@@ -873,7 +858,6 @@ def handle_kis_dividend_yield_top(params: dict, session) -> dict:
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_large_execution_count_top(params: dict, session) -> dict:
@@ -924,7 +908,6 @@ def handle_kis_large_execution_count_top(params: dict, session) -> dict:
         "required": ["market", "sort_by", "increase_rate_period"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_credit_balance_top(params: dict, session) -> dict:
@@ -976,7 +959,6 @@ def handle_kis_credit_balance_top(params: dict, session) -> dict:
         "required": ["market", "period_type", "period_days"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_short_selling_top(params: dict, session) -> dict:
@@ -1026,7 +1008,6 @@ def handle_kis_short_selling_top(params: dict, session) -> dict:
         "required": ["market"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_after_hours_volume_rank(params: dict, session) -> dict:
@@ -1062,7 +1043,6 @@ def handle_kis_after_hours_volume_rank(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kis",
 )
 def handle_kis_hts_inquiry_top_20(params: dict, session) -> dict:
@@ -1097,9 +1077,3 @@ _ALL_HANDLERS = [
     handle_kis_after_hours_volume_rank,
     handle_kis_hts_inquiry_top_20,
 ]
-
-
-def register_kis_ranking_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

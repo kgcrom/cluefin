@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # Top Remaining Order Quantity
@@ -47,7 +47,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["market_type", "sort_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_remaining_order_qty(params: dict, session) -> dict:
@@ -105,7 +104,6 @@ def handle_kiwoom_remaining_order_qty(params: dict, session) -> dict:
         "required": ["market_type", "trde_tp", "sort_tp", "tm_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_increasing_remaining_order(params: dict, session) -> dict:
@@ -163,7 +161,6 @@ def handle_kiwoom_increasing_remaining_order(params: dict, session) -> dict:
         "required": ["market_type", "rt_tp", "tm_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_increasing_total_sell(params: dict, session) -> dict:
@@ -229,7 +226,6 @@ def handle_kiwoom_increasing_total_sell(params: dict, session) -> dict:
         "required": ["market_type", "sort_tp", "tm_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_increasing_volume(params: dict, session) -> dict:
@@ -318,7 +314,6 @@ def handle_kiwoom_increasing_volume(params: dict, session) -> dict:
         "required": ["market_type", "sort_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_pct_change_from_prev(params: dict, session) -> dict:
@@ -398,7 +393,6 @@ def handle_kiwoom_pct_change_from_prev(params: dict, session) -> dict:
         "required": ["market_type"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_expected_conclusion_pct_change(params: dict, session) -> dict:
@@ -451,7 +445,6 @@ def handle_kiwoom_expected_conclusion_pct_change(params: dict, session) -> dict:
         "required": ["market_type", "qry_tp", "rank_strt", "rank_end"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_prev_day_volume(params: dict, session) -> dict:
@@ -500,7 +493,6 @@ def handle_kiwoom_prev_day_volume(params: dict, session) -> dict:
         "required": ["market_type"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_transaction_value(params: dict, session) -> dict:
@@ -552,7 +544,6 @@ def handle_kiwoom_transaction_value(params: dict, session) -> dict:
         "required": ["market_type", "trde_tp", "dt"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_foreigner_period_trading(params: dict, session) -> dict:
@@ -605,7 +596,6 @@ def handle_kiwoom_foreigner_period_trading(params: dict, session) -> dict:
         "required": ["market_type", "trde_tp", "base_dt_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_consecutive_net_buy_sell_foreigners(params: dict, session) -> dict:
@@ -653,7 +643,6 @@ def handle_kiwoom_consecutive_net_buy_sell_foreigners(params: dict, session) -> 
         "required": ["market_type", "dt"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_limit_exhaustion_rate_foreigner(params: dict, session) -> dict:
@@ -710,7 +699,6 @@ def handle_kiwoom_limit_exhaustion_rate_foreigner(params: dict, session) -> dict
         "required": ["market_type", "dt", "trde_tp", "sort_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_foreign_account_group_trading(params: dict, session) -> dict:
@@ -757,7 +745,6 @@ def handle_kiwoom_foreign_account_group_trading(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date", "qry_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_securities_firm_by_stock(params: dict, session) -> dict:
@@ -808,7 +795,6 @@ def handle_kiwoom_securities_firm_by_stock(params: dict, session) -> dict:
         "required": ["member_company_code", "trde_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_securities_firm_trading(params: dict, session) -> dict:
@@ -843,7 +829,6 @@ def handle_kiwoom_securities_firm_trading(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_current_day_major_traders(params: dict, session) -> dict:
@@ -896,7 +881,6 @@ def handle_kiwoom_current_day_major_traders(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date", "qry_dt_tp", "pot_tp", "dt", "sort_base"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_net_buy_trader(params: dict, session) -> dict:
@@ -933,7 +917,6 @@ def handle_kiwoom_net_buy_trader(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_current_day_deviation_sources(params: dict, session) -> dict:
@@ -990,7 +973,6 @@ def handle_kiwoom_current_day_deviation_sources(params: dict, session) -> dict:
         "required": ["start_date", "end_date", "market_type", "trde_tp", "sort_cnd"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_same_net_buy_sell(params: dict, session) -> dict:
@@ -1060,7 +1042,6 @@ def handle_kiwoom_same_net_buy_sell(params: dict, session) -> dict:
         "required": ["trde_tp", "market_type", "orgn_tp"],
     },
     returns={"type": "object"},
-    category="ranking",
     broker="kiwoom",
 )
 def handle_kiwoom_intraday_trading_by_investor(params: dict, session) -> dict:
@@ -1101,9 +1082,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_same_net_buy_sell,
     handle_kiwoom_intraday_trading_by_investor,
 ]
-
-
-def register_kiwoom_rank_info_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

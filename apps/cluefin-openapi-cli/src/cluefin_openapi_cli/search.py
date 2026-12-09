@@ -43,7 +43,6 @@ _B = 0.75
 #: Relative-score floor. A long tail of near-zero hits is worse for an agent than none.
 _RELATIVE_FLOOR = 0.30
 _DEFAULT_LIMIT = 8
-_MAX_LIMIT = 50
 
 #: Instrument-class qualifiers. A command carrying one of these in its path is a narrowing
 #: of the general case, so it should not outrank the general command when the query never

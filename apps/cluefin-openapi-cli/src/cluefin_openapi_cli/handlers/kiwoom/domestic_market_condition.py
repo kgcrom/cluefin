@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # Stock Quote by Date
@@ -22,7 +22,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_stock_quote_by_date(params: dict, session) -> dict:
@@ -53,7 +52,6 @@ def handle_kiwoom_stock_quote_by_date(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_market_sentiment(params: dict, session) -> dict:
@@ -88,7 +86,6 @@ def handle_kiwoom_market_sentiment(params: dict, session) -> dict:
         "required": ["newstk_recvrht_tp"],
     },
     returns={"type": "object"},
-    category="market",
     broker="kiwoom",
 )
 def handle_kiwoom_new_stock_warrant_price(params: dict, session) -> dict:
@@ -135,7 +132,6 @@ def handle_kiwoom_new_stock_warrant_price(params: dict, session) -> dict:
         "required": ["start_date", "end_date", "trde_tp", "market_type", "exchange_type"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_daily_institutional_trading(params: dict, session) -> dict:
@@ -182,7 +178,6 @@ def handle_kiwoom_daily_institutional_trading(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date", "orgn_prsm_unp_tp", "for_prsm_unp_tp"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_institutional_trend_by_stock(params: dict, session) -> dict:
@@ -217,7 +212,6 @@ def handle_kiwoom_institutional_trend_by_stock(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_execution_intensity_by_time(params: dict, session) -> dict:
@@ -248,7 +242,6 @@ def handle_kiwoom_execution_intensity_by_time(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_execution_intensity_by_date(params: dict, session) -> dict:
@@ -308,7 +301,6 @@ def handle_kiwoom_execution_intensity_by_date(params: dict, session) -> dict:
         "required": ["market_type", "amount_qty_type", "invsr", "frgn_all", "smtm_netprps_tp", "exchange_type"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_intraday_trading_by_investor(params: dict, session) -> dict:
@@ -363,7 +355,6 @@ def handle_kiwoom_intraday_trading_by_investor(params: dict, session) -> dict:
         "required": ["market_type", "amount_qty_type", "trde_tp", "exchange_type"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_after_market_trading_by_investor(params: dict, session) -> dict:
@@ -400,7 +391,6 @@ def handle_kiwoom_after_market_trading_by_investor(params: dict, session) -> dic
         "required": ["mmcm_cd", "stock_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kiwoom",
 )
 def handle_kiwoom_securities_firm_trend(params: dict, session) -> dict:
@@ -440,7 +430,6 @@ def handle_kiwoom_securities_firm_trend(params: dict, session) -> dict:
         "required": ["stock_code", "qry_dt", "indc_tp"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kiwoom",
 )
 def handle_kiwoom_daily_stock_price(params: dict, session) -> dict:
@@ -493,7 +482,6 @@ def handle_kiwoom_daily_stock_price(params: dict, session) -> dict:
         "required": ["date", "amount_qty_type", "market_type", "min_tic_tp", "exchange_type"],
     },
     returns={"type": "object"},
-    category="program",
     broker="kiwoom",
 )
 def handle_kiwoom_program_trading_trend_by_time(params: dict, session) -> dict:
@@ -533,7 +521,6 @@ def handle_kiwoom_program_trading_trend_by_time(params: dict, session) -> dict:
         "required": ["date", "exchange_type"],
     },
     returns={"type": "object"},
-    category="program",
     broker="kiwoom",
 )
 def handle_kiwoom_program_arbitrage_balance(params: dict, session) -> dict:
@@ -580,7 +567,6 @@ def handle_kiwoom_program_arbitrage_balance(params: dict, session) -> dict:
         "required": ["date", "amount_qty_type", "market_type", "exchange_type"],
     },
     returns={"type": "object"},
-    category="program",
     broker="kiwoom",
 )
 def handle_kiwoom_program_cumulative(params: dict, session) -> dict:
@@ -620,7 +606,6 @@ def handle_kiwoom_program_cumulative(params: dict, session) -> dict:
         "required": ["amount_qty_type", "stock_code", "date"],
     },
     returns={"type": "object"},
-    category="program",
     broker="kiwoom",
 )
 def handle_kiwoom_program_by_stock_and_time(params: dict, session) -> dict:
@@ -673,7 +658,6 @@ def handle_kiwoom_program_by_stock_and_time(params: dict, session) -> dict:
         "required": ["date", "amount_qty_type", "market_type", "min_tic_tp", "exchange_type"],
     },
     returns={"type": "object"},
-    category="program",
     broker="kiwoom",
 )
 def handle_kiwoom_program_trend_by_date(params: dict, session) -> dict:
@@ -714,7 +698,6 @@ def handle_kiwoom_program_trend_by_date(params: dict, session) -> dict:
         "required": ["amount_qty_type", "stock_code", "date"],
     },
     returns={"type": "object"},
-    category="program",
     broker="kiwoom",
 )
 def handle_kiwoom_program_by_stock_and_date(params: dict, session) -> dict:
@@ -752,9 +735,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_program_trend_by_date,
     handle_kiwoom_program_by_stock_and_date,
 ]
-
-
-def register_kiwoom_market_condition_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

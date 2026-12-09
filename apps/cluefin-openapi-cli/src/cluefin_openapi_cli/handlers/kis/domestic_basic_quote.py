@@ -8,7 +8,7 @@ from cluefin_openapi_cli import trend_setup
 from cluefin_openapi_cli.cache.bars import fetch_index_bars
 from cluefin_openapi_cli.clock import now_kst
 from cluefin_openapi_cli.errors import EXIT_BROKER, EXIT_USAGE, CliError
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_output, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_output, rpc_method
 from cluefin_openapi_cli.indicators import DEFAULT_HORIZONS, MIN_CANDLES, analyze
 from cluefin_openapi_cli.ohlcv import fetch_kis_daily_series, is_adjusted
 
@@ -59,7 +59,6 @@ def _raise_if_delisted(kis, stock_code: str, cause: Exception) -> None:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_current_price(params: dict, session) -> dict:
@@ -122,7 +121,6 @@ def handle_kis_stock_current_price(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_current_price_2(params: dict, session) -> dict:
@@ -156,7 +154,6 @@ def handle_kis_stock_current_price_2(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_conclusion(params: dict, session) -> dict:
@@ -197,7 +194,6 @@ def handle_kis_stock_conclusion(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kis",
 )
 def handle_kis_stock_daily(params: dict, session) -> dict:
@@ -247,7 +243,6 @@ def handle_kis_stock_daily(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_asking_expected(params: dict, session) -> dict:
@@ -294,7 +289,6 @@ def handle_kis_stock_asking_expected(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kis",
 )
 def handle_kis_stock_period_quote(params: dict, session) -> dict:
@@ -341,7 +335,6 @@ def handle_kis_stock_period_quote(params: dict, session) -> dict:
         "required": ["stock_code", "hour"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kis",
 )
 def handle_kis_stock_today_minute(params: dict, session) -> dict:
@@ -392,7 +385,6 @@ def handle_kis_stock_today_minute(params: dict, session) -> dict:
         "required": ["stock_code", "hour", "date"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kis",
 )
 def handle_kis_stock_daily_minute(params: dict, session) -> dict:
@@ -432,7 +424,6 @@ def handle_kis_stock_daily_minute(params: dict, session) -> dict:
         "required": ["stock_code", "hour"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_time_conclusion(params: dict, session) -> dict:
@@ -469,7 +460,6 @@ def handle_kis_stock_time_conclusion(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_overtime_daily_price(params: dict, session) -> dict:
@@ -504,7 +494,6 @@ def handle_kis_stock_overtime_daily_price(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_overtime_conclusion(params: dict, session) -> dict:
@@ -534,7 +523,6 @@ def handle_kis_stock_overtime_conclusion(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_overtime_asking_price(params: dict, session) -> dict:
@@ -579,7 +567,6 @@ def handle_kis_stock_overtime_asking_price(params: dict, session) -> dict:
         "required": ["sort_code", "sector_code", "classification"],
     },
     returns={"type": "object"},
-    category="stock",
     broker="kis",
 )
 def handle_kis_stock_closing_expected_price(params: dict, session) -> dict:
@@ -606,7 +593,6 @@ def handle_kis_stock_closing_expected_price(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kis",
 )
 def handle_kis_etf_etn_current_price(params: dict, session) -> dict:
@@ -634,7 +620,6 @@ def handle_kis_etf_etn_current_price(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kis",
 )
 def handle_kis_etf_component_stock_price(params: dict, session) -> dict:
@@ -663,7 +648,6 @@ def handle_kis_etf_component_stock_price(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kis",
 )
 def handle_kis_etf_nav_comparison_trend(params: dict, session) -> dict:
@@ -694,7 +678,6 @@ def handle_kis_etf_nav_comparison_trend(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="etf",
     broker="kis",
 )
 def handle_kis_etf_nav_comparison_daily(params: dict, session) -> dict:
@@ -762,7 +745,6 @@ _HORIZON_MAX_DAYS = 250
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kis",
 )
 def handle_kis_chart_technical(params: dict, session) -> dict:
@@ -922,7 +904,6 @@ def _insufficient(stock_code: str, exc: trend_setup.InsufficientHistory) -> CliE
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="chart",
     broker="kis",
 )
 def handle_kis_chart_trend_setup(params: dict, session) -> dict:
@@ -1016,9 +997,3 @@ _ALL_HANDLERS = [
     handle_kis_chart_technical,
     handle_kis_chart_trend_setup,
 ]
-
-
-def register_kis_basic_quote_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

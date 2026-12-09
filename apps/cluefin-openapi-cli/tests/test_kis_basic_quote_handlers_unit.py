@@ -4,7 +4,7 @@ import pytest
 
 from cluefin_openapi_cli.handlers.kis import domestic_basic_quote as handlers
 
-from ._handler_fakes import FakeSession, assert_calls_client_once, assert_registers_all
+from ._handler_fakes import FakeSession, assert_all_handlers_broker, assert_calls_client_once
 
 # `chart.technical` and `chart.trend_setup` are not 1:1 client passthroughs: they page
 # the date window until they have enough candles (trend-setup also reads basic-info and
@@ -19,8 +19,8 @@ def test_handler_calls_underlying_client(handler) -> None:
     assert_calls_client_once(handler)
 
 
-def test_register_kis_basic_quote_handlers() -> None:
-    assert_registers_all(handlers.register_kis_basic_quote_handlers, handlers._ALL_HANDLERS, "kis")
+def test_kis_basic_quote_handlers_broker() -> None:
+    assert_all_handlers_broker(handlers._ALL_HANDLERS, "kis")
 
 
 # ---------------------------------------------------------------------------

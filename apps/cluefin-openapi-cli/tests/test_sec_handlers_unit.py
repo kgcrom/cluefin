@@ -10,7 +10,7 @@ from cluefin_openapi.sec import CompanySubmissions, CompanyTickerExchange, Filin
 from cluefin_openapi_cli.handlers import sec as handlers
 from cluefin_openapi_cli.main import run_cli
 
-from ._handler_fakes import assert_registers_all
+from ._handler_fakes import assert_all_handlers_broker
 
 # Synthetic companies only: no real company, CIK or accession number (cluefin-sec-notes AGENTS.md).
 _TICKERS = [
@@ -72,8 +72,8 @@ class _Session:
         return self._client
 
 
-def test_register_sec_handlers() -> None:
-    assert_registers_all(handlers.register_sec_handlers, handlers._ALL_HANDLERS, "sec")
+def test_sec_handlers_broker() -> None:
+    assert_all_handlers_broker(handlers._ALL_HANDLERS, "sec")
 
 
 @pytest.mark.parametrize("ticker", ["BETA.B", "beta-b", " BETA-B "])

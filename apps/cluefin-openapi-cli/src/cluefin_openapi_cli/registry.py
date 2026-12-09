@@ -106,13 +106,12 @@ class EmptyRegistry:
 class _BrokerSession:
     """Lazily creates one client per broker for the duration of a command.
 
-    `broker` is the command's own broker and is created first; a command may still ask for
-    another broker's client (`kis stock valuation` reads KIS prices and DART statements), and
-    that client is created — with its own credentials check — only when asked for.
+    A command may ask for another broker's client too (`kis stock valuation` reads KIS prices
+    and DART statements); each client is created — with its own credentials check — only when
+    asked for.
     """
 
-    def __init__(self, broker: str, client_factory: BrokerClientFactory | None = None) -> None:
-        self._broker = broker
+    def __init__(self, client_factory: BrokerClientFactory | None = None) -> None:
         self._client_factory = client_factory or BrokerClientFactory()
         self._clients: dict[str, Any] = {}
 
@@ -173,12 +172,11 @@ def build_cli_registry() -> dict[tuple[str, ...], CommandSpec]:
         metadata = get_command_metadata(
             broker=schema.broker,
             category=category,
-            name=command_name,
             qualified_name=qualified_name,
         )
-        examples = metadata.examples or build_command_examples(path_segments, schema.parameters)
+        examples = build_command_examples(path_segments, schema.parameters)
         kis_alternatives = kis_alternatives_for(qualified_name)
-        agent_notes = metadata.agent_notes or build_agent_notes(
+        agent_notes = build_agent_notes(
             broker=schema.broker,
             category=category,
             name=command_name,
@@ -196,11 +194,9 @@ def build_cli_registry() -> dict[tuple[str, ...], CommandSpec]:
             returns=schema.returns,
             domains=metadata.domains,
             tags=metadata.tags,
-            use_cases=metadata.use_cases,
             examples=examples,
             agent_notes=agent_notes,
             required_credentials=metadata.required_credentials,
-            side_effect=metadata.side_effect,
             broker_role=broker_role_name(schema.broker),
             kis_alternatives=kis_alternatives,
             executor=handler,
@@ -261,7 +257,7 @@ class RpcRegistry:
         if command.executor is None:
             raise RuntimeError(f"Command `{command.qualified_name}` has no executor.")
 
-        session = _BrokerSession(command.broker, client_factory=self._client_factory)
+        session = _BrokerSession(client_factory=self._client_factory)
         return command.executor(params, session)
 
 

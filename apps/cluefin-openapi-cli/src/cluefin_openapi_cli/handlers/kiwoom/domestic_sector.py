@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # Industry Program
@@ -22,7 +22,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kiwoom",
 )
 def handle_kiwoom_sector_program(params: dict, session) -> dict:
@@ -68,7 +67,6 @@ def handle_kiwoom_sector_program(params: dict, session) -> dict:
         "required": ["market_type", "amount_qty_type", "base_date", "exchange_type"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kiwoom",
 )
 def handle_kiwoom_sector_investor_net_buy(params: dict, session) -> dict:
@@ -112,7 +110,6 @@ def handle_kiwoom_sector_investor_net_buy(params: dict, session) -> dict:
         "required": ["market_type", "industry_code", "exchange_type"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kiwoom",
 )
 def handle_kiwoom_sector_price_by_sector(params: dict, session) -> dict:
@@ -148,7 +145,6 @@ def handle_kiwoom_sector_price_by_sector(params: dict, session) -> dict:
         "required": ["industry_code"],
     },
     returns={"type": "object"},
-    category="sector",
     broker="kiwoom",
 )
 def handle_kiwoom_sector_all_index(params: dict, session) -> dict:
@@ -171,9 +167,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_sector_price_by_sector,
     handle_kiwoom_sector_all_index,
 ]
-
-
-def register_kiwoom_sector_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

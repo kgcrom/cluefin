@@ -18,7 +18,7 @@ from cluefin_openapi_cli.handlers import ecos as handlers
 from cluefin_openapi_cli.main import run_cli
 from cluefin_openapi_cli.registry import EmptyRegistry, RpcRegistry, set_registry_provider
 
-from ._handler_fakes import assert_registers_all
+from ._handler_fakes import assert_all_handlers_broker
 
 
 def _page(model, rows: list[dict]) -> EcosPage:
@@ -78,8 +78,8 @@ class _Session:
         return self._client
 
 
-def test_register_ecos_handlers() -> None:
-    assert_registers_all(handlers.register_ecos_handlers, handlers._ALL_HANDLERS, "ecos")
+def test_ecos_handlers_broker() -> None:
+    assert_all_handlers_broker(handlers._ALL_HANDLERS, "ecos")
 
 
 def test_table_search_matches_every_term_and_skips_grouping_rows() -> None:

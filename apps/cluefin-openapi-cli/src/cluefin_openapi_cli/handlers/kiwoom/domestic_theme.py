@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_body, rpc_method
 
 # ---------------------------------------------------------------------------
 # Theme Group
@@ -42,7 +42,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_body,
         "required": ["query_type", "date_type", "theme_name", "fluctuation_type", "exchange_type"],
     },
     returns={"type": "object"},
-    category="theme",
     broker="kiwoom",
 )
 def handle_kiwoom_theme_group(params: dict, session) -> dict:
@@ -84,7 +83,6 @@ def handle_kiwoom_theme_group(params: dict, session) -> dict:
         "required": ["theme_group_code", "exchange_type"],
     },
     returns={"type": "object"},
-    category="theme",
     broker="kiwoom",
 )
 def handle_kiwoom_theme_group_stocks(params: dict, session) -> dict:
@@ -107,9 +105,3 @@ _ALL_HANDLERS = [
     handle_kiwoom_theme_group,
     handle_kiwoom_theme_group_stocks,
 ]
-
-
-def register_kiwoom_theme_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)

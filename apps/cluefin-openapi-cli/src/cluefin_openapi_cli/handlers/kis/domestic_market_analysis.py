@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_output, rpc_method
+from cluefin_openapi_cli.handlers._base import extract_output, rpc_method
 
 # ---------------------------------------------------------------------------
 # kis.market_analysis.condition_search_list
@@ -18,7 +18,6 @@ from cluefin_openapi_cli.handlers._base import DispatcherProtocol, extract_outpu
         "required": ["user_id"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_condition_search_list(params: dict, session) -> dict:
@@ -46,7 +45,6 @@ def handle_kis_condition_search_list(params: dict, session) -> dict:
         "required": ["user_id", "seq"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_condition_search_result(params: dict, session) -> dict:
@@ -76,7 +74,6 @@ def handle_kis_condition_search_result(params: dict, session) -> dict:
         "required": ["user_id"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_watchlist_groups(params: dict, session) -> dict:
@@ -117,7 +114,6 @@ def handle_kis_watchlist_groups(params: dict, session) -> dict:
         "required": ["stocks"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_watchlist_multi_quote(params: dict, session) -> dict:
@@ -154,7 +150,6 @@ def handle_kis_watchlist_multi_quote(params: dict, session) -> dict:
         "required": ["user_id", "group_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_watchlist_stocks_by_group(params: dict, session) -> dict:
@@ -202,7 +197,6 @@ def handle_kis_watchlist_stocks_by_group(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_institutional_foreign_aggregate(params: dict, session) -> dict:
@@ -247,7 +241,6 @@ def handle_kis_institutional_foreign_aggregate(params: dict, session) -> dict:
         "required": ["sector_code", "sort_by", "sort_by_2"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_foreign_brokerage_aggregate(params: dict, session) -> dict:
@@ -283,7 +276,6 @@ def handle_kis_foreign_brokerage_aggregate(params: dict, session) -> dict:
         "required": ["market_code", "sector_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_investor_trend_by_market_intraday(params: dict, session) -> dict:
@@ -328,7 +320,6 @@ def handle_kis_investor_trend_by_market_intraday(params: dict, session) -> dict:
         "required": ["market", "sector_code", "start_date", "market_code", "end_date", "sub_sector_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_investor_trend_by_market_daily(params: dict, session) -> dict:
@@ -373,7 +364,6 @@ def handle_kis_investor_trend_by_market_daily(params: dict, session) -> dict:
         "required": [],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_member_trend_tick(params: dict, session) -> dict:
@@ -408,7 +398,6 @@ def handle_kis_member_trend_tick(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_foreign_institutional_estimate(params: dict, session) -> dict:
@@ -443,7 +432,6 @@ def handle_kis_foreign_institutional_estimate(params: dict, session) -> dict:
         "required": ["stock_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_buy_sell_volume_by_stock_daily(params: dict, session) -> dict:
@@ -486,7 +474,6 @@ def handle_kis_buy_sell_volume_by_stock_daily(params: dict, session) -> dict:
         "required": ["exchange_code", "market_code"],
     },
     returns={"type": "object"},
-    category="program",
     broker="kis",
 )
 def handle_kis_program_investor_trend_today(params: dict, session) -> dict:
@@ -520,7 +507,6 @@ def handle_kis_program_investor_trend_today(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_expected_price_trend(params: dict, session) -> dict:
@@ -555,7 +541,6 @@ def handle_kis_expected_price_trend(params: dict, session) -> dict:
         "required": ["stock_code", "end_date"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_short_selling_trend_daily(params: dict, session) -> dict:
@@ -604,7 +589,6 @@ def handle_kis_short_selling_trend_daily(params: dict, session) -> dict:
         "required": ["sector_code", "sort_by"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_after_hours_expected_fluctuation(params: dict, session) -> dict:
@@ -643,7 +627,6 @@ def handle_kis_after_hours_expected_fluctuation(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_trading_weight_by_amount(params: dict, session) -> dict:
@@ -672,7 +655,6 @@ def handle_kis_trading_weight_by_amount(params: dict, session) -> dict:
         "required": ["date"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_market_fund_summary(params: dict, session) -> dict:
@@ -707,7 +689,6 @@ def handle_kis_market_fund_summary(params: dict, session) -> dict:
         "required": ["market_div_code", "stock_code", "start_date", "end_date"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_stock_loan_trend_daily(params: dict, session) -> dict:
@@ -751,7 +732,6 @@ def handle_kis_stock_loan_trend_daily(params: dict, session) -> dict:
         "required": ["price_cls_code", "classification", "sector_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_limit_price_stocks(params: dict, session) -> dict:
@@ -793,7 +773,6 @@ def handle_kis_limit_price_stocks(params: dict, session) -> dict:
         "required": ["stock_code"],
     },
     returns={"type": "object"},
-    category="analysis",
     broker="kis",
 )
 def handle_kis_resistance_level_trading_weight(params: dict, session) -> dict:
@@ -837,9 +816,3 @@ _ALL_HANDLERS = [
     handle_kis_limit_price_stocks,
     handle_kis_resistance_level_trading_weight,
 ]
-
-
-def register_kis_market_analysis_handlers(dispatcher: DispatcherProtocol) -> None:
-    for handler in _ALL_HANDLERS:
-        schema = handler._rpc_schema
-        dispatcher.register(schema.name, handler, schema)
