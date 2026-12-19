@@ -106,7 +106,7 @@ def test_executive_major_shareholder_ownership_report_returns_typed_result(clien
                 "repror": "김임원",
                 "isu_exctv_rgist_at": "Y",
                 "isu_exctv_ofcps": "대표이사",
-                "isu_main_shrhldr": "N",
+                "isu_main_shrholdr": "10%이상주주",
                 "sp_stock_lmp_cnt": "2000000",
                 "sp_stock_lmp_irds_cnt": "100000",
                 "sp_stock_lmp_rate": "3.15",
@@ -137,6 +137,7 @@ def test_executive_major_shareholder_ownership_report_returns_typed_result(clien
         assert result.result.list[0].repror == "김임원"
         assert result.result.list[0].isu_exctv_ofcps == "대표이사"
         assert result.result.list[0].sp_stock_lmp_rate == "3.15"
+        assert result.result.list[0].isu_main_shrholdr == "10%이상주주"
 
         last_request = mock_requests.last_request
         assert last_request is not None

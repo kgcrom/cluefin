@@ -392,3 +392,32 @@ def test_auditor_opinion_accepts_rows_without_optional_opinion_keys(client: Clie
     item = result.result.list[0]
     assert (item.adt_opinion, item.emphs_matter, item.core_adt_matter) == (None, None, None)
     assert item.adt_reprt_spcmnt_matter == payload["list"][0]["adt_reprt_spcmnt_matter"]
+
+
+@pytest.mark.parametrize(
+    ("method_name", "endpoint", "item_type"),
+    [
+        ("get_board_and_audit_total_compensation", "/api/hmvAuditAllSttus.json", BoardAndAuditTotalCompensationItem),
+        (
+            "get_board_and_audit_compensation_by_type",
+            "/api/drctrAdtAllMendngSttusMendngPymntamtTyCl.json",
+            BoardAndAuditCompensationByTypeItem,
+        ),
+    ],
+)
+def test_compensation_rows_carry_stock_based_pay_and_drop_fscl_year_in_quarters(
+    client: Client, method_name: str, endpoint: str, item_type: type[BaseModel]
+) -> None:
+    """2026-12-19 실측: 주식기준보상 6개 필드와 fscl_year 가 온다. 1·3분기보고서 행은 fscl_year 키를 뺀다."""
+    payload = build_payload(item_type, overrides={"stk_bsd_pd_mendng_totamt": "1,234", "stk_opt_exrcsbl_qty": "-"})
+    del payload["list"][0]["fscl_year"]
+    service = PeriodicReportKeyInformation(client)
+
+    with requests_mock.Mocker() as mock_requests:
+        mock_requests.get(f"{BASE_URL}{endpoint}", json=payload)
+        result = getattr(service, method_name)("00126380", "2026", "11013")
+
+    item = result.result.list[0]
+    assert item.fscl_year is None
+    assert item.stk_bsd_pd_mendng_totamt == "1,234"
+    assert item.stk_opt_exrcsbl_qty == "-"

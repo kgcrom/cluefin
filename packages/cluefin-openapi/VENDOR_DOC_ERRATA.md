@@ -311,6 +311,7 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
 |---|---|---|---|---|
 | 주요사항보고서 8종 — 유상증자 `piicDecsn`·무상증자 `fricDecsn`·유무상증자 `pifricDecsn`·감자 `crDecsn`·부도발생 `dfOcr`·영업정지 `bsnSp`·해산사유 `dsRsOcr`·자산양수도(기타)/풋백옵션 `astInhtrfEtcPtbkOpt` | 금액·주식수·참석 인원 (단위만 표기) | **콤마 문자열**(`"12,345,678,900"`), 값이 없으면 `"-"`, 비율은 `"0.5"` | 2026-10-17, 종류당 최근 공시 2~6건 | 59개 필드를 `int`/`float` → `str` (다른 28종처럼 패스스루). 예전엔 실데이터마다 `int_parsing` 으로 응답 전체가 거부됐다 |
 | 회계감사인 명칭·감사의견 `accnutAdtorNmNdAdtOpinion` | `adt_opinion`·`emphs_matter`·`core_adt_matter` 항상 있음 | 값이 없는 행은 키를 뺀다. 항상 온 것은 `adt_reprt_spcmnt_matter` 뿐 | 2026-10-17, 9개사 54행 (2025 사업보고서) | 세 필드 선택(`None`) |
+| 이사·감사 전체 보수 `hmvAuditAllSttus`·유형별 `drctrAdtAllMendngSttusMendngPymntamtTyCl` | `fscl_year`(당기·전기·전전기) 항상 있음 | 1·3분기보고서 행은 `fscl_year` 키를 뺀다 (사업·반기보고서는 보냄) | 2026-12-19, 1개사 FY2025 사업 + FY2026 1분기·반기·3분기 | `fscl_year` 선택(`None`) |
 
 ### 서버 동작 (문서에 없는 것)
 

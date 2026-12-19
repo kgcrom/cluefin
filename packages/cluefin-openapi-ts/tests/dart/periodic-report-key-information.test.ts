@@ -4,6 +4,10 @@ import { DartApiError } from '../../src/core/errors';
 import { silentLogger } from '../../src/core/logger';
 import { DartClient } from '../../src/dart/client';
 import { periodicReportKeyInformationEndpoints } from '../../src/dart/metadata/periodic-report-key-information';
+import {
+  boardAndAuditCompensationByTypeItemSchema,
+  boardAndAuditTotalCompensationItemSchema,
+} from '../../src/dart/schemas/periodic-report-key-information';
 
 const INPUT = { corpCode: '00126380', bsnsYear: '2024', reprtCode: '11011' };
 
@@ -79,5 +83,31 @@ describe('periodicReportKeyInformation', () => {
 
     await expect(service.getDividendInformation({ corpCode: '00126380' })).rejects.toBeInstanceOf(DartApiError);
     expect(urls).toHaveLength(0);
+  });
+
+  it.each([
+    ['hmvAuditAllSttus', boardAndAuditTotalCompensationItemSchema, { mendng_totamt: '1', jan_avrg_mendng_am: '1' }],
+    [
+      'drctrAdtAllMendngSttusMendngPymntamtTyCl',
+      boardAndAuditCompensationByTypeItemSchema,
+      { se: '등기이사', pymnt_totamt: '1', psn1_avrg_pymntamt: '1' },
+    ],
+  ] as const)('%s 항목은 주식기준보상 필드를 받고 분기 행의 fscl_year 누락을 허용한다 (2026-12-19 실측)', (_api, schema, extra) => {
+    const item = schema.parse({
+      rcept_no: '1',
+      corp_cls: 'Y',
+      corp_code: '00126380',
+      corp_name: '회사',
+      nmpr: '1',
+      rm: '-',
+      stlm_dt: '2026-03-31',
+      stk_bsd_pd_mendng_totamt: '1,234',
+      stk_opt_exrcsbl_qty: '-',
+      ...extra,
+    });
+
+    expect(item.fscl_year).toBeUndefined();
+    expect(item.stk_bsd_pd_mendng_totamt).toBe('1,234');
+    expect(item.stk_opt_exrcsbl_qty).toBe('-');
   });
 });

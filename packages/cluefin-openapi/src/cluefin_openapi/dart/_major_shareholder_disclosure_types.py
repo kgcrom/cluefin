@@ -1457,6 +1457,9 @@ class StockExchangeTransferDecisionItem(BaseModel):
     extrsc_aprskh_expd_edd: str = Field(description="교환           ㆍ이전일정(주식매수청구권 행사기간(종료일))")
     extrsc_osprpd_bgd: str = Field(description="교환ㆍ이전일정(구주권제출기간(시작일))")
     extrsc_osprpd_edd: str = Field(description="교환ㆍ이전일정(구주권제출기간(종료일))")
+    extrsc_trspprpd: str | None = Field(
+        default=None, description="교환ㆍ이전일정(매매거래정지예정기간) ① 2019년 12월 8일까지 사용됨"
+    )
     extrsc_trspprpd_bgd: str = Field(description="교환ㆍ이전일정(매매거래정지예정기간(시작일))")
     extrsc_trspprpd_edd: str = Field(description="교환ㆍ이전일정(매매거래정지예정기간(종료일))")
     extrsc_extrdt: str = Field(description="교환ㆍ이전일정(교환ㆍ이전일자)")

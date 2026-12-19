@@ -50,7 +50,7 @@ export const executiveMajorShareholderOwnershipReportItemSchema = z.object({
   /** 발행 회사 관계 임원 직위(대표이사, 이사, 전무 등) */
   isu_exctv_ofcps: z.string(),
   /** 발행 회사 관계 주요 주주(10%이상주주 등) */
-  isu_main_shrhldr: z.string().nullish(),
+  isu_main_shrholdr: z.string().nullish(),
   /** 특정 증권 등 소유 수 */
   sp_stock_lmp_cnt: z.string(),
   /** 특정 증권 등 소유 증감 수 */

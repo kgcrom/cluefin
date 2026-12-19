@@ -2341,6 +2341,8 @@ export const stockExchangeTransferDecisionItemSchema = z.object({
   extrsc_osprpd_bgd: z.string(),
   /** 교환ㆍ이전일정(구주권제출기간(종료일)) */
   extrsc_osprpd_edd: z.string(),
+  /** 교환ㆍ이전일정(매매거래정지예정기간) ① 2019년 12월 8일까지 사용됨 */
+  extrsc_trspprpd: z.string().nullish(),
   /** 교환ㆍ이전일정(매매거래정지예정기간(시작일)) */
   extrsc_trspprpd_bgd: z.string(),
   /** 교환ㆍ이전일정(매매거래정지예정기간(종료일)) */
