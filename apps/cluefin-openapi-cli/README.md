@@ -96,7 +96,7 @@ uv run cluefin-openapi-cli cache ohlcv --code 005930 --since 20260901 --adjusted
 uv run cluefin-openapi-cli cache base-rate-build --json    # `cache base-rate` 를 쓰기 전에 한 번
 ```
 
-- **소요 시간.** `cache load` 첫 실행 ~2시간 20분, 이후 하루 ~7분(2026-10-18 실측 — 테마·재무 적재가 `all` 에 들어가기 전 값이고 그 뒤로 다시 재지 않았습니다). `cache base-rate-build` 첫 구축은 9분 45초(2026-11-03, 표본일 530개·486,382행)이고 이후는 증분입니다.
+- **소요 시간.** `cache load` 첫 실행 ~2시간 20분, 이후 하루 ~7분(2026-10-18 실측 — 테마·재무 적재가 `all` 에 들어가기 전 값이고 그 뒤로 다시 재지 않았습니다). `cache base-rate-build` 전체 구축은 5분 3초(2026-12-19, 표본일 538개·492,543행)이고 이후는 증분입니다. 판정 규칙이나 `--stride` 가 바뀌면 다음 실행이 알아서 전체를 다시 만듭니다.
 - **금리·환율(`rates`)은 `ECOS_AUTH_KEY` 가 있어야 받습니다.** sample 키면 오류 한 줄을 남기고 건너뜁니다.
 - **일봉은 원주가입니다.** 수정주가는 `가격 × adj_factor` 입니다. 신호를 계산할 때는 `--adjusted true`, 백테스트 체결가는 원주가를 씁니다. `cache perf`·`rs`·`breadth`·`trend-setup` 은 스스로 수정주가로 계산합니다.
 - **지수 코드는 `U0001` KOSPI · `U1001` 코스닥 · `U2001` KOSPI200 입니다.** 캐시에 지수 이름이 없어 `U1001` 을 KOSPI200 으로 읽기 쉽습니다. `kis chart trend-setup` 이 쓰는 KIS 업종코드 `0001`·`1001` 과 같은 지수입니다.

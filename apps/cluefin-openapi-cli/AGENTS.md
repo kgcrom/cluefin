@@ -248,8 +248,10 @@ CLI 가 말해 주지 않는 것만 적는다.
   이름과 맞춘다.
 - PIT 한계: `company` 의 이름·업종·상장주식수는 현재 값이다. DART 등록 전에 폐지된 종목은 빠질 수 있다. 그래서 `base-rate`·
   `magic-formula`·`screen` 의 과거 시총은 그날 원주가 × **현재** `list_count` 근사다.
-- **`base-rate-build` 만 쓴다**(`setup_state`, 거래일 5일 간격 표본, 증분·멱등). 첫 구축 실측 9분 45초(2026-11-03, 표본일 530개·
-  486,382행), 조회는 1~2초. `setup_state` 의 `adj_close`·`index_close` 열은 쓰기만 하고 읽지 않는다 — `cache load` 가 새
+- **`base-rate-build` 만 쓴다**(`setup_state`, 거래일 5일 간격 표본, 증분·멱등). 전체 구축 실측 5분 3초(2026-12-19, 표본일 538개·
+  492,543행), 증분은 몇 초, 조회는 1~2초. 판정 코드(`trend_setup.py`·`cache/trend.py` 원문, `baserate` 의 판정 함수)와 stride 의
+  지문을 `setup_state_meta` 에 남기고, 지문이 바뀌면 다음 build 가 테이블을 비우고 전체를 다시 만든다(주석만 고쳐도 다시 만든다).
+  그 전까지 `base-rate` 는 `warning` 을 붙인다. `setup_state` 의 `adj_close`·`index_close` 열은 쓰기만 하고 읽지 않는다 — `cache load` 가 새
   기업행위로 `adj_factor` 를 전 구간 재계산하면 적재 당시 값과 섞여 초과수익이 분할 비율만큼 튀므로 조회 때마다 `ohlcv` 에서 다시
   읽는다.
 - **순위 백분위는 x.5 를 올림한다**(`breadth._round_half_up`). `round()` 는 짝수로 보내 50.5+49.5 와 50.4+49.7 이 둘 다 100 이

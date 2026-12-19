@@ -152,6 +152,14 @@ SCHEMA = (
       PRIMARY KEY (sample_date, code)
     )
     """,
+    # What built `setup_state`: the judging code's fingerprint and the stride (cache/baserate.py). A build
+    # whose fingerprint differs empties `setup_state` and samples again from scratch.
+    """
+    CREATE TABLE IF NOT EXISTS setup_state_meta (
+      key TEXT PRIMARY KEY,
+      value TEXT
+    )
+    """,
     # DART fnlttMultiAcnt(다중회사 주요계정) 연간(reprt_code 11011) 주요계정: one row per
     # (code, year, account_nm). `basis` is CFS (연결) when the company files one, else OFS
     # (별도) — there is no 지배/비지배 split and no cash-flow line (cache/financials.py).

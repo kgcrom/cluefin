@@ -423,6 +423,76 @@ def test_build_assigns_mcap_terciles_within_the_sample_day(build_cache, monkeypa
     assert by_code["B0001"][4] == 2  # largest mcap -> bucket 2
 
 
+def _eleven_days() -> None:
+    for i in range(11):
+        day = date(2024, 1, 2) + timedelta(days=i)
+        _add_calendar_day(day, {"U0001": 1000.0, "B0001": 100.0 + i, "B0002": 50.0 + i, "B0003": 20.0 + i})
+
+
+def test_build_rebuilds_everything_when_the_rules_change(build_cache, monkeypatch) -> None:
+    _patch_build(monkeypatch)
+    _eleven_days()
+    conn = store.open_store()
+    first = baserate.build(conn, stride=5)
+    assert first["rebuilt"] is None
+
+    monkeypatch.setattr(baserate, "_rules_fingerprint", lambda stride: "changed-rules")
+    second = baserate.build(conn, stride=5)
+
+    assert second["rebuilt"] == "rules"
+    assert second["dates_added"] == 3  # every sample date again, not just the new ones
+    assert second["table"]["rows"] == first["table"]["rows"]
+    assert baserate.build(conn, stride=5)["rebuilt"] is None  # the new fingerprint is kept
+    conn.close()
+
+
+def test_build_rebuilds_when_the_stride_changes(build_cache, monkeypatch) -> None:
+    _patch_build(monkeypatch)
+    _eleven_days()
+    conn = store.open_store()
+    baserate.build(conn, stride=5)
+
+    result = baserate.build(conn, stride=2)
+
+    assert result["rebuilt"] == "stride"
+    assert result["table"]["dates"] == 6  # indices 0, 2, 4, 6, 8, 10 — no stride-5 leftovers
+    conn.close()
+
+
+def test_build_adopts_the_fingerprint_of_a_file_made_before_it_existed(build_cache, monkeypatch) -> None:
+    _patch_build(monkeypatch)
+    _eleven_days()
+    conn = store.open_store()
+    baserate.build(conn, stride=5)
+    conn.execute("DELETE FROM setup_state_meta")
+
+    result = baserate.build(conn, stride=5)
+
+    assert result["rebuilt"] is None
+    assert result["dates_added"] == 0
+    assert baserate._stored_meta(conn)["fingerprint"] == baserate._rules_fingerprint(5)
+    conn.close()
+
+
+def test_query_warns_when_setup_state_was_built_by_other_rules(build_cache, monkeypatch) -> None:
+    _patch_build(monkeypatch)
+    _eleven_days()
+    conn = store.open_store()
+    baserate.build(conn, stride=5)
+    conn.execute("UPDATE setup_state_meta SET value = 'old-rules' WHERE key = 'fingerprint'")
+    monkeypatch.setattr(baserate, "_current_state", lambda conn, code, market, as_of: "none")
+    monkeypatch.setattr(
+        baserate, "_current_bucket", lambda conn, code, as_of: {"bucket": 1, "mcap": 1.0, "universe_n": 3}
+    )
+
+    payload = baserate.query(conn, "B0001", horizons=(1,))
+
+    assert "base-rate-build" in payload["warning"]
+    conn.execute("UPDATE setup_state_meta SET value = ? WHERE key = 'fingerprint'", [baserate._rules_fingerprint(5)])
+    assert "warning" not in baserate.query(conn, "B0001", horizons=(1,))
+    conn.close()
+
+
 # ---------------------------------------------------------------------------
 # CLI wiring
 # ---------------------------------------------------------------------------
