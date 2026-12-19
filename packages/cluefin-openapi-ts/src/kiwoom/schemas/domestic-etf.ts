@@ -90,6 +90,8 @@ export const etfFullPriceItemSchema = z
     trace_idex_cd: s(),
     trace_idex: s(),
     trace_flu_rt: s(),
+    trde_prica: s(),
+    pipe: s(),
   })
   .passthrough();
 

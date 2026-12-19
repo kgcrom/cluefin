@@ -74,6 +74,7 @@ class DomesticChartIndividualStockInstitutionalItem(BaseModel):
         default="",
         description="내외국인",
     )
+    acc_trde_qty: str = Field(default="", description="누적거래량 (단위: 1주)")
 
 
 class DomesticChartIndividualStockInstitutional(BaseModel, KiwoomHttpBody):
@@ -168,6 +169,11 @@ class DomesticChartStockTickItem(BaseModel):
         default="",
         description="전일대비 기호",
     )
+    upd_stkpc_tp: str = Field(
+        default="",
+        description="수정구분자 (쉼표로 복수: 1 유상증자, 2 무상증자, 4 배당락, 8 액면분할, 16 액면병합, 32 기업합병, 64 감자, 256 권리락)",
+    )
+    upd_rt: str = Field(default="", description="수정비율 (빈값: 권리 이벤트 없음)")
 
 
 class DomesticChartStockTick(BaseModel, KiwoomHttpBody):
@@ -223,6 +229,11 @@ class DomesticChartStockMinuteItem(BaseModel):
         default="",
         description="누적거래량",
     )
+    upd_stkpc_tp: str = Field(
+        default="",
+        description="수정구분자 (쉼표로 복수: 1 유상증자, 2 무상증자, 4 배당락, 8 액면분할, 16 액면병합, 32 기업합병, 64 감자, 256 권리락)",
+    )
+    upd_rt: str = Field(default="", description="수정비율 (빈값: 권리 이벤트 없음)")
 
 
 class DomesticChartStockMinute(BaseModel, KiwoomHttpBody):
@@ -247,6 +258,11 @@ class DomesticChartStockDailyItem(BaseModel):
     pred_pre: str = Field(description="전일대비")
     pred_pre_sig: str = Field(description="전일대비부호")
     trde_tern_rt: str = Field(description="거래전환율")
+    upd_stkpc_tp: str = Field(
+        default="",
+        description="수정구분자 (쉼표로 복수: 1 유상증자, 2 무상증자, 4 배당락, 8 액면분할, 16 액면병합, 32 기업합병, 64 감자, 256 권리락)",
+    )
+    upd_rt: str = Field(default="", description="수정비율 (빈값: 권리 이벤트 없음)")
 
 
 class DomesticChartStockDaily(BaseModel, KiwoomHttpBody):
@@ -271,6 +287,11 @@ class DomesticChartStockWeeklyItem(BaseModel):
     pred_pre: str = Field(description="전일대비")
     pred_pre_sig: str = Field(description="전일대비부호")
     trde_tern_rt: str = Field(description="거래전환율")
+    upd_stkpc_tp: str = Field(
+        default="",
+        description="수정구분자 (쉼표로 복수: 1 유상증자, 2 무상증자, 4 배당락, 8 액면분할, 16 액면병합, 32 기업합병, 64 감자, 256 권리락)",
+    )
+    upd_rt: str = Field(default="", description="수정비율 (빈값: 권리 이벤트 없음)")
 
 
 class DomesticChartStockWeekly(BaseModel, KiwoomHttpBody):
@@ -295,6 +316,11 @@ class DomesticChartStockMonthlyItem(BaseModel):
     pred_pre: str = Field(description="전일대비")
     pred_pre_sig: str = Field(description="전일대비부호")
     trde_tern_rt: str = Field(description="거래전환율")
+    upd_stkpc_tp: str = Field(
+        default="",
+        description="수정구분자 (쉼표로 복수: 1 유상증자, 2 무상증자, 4 배당락, 8 액면분할, 16 액면병합, 32 기업합병, 64 감자, 256 권리락)",
+    )
+    upd_rt: str = Field(default="", description="수정비율 (빈값: 권리 이벤트 없음)")
 
 
 class DomesticChartStockMonthly(BaseModel, KiwoomHttpBody):
@@ -316,6 +342,11 @@ class DomesticChartStockYearlyItem(BaseModel):
     open_pric: str = Field(description="시가")
     high_pric: str = Field(description="고가")
     low_pric: str = Field(description="저가")
+    upd_stkpc_tp: str = Field(
+        default="",
+        description="수정구분자 (쉼표로 복수: 1 유상증자, 2 무상증자, 4 배당락, 8 액면분할, 16 액면병합, 32 기업합병, 64 감자, 256 권리락)",
+    )
+    upd_rt: str = Field(default="", description="수정비율 (빈값: 권리 이벤트 없음)")
 
 
 class DomesticChartStockYearly(BaseModel, KiwoomHttpBody):

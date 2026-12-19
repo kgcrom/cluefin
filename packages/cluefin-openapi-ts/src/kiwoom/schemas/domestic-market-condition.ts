@@ -513,6 +513,10 @@ export const dailyStockPriceItemSchema = z
     orgn_netprps: s(),
     ind_netprps: s(),
     crd_remn_rt: s(),
+    krx_after_pric: s(),
+    krx_after_pred_pre_sig: s(),
+    krx_after_pred_pre: s(),
+    krx_after_flu_rt: s(),
   })
   .passthrough();
 

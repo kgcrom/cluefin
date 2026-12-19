@@ -1,6 +1,7 @@
 import pytest
 
 from cluefin_openapi.kiwoom import _overseas_market_condition as overseas_market_condition_module
+from cluefin_openapi.kiwoom import _overseas_market_condition_types as overseas_market_condition_types
 from cluefin_openapi.kiwoom._overseas_market_condition import OverseasMarketCondition
 
 from ._helpers import EndpointCase, method_metadata, run_post_case
@@ -47,3 +48,14 @@ def test_overseas_market_condition_requests(monkeypatch, case: EndpointCase):
             "Accept": "application/json",
         },
     )
+
+
+@pytest.mark.parametrize(
+    "model_name",
+    ["OverseasMarketConditionDailyExecutionHistory", "OverseasMarketConditionDailyStockPrice"],
+)
+def test_daily_items_parse_business_date(model_name: str) -> None:
+    """usa20151·usa20590: 2026-12 문서에 추가되고 실서버도 보내는 영업일자 bus_dt 를 받는다."""
+    model = getattr(overseas_market_condition_types, model_name)
+    body = model.model_validate({"return_code": 0, "return_msg": "OK", "result_list": [{"bus_dt": "20261218"}]})
+    assert body.result_list[0].bus_dt == "20261218"
