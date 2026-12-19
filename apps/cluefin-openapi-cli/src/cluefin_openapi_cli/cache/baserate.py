@@ -129,10 +129,18 @@ def _bucket_of(mcap: float, cut1: float, cut2: float) -> int:
     return 2
 
 
+# One statement per sample day: the nine columns go in as parallel lists and DuckDB zips them back
+# into rows. `executemany` ran one INSERT per row (~0.4s of a ~1s sample day, 2026-12-19).
 _INSERT_SQL = (
     "INSERT INTO setup_state (sample_date, code, market, state, mcap_bucket, mcap, adj_close, index_code, "
-    "index_close) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (sample_date, code) DO NOTHING"
+    "index_close) SELECT unnest(?::DATE[]), unnest(?::TEXT[]), unnest(?::TEXT[]), unnest(?::TEXT[]), "
+    "unnest(?::SMALLINT[]), unnest(?::DOUBLE[]), unnest(?::DOUBLE[]), unnest(?::TEXT[]), unnest(?::DOUBLE[]) "
+    "ON CONFLICT (sample_date, code) DO NOTHING"
 )
+
+
+def _insert_rows(conn: duckdb.DuckDBPyConnection, rows: list[tuple[Any, ...]]) -> None:
+    conn.execute(_INSERT_SQL, [list(column) for column in zip(*rows, strict=True)])
 
 
 def _build_date(conn: duckdb.DuckDBPyConnection, d: date) -> list[tuple[Any, ...]]:
@@ -190,7 +198,7 @@ def build(conn: duckdb.DuckDBPyConnection, *, stride: int = SAMPLE_STRIDE, until
     for d in new_dates:
         rows = _build_date(conn, d)
         if rows:
-            conn.executemany(_INSERT_SQL, rows)
+            _insert_rows(conn, rows)
             rows_added += len(rows)
 
     totals = conn.execute("SELECT count(*), count(DISTINCT sample_date), max(sample_date) FROM setup_state").fetchone()
