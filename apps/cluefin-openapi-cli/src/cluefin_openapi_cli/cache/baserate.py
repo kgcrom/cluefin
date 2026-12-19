@@ -26,8 +26,11 @@ Descriptive statistics only — no rule, no label, no recommendation.
 
 from __future__ import annotations
 
+import hashlib
+import inspect
 import time
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 import duckdb
@@ -129,10 +132,18 @@ def _bucket_of(mcap: float, cut1: float, cut2: float) -> int:
     return 2
 
 
+# One statement per sample day: the nine columns go in as parallel lists and DuckDB zips them back
+# into rows. `executemany` ran one INSERT per row (~0.4s of a ~1s sample day, 2026-12-19).
 _INSERT_SQL = (
     "INSERT INTO setup_state (sample_date, code, market, state, mcap_bucket, mcap, adj_close, index_code, "
-    "index_close) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (sample_date, code) DO NOTHING"
+    "index_close) SELECT unnest(?::DATE[]), unnest(?::TEXT[]), unnest(?::TEXT[]), unnest(?::TEXT[]), "
+    "unnest(?::SMALLINT[]), unnest(?::DOUBLE[]), unnest(?::DOUBLE[]), unnest(?::TEXT[]), unnest(?::DOUBLE[]) "
+    "ON CONFLICT (sample_date, code) DO NOTHING"
 )
+
+
+def _insert_rows(conn: duckdb.DuckDBPyConnection, rows: list[tuple[Any, ...]]) -> None:
+    conn.execute(_INSERT_SQL, [list(column) for column in zip(*rows, strict=True)])
 
 
 def _build_date(conn: duckdb.DuckDBPyConnection, d: date) -> list[tuple[Any, ...]]:
@@ -174,10 +185,66 @@ def _build_date(conn: duckdb.DuckDBPyConnection, d: date) -> list[tuple[Any, ...
     return rows
 
 
+def _rules_fingerprint(stride: int) -> str:
+    """Hash of everything that decides a `setup_state` row, so a rule change is noticed without a person.
+
+    Whole files for `trend_setup` and `cache.trend` (a comment edit there also triggers a rebuild — a
+    few automatic minutes, cheaper than a silently stale table), the judging functions here, and the stride.
+    """
+
+    digest = hashlib.sha256()
+    for module in (trend_setup, cache_trend):
+        digest.update(Path(inspect.getfile(module)).read_bytes())
+    for func in (_judge_universe, _build_date, _mcap_buckets, _bucket_of):
+        digest.update(inspect.getsource(func).encode())
+    digest.update(repr(sorted(_STATUS_TO_STATE.items(), key=lambda item: item[0])).encode())
+    digest.update(f"stride={stride}".encode())
+    return digest.hexdigest()[:16]
+
+
+def _stored_meta(conn: duckdb.DuckDBPyConnection) -> dict[str, str]:
+    """`setup_state_meta` as a dict; empty on a read-only file made before the table existed."""
+
+    exists = conn.execute("SELECT count(*) FROM duckdb_tables() WHERE table_name = 'setup_state_meta'").fetchone()
+    if not exists or not exists[0]:
+        return {}
+    return dict(conn.execute("SELECT key, value FROM setup_state_meta").fetchall())
+
+
+def _write_meta(conn: duckdb.DuckDBPyConnection, fingerprint: str, stride: int) -> None:
+    conn.execute(
+        "INSERT OR REPLACE INTO setup_state_meta VALUES ('fingerprint', ?), ('stride', ?)", [fingerprint, str(stride)]
+    )
+
+
+def _check_rules(conn: duckdb.DuckDBPyConnection, stride: int) -> tuple[str, str | None]:
+    """Empty `setup_state` when it was built by other rules or another stride; returns the fingerprint and why.
+
+    A file built before the fingerprint existed adopts the current one: the rules did not change
+    between the first build (2026-11-03) and the fingerprint's introduction (2026-12-19). The caller
+    stores the fingerprint only after the build finishes, so an interrupted rebuild is redone (and
+    `query` keeps warning) instead of leaving a half-empty table that looks current.
+    """
+
+    fingerprint = _rules_fingerprint(stride)
+    stored = _stored_meta(conn)
+    has_rows = (conn.execute("SELECT count(*) FROM setup_state").fetchone() or (0,))[0] > 0
+    reason = None
+    if has_rows and stored and stored.get("fingerprint") != fingerprint:
+        reason = "stride" if stored.get("stride") != str(stride) else "rules"
+        conn.execute("DELETE FROM setup_state")
+    return fingerprint, reason
+
+
 def build(conn: duckdb.DuckDBPyConnection, *, stride: int = SAMPLE_STRIDE, until: date | None = None) -> dict[str, Any]:
-    """Incremental, idempotent: only sample dates after the table's current max are computed."""
+    """Incremental, idempotent: only sample dates after the table's current max are computed.
+
+    When the judging code or the stride changed since the last build, the table is emptied first
+    and every sample date is computed again (`rebuilt` names why).
+    """
 
     start = time.monotonic()
+    fingerprint, rebuilt = _check_rules(conn, stride)
     calendar = _trading_calendar(conn)
     if until is not None:
         calendar = [d for d in calendar if d <= until]
@@ -190,13 +257,15 @@ def build(conn: duckdb.DuckDBPyConnection, *, stride: int = SAMPLE_STRIDE, until
     for d in new_dates:
         rows = _build_date(conn, d)
         if rows:
-            conn.executemany(_INSERT_SQL, rows)
+            _insert_rows(conn, rows)
             rows_added += len(rows)
+    _write_meta(conn, fingerprint, stride)
 
     totals = conn.execute("SELECT count(*), count(DISTINCT sample_date), max(sample_date) FROM setup_state").fetchone()
     total_rows, total_dates, last_date = totals if totals else (0, 0, None)
     return {
         "stride": stride,
+        "rebuilt": rebuilt,
         "sample_dates": len(sample_dates),
         "dates_added": len(new_dates),
         "rows_added": rows_added,
@@ -497,6 +566,14 @@ def query(
         payload["cell"] = None
         payload["hint"] = "`cache base-rate-build` 를 먼저 돌린다."
         return payload
+
+    stored = _stored_meta(conn)
+    if stored.get("fingerprint") and stored["fingerprint"] != _rules_fingerprint(
+        int(stored.get("stride", SAMPLE_STRIDE))
+    ):
+        payload["warning"] = (
+            "setup_state 가 지금과 다른 판정 규칙으로 만들어졌다. `cache base-rate-build` 가 다시 만든다."
+        )
 
     state = _current_state(conn, code, market, as_of)
     bucket_info = _current_bucket(conn, code, as_of)

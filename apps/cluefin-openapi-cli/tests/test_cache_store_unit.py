@@ -43,6 +43,7 @@ def test_writer_creates_file_and_schema(cache_dir) -> None:
         "theme",
         "theme_member",
         "setup_state",
+        "setup_state_meta",
         "load_log",
         "probe_log",
         "adj_log",
