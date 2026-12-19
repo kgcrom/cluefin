@@ -70,6 +70,9 @@ class OverseasAccount:
         start_time: str = "",
         end_time: str = "",
         algo_ord_tmd_dvsn_cd: str = "",
+        sll_type: Literal["00"] | None = None,
+        ctac_tlno: str | None = None,
+        mgco_aptm_odno: str | None = None,
     ) -> KisHttpResponse[StockQuoteCurrent]:
         """해외주식 주문
 
@@ -89,6 +92,9 @@ class OverseasAccount:
             start_time (str): 시작시간 (HHMMSS, TWAP/VWAP 주문유형인 경우 사용)
             end_time (str): 종료시간 (HHMMSS, TWAP/VWAP 주문유형인 경우 사용)
             algo_ord_tmd_dvsn_cd (str): 알고리즘주문시간구분코드 (00: 분할주문 시간 직접입력, 02: 정규장 종료시까지)
+            sll_type (str | None): 판매유형. 문서상 매도 주문은 "00", 매수 주문은 보내지 않는다(None)
+            ctac_tlno (str | None): 연락전화번호
+            mgco_aptm_odno (str | None): 운용사지정주문번호
 
         Returns:
             KisHttpResponse[StockQuoteCurrent]: 해외주식 주문 응답 객체
@@ -109,6 +115,8 @@ class OverseasAccount:
             "END_TIME": end_time,
             "ALGO_ORD_TMD_DVSN_CD": algo_ord_tmd_dvsn_cd,
         }
+        optional = {"SLL_TYPE": sll_type, "CTAC_TLNO": ctac_tlno, "MGCO_APTM_ODNO": mgco_aptm_odno}
+        body.update({key: value for key, value in optional.items() if value is not None})
         response = self.client._post("/uapi/overseas-stock/v1/trading/order", headers=headers, body=body)
         response_data = response.json()
         raise_for_rt_cd(response_data)

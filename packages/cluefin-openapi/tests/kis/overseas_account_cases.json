@@ -40,6 +40,52 @@
         }
     },
     {
+        "method_name": "request_stock_order",
+        "response_model_attr": "StockQuoteCurrent",
+        "endpoint": "/uapi/overseas-stock/v1/trading/order",
+        "method": "POST",
+        "call_kwargs": {
+            "tr_id": "TTTT1006U",
+            "cano": "12345678",
+            "acnt_prdt_cd": "01",
+            "ovrs_excg_cd": "NASD",
+            "pdno": "AAPL",
+            "ord_qty": "10",
+            "ovrs_ord_unpr": "150.50",
+            "ord_dvsn": "00",
+            "sll_type": "00",
+            "ctac_tlno": "0212345678",
+            "mgco_aptm_odno": "0000009999"
+        },
+        "expected_headers": {
+            "tr_id": "TTTT1006U"
+        },
+        "expected_body": {
+            "CANO": "12345678",
+            "ACNT_PRDT_CD": "01",
+            "OVRS_EXCG_CD": "NASD",
+            "PDNO": "AAPL",
+            "ORD_QTY": "10",
+            "OVRS_ORD_UNPR": "150.50",
+            "ORD_DVSN": "00",
+            "ORD_SVR_DVSN_CD": "0",
+            "START_TIME": "",
+            "END_TIME": "",
+            "ALGO_ORD_TMD_DVSN_CD": "",
+            "SLL_TYPE": "00",
+            "CTAC_TLNO": "0212345678",
+            "MGCO_APTM_ODNO": "0000009999"
+        },
+        "response_payload": {
+            "rt_cd": "0",
+            "output": {
+                "krx_fwdg_ord_orgno": "00123",
+                "odno": "0000001234",
+                "ord_tmd": "101500"
+            }
+        }
+    },
+    {
         "method_name": "request_stock_quote_correction",
         "response_model_attr": "StockQuoteCorrection",
         "endpoint": "/uapi/overseas-stock/v1/trading/order-rvsecncl",

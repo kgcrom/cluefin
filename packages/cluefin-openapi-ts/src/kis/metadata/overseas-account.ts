@@ -71,6 +71,18 @@ export const overseasAccountEndpoints: KisEndpointDefinition[] = [
         required: false,
         defaultValue: '',
       },
+      {
+        name: 'sllType',
+        required: false,
+      },
+      {
+        name: 'ctacTlno',
+        required: false,
+      },
+      {
+        name: 'mgcoAptmOdno',
+        required: false,
+      },
     ],
   },
   {

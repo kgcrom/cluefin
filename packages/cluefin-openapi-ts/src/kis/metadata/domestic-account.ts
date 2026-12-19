@@ -88,6 +88,7 @@ export const domesticAccountEndpoints: KisEndpointDefinition[] = [
       CVRG_SEQ: 'cvrgSeq',
       EXCG_ID_DVSN_CD: 'excgIdDvsnCd',
       CNDT_PRIC: 'cndtPric',
+      MGCO_APTM_ODNO: 'mgcoAptmOdno',
     },
     params: [
       {
@@ -183,6 +184,10 @@ export const domesticAccountEndpoints: KisEndpointDefinition[] = [
         required: false,
       },
       {
+        name: 'mgcoAptmOdno',
+        required: false,
+      },
+      {
         name: 'sllType',
         required: false,
         defaultValue: '',
@@ -204,6 +209,7 @@ export const domesticAccountEndpoints: KisEndpointDefinition[] = [
       ORD_UNPR: 'ordUnpr',
       QTY_ALL_ORD_YN: 'qtyAllOrdYn',
       EXCG_ID_DVSN_CD: 'excgIdDvsnCd',
+      CNDT_PRIC: 'cndtPric',
     },
     params: [
       {
@@ -248,6 +254,10 @@ export const domesticAccountEndpoints: KisEndpointDefinition[] = [
       },
       {
         name: 'excgIdDvsnCd',
+        required: false,
+      },
+      {
+        name: 'cndtPric',
         required: false,
       },
     ],
@@ -828,6 +838,7 @@ export const domesticAccountEndpoints: KisEndpointDefinition[] = [
       USER_DVSN_CD: 'userDvsnCd',
       CTX_AREA_FK100: 'ctxAreaFk100',
       CTX_AREA_NK100: 'ctxAreaNk100',
+      PRCS_DVSN_CD: 'prcsDvsnCd',
     },
     params: [
       {
@@ -851,6 +862,10 @@ export const domesticAccountEndpoints: KisEndpointDefinition[] = [
         name: 'userDvsnCd',
         required: false,
         defaultValue: '00',
+      },
+      {
+        name: 'prcsDvsnCd',
+        required: false,
       },
     ],
   },
@@ -1021,6 +1036,11 @@ export const domesticAccountEndpoints: KisEndpointDefinition[] = [
         name: 'inqrDvsn',
         required: false,
         defaultValue: '00',
+      },
+      {
+        name: 'trCont',
+        required: false,
+        defaultValue: '',
       },
     ],
   },
