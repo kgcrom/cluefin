@@ -67,7 +67,7 @@ ReservedCreditLoanCode = Literal[
 class KrStockOrder:
     """국내주식 주문.
 
-    스펙 정본: https://www.nhplug.com/openapi-docs/krstock/openapi.json
+    명세 정본: https://www.nhplug.com/openapi-docs/krstock/llms-full.txt
     운영(prod)은 주문이 실제 체결된다 — 테스트·검증은 모의투자(dev)로.
     """
 

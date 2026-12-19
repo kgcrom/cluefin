@@ -42,8 +42,8 @@ describe('NhplugClient 도메인 getter', () => {
     expect(client[prop]).toBe(client[prop]);
   });
 
-  test('7개 도메인 51종을 모두 노출한다', () => {
+  test('7개 도메인 50종을 모두 노출한다', () => {
     const total = domains.reduce((sum, [, endpoints]) => sum + endpoints.length, 0);
-    expect(total).toBe(51);
+    expect(total).toBe(50);
   });
 });

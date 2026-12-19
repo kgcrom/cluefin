@@ -25,7 +25,7 @@ const createClientStub = (): { client: NhplugClient; calls: NhplugEndpointDefini
 };
 
 const cases = [
-  { name: 'NhplugCommon', build: (c: NhplugClient) => new NhplugCommon(c), endpoints: commonEndpoints, count: 2 },
+  { name: 'NhplugCommon', build: (c: NhplugClient) => new NhplugCommon(c), endpoints: commonEndpoints, count: 5 },
   {
     name: 'NhplugKrstockOrder',
     build: (c: NhplugClient) => new NhplugKrstockOrder(c),
@@ -36,7 +36,7 @@ const cases = [
     name: 'NhplugKrstockInquiry',
     build: (c: NhplugClient) => new NhplugKrstockInquiry(c),
     endpoints: krstockInquiryEndpoints,
-    count: 12,
+    count: 10,
   },
   {
     name: 'NhplugKrstockQuote',

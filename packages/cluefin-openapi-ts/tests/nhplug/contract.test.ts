@@ -29,11 +29,11 @@ const hasZodDependency = async (): Promise<boolean> => {
 };
 
 test('NH PLUG metadata should expose expected endpoint count', () => {
-  expect(commonEndpoints.length).toBe(2);
-  expect(krstockInquiryEndpoints.length).toBe(12);
+  expect(commonEndpoints.length).toBe(5);
+  expect(krstockInquiryEndpoints.length).toBe(10);
   expect(krstockOrderEndpoints.length).toBe(8);
   expect(krstockQuoteEndpoints.length).toBe(11);
-  expect(overseasStockInquiryEndpoints.length).toBe(8);
+  expect(overseasStockInquiryEndpoints.length).toBe(6);
   expect(overseasStockOrderEndpoints.length).toBe(6);
   expect(overseasStockQuoteEndpoints.length).toBe(4);
 });

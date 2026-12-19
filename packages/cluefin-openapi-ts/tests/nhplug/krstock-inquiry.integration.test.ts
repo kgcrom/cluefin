@@ -17,14 +17,12 @@ import {
   krStockInquiryBalanceResponseSchema,
   krStockInquiryBuyableQuantityResponseSchema,
   krStockInquiryDailyOrderExecutionResponseSchema,
-  krStockInquiryDailyPnlResponseSchema,
   krStockInquiryIntegratedMarginResponseSchema,
   krStockInquiryRealizedPnlResponseSchema,
   krStockInquiryReservedInquiryResponseSchema,
   krStockInquiryRightsHeldResponseSchema,
   krStockInquiryRightsScheduledResponseSchema,
   krStockInquirySellableQuantityResponseSchema,
-  krStockInquiryTradingPnlResponseSchema,
 } from '../../src/nhplug/schemas/krstock-inquiry';
 import {
   assertNhplugResponse,
@@ -119,8 +117,7 @@ describe('Nhplug KrstockInquiry', () => {
       client.krstockInquiry.dailyOrderExecution({
         actNo,
         orrDt: TODAY,
-        ostCnsDit: '0', // 전체
-        orrMktCd: '00', // 전체 — 스펙 필수
+        orrMktCd: '00', // 전체 — 빼면 주문이 있어도 11512 (운영 2026-12-19)
       }),
     );
     assertNhplugResponse(res);
@@ -220,38 +217,6 @@ describe('Nhplug KrstockInquiry', () => {
         'Output_0.act_amn_tab_cd',
         'Output_0.act_pdt_llf_cd',
       ],
-    );
-  });
-
-  it('dailyPnl', async (ctx) => {
-    const client = await getNhplugClient();
-    const actNo = await requireNhplugAccount(ctx);
-    const res = await callNhplug(ctx, () =>
-      client.krstockInquiry.dailyPnl({ actNo, iqrStaDt: ONE_MONTH_AGO, iqrEndDt: TODAY }),
-    );
-    assertNhplugResponse(res);
-    assertNhplugMatchesSpec(
-      '/krstock/inquiry/v1/dailyPnl',
-      res.body,
-      krStockInquiryDailyPnlResponseSchema,
-      // 운영·모의 모두 스펙의 act_fnm 을 보내지 않는다 (VENDOR_DOC_ERRATA.md)
-      ['Output_0.act_fnm'],
-    );
-  });
-
-  it('tradingPnl', async (ctx) => {
-    const client = await getNhplugClient();
-    const actNo = await requireNhplugAccount(ctx);
-    const res = await callNhplug(ctx, () =>
-      client.krstockInquiry.tradingPnl({ actNo, iqrStaDt: ONE_MONTH_AGO, iqrEndDt: TODAY }),
-    );
-    assertNhplugResponse(res);
-    assertNhplugMatchesSpec(
-      '/krstock/inquiry/v1/tradingPnl',
-      res.body,
-      krStockInquiryTradingPnlResponseSchema,
-      // 운영·모의 모두 이 스펙 필드들을 보내지 않는다 (VENDOR_DOC_ERRATA.md)
-      ['Output_0.iem_cd', 'Output_0.byn_uit_pr', 'Output_0.sll_uit_pr', 'Output_0.fee_sum', 'Output_0.tax_sum'],
     );
   });
 

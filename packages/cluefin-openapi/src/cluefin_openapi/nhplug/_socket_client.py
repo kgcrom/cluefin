@@ -3,7 +3,7 @@
 This module provides an async WebSocket client for NH PLUG real-time data
 using Python's standard library (asyncio), mirroring the KIS socket client.
 
-WebSocket URLs (정본은 각 자산군 openapi.json 의 `x-environments`):
+WebSocket URLs (정본은 https://www.nhplug.com/llms.txt 의 "환경" 표):
 - 운영 국내: wss://api.nhplug.com:7070/websocket (경로 필수)
 - 운영 해외: wss://api.nhplug.com:7080/websocket — 시세만. 체결·주문 통보(d0·d1 등)는 해외도 7070
 - 모의투자: wss://moapi.nhplug.com:17070/websocket
@@ -89,7 +89,7 @@ class SocketClient:
     """
 
     # WebSocket URLs — 경로 /websocket 이 필수다. 호스트:포트만으로는 서버가 업그레이드하지 않는다
-    # (운영·모의 2026-09-27 실측, 스펙 x-realtime-channels.protocol.connection).
+    # (운영·모의 2026-09-27 실측, llms.txt "환경" 절에도 명시).
     WS_URL_PROD_KR = "wss://api.nhplug.com:7070/websocket"
     WS_URL_PROD_GB = "wss://api.nhplug.com:7080/websocket"
     WS_URL_DEV = "wss://moapi.nhplug.com:17070/websocket"
@@ -415,8 +415,8 @@ class SocketClient:
         """Subscribe to real-time data.
 
         Args:
-            tr_cd: 실시간 채널 코드 (REST 경로가 아니라 웹소켓 전용 코드 — 정본은 각
-                자산군 openapi.json 의 `x-realtime-channels[].tr_cd`). 국내는
+            tr_cd: 실시간 채널 코드 (REST 경로가 아니라 웹소켓 전용 코드 — 정본은 자산군별
+                openapi-docs/<krstock|gbstock>/llms-full.txt 의 "실시간 채널" 절). 국내는
                 체결가/호가/예상체결이 통합시세 mc/mb/ma · KRX oc/ob/oa · NXT nc/nb/na,
                 통보는 d2(체결)·d3(주문내역). 해외는 체결가/호가가 실시간 RC/RH(유료시세
                 약정 필요)·지연 rc/rh(미국·중국만), 통보는 d0(체결)·d1(주문내역).

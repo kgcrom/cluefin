@@ -2,7 +2,7 @@ import type { ApiEnv } from '../core/types.js';
 import { BaseWebSocketClient, type SubscriptionType, type WebSocketMessage } from '../core/websocket.js';
 
 /**
- * WebSocket URLs (정본은 각 자산군 openapi.json 의 `x-environments`).
+ * WebSocket URLs (정본은 https://www.nhplug.com/llms.txt 의 "환경" 표).
  *
  * 운영은 국내(7070)/해외(7080) 주소가 갈리고, 모의투자는 단일 주소(17070)다. 7080 은 해외 **시세**만 —
  * 체결·주문 통보(d0·d1 등)는 해외도 7070 이다 (7080 이면 WSS10006).
@@ -42,7 +42,8 @@ export const getNhplugSocketUrl = (env: ApiEnv, market: NhplugMarket): string =>
  *
  * `subscribe`/`unsubscribe` 의 첫 인자는 REST 경로가 아니라 웹소켓 전용 채널 코드
  * (`tr_cd`) 다 — 국내 통합시세 체결가는 `mc`, 해외는 실시간 `RC` / 지연 `rc` 처럼
- * 대소문자로 갈린다. 정본은 각 자산군 openapi.json 의 `x-realtime-channels[].tr_cd`.
+ * 대소문자로 갈린다. 정본은 자산군별
+ * `openapi-docs/<krstock|gbstock>/llms-full.txt` 의 "실시간 채널" 절.
  */
 export class NhplugSocketClient extends BaseWebSocketClient {
   public readonly env: ApiEnv;

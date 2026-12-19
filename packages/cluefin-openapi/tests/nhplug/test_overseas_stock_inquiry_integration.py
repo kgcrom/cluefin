@@ -123,48 +123,6 @@ def test_daily_transaction(client: HttpClient, gbstock_account: str):
 
 
 @pytest.mark.integration
-def test_period_pnl(client: HttpClient, gbstock_account: str):
-    """해외주식 기간손익. 최근 한 달(오늘 포함) 범위로 조회한다."""
-    try:
-        response = client.overseas_stock_inquiry.period_pnl(
-            act_no=gbstock_account,
-            iqr_dit="2",  # 원화기준
-            sta_orr_dt=(date.today() - timedelta(days=30)).strftime("%Y%m%d"),
-            end_orr_dt=date.today().strftime("%Y%m%d"),
-        )
-    except NHPlugAPIError as e:
-        skip_if_env_blocked(e)
-
-    assert response.body.rsp_cd in SUCCESS_RSP_CODES
-    # 모의 서버는 이 스펙 필드들을 보내지 않는다 (VENDOR_DOC_ERRATA.md)
-    assert_matches_spec(
-        client,
-        response,
-        ignore=mock_omits(
-            "Output_0.act_fnm",
-        ),
-    )
-
-
-@pytest.mark.integration
-def test_period_pnl_detail(client: HttpClient, gbstock_account: str):
-    """해외주식 기간손익 상세. 오늘 주문일자 기준 — 거래가 없어도 성공해야 한다."""
-    try:
-        response = client.overseas_stock_inquiry.period_pnl_detail(
-            act_no=gbstock_account,
-            iqr_dit="2",  # 원화기준
-            orr_dt=date.today().strftime("%Y%m%d"),
-            fc_sec_trd_nat_cd=US_NATION_CD,
-            trd_cur_cd="USD",
-        )
-    except NHPlugAPIError as e:
-        skip_if_env_blocked(e)
-
-    assert response.body.rsp_cd in SUCCESS_RSP_CODES
-    assert_matches_spec(client, response)
-
-
-@pytest.mark.integration
 def test_margin(client: HttpClient, gbstock_account: str):
     """해외증거금 통화별조회. 조회 API 라 성공을 기대한다."""
     try:

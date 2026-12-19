@@ -7,14 +7,12 @@ from cluefin_openapi.nhplug._krstock_inquiry_types import (
     KrStockInquiryBalance,
     KrStockInquiryBuyableQuantity,
     KrStockInquiryDailyOrderExecution,
-    KrStockInquiryDailyPnl,
     KrStockInquiryIntegratedMargin,
     KrStockInquiryRealizedPnl,
     KrStockInquiryReservedInquiry,
     KrStockInquiryRightsHeld,
     KrStockInquiryRightsScheduled,
     KrStockInquirySellableQuantity,
-    KrStockInquiryTradingPnl,
 )
 from cluefin_openapi.nhplug._krstock_order import CreditLoanCode, QuoteTypeCode, ReservedCreditLoanCode
 from cluefin_openapi.nhplug._model import NHPlugHttpHeader, NHPlugHttpResponse
@@ -50,7 +48,7 @@ ReservedInquiryOrderTypeCode = Literal[
 class KrStockInquiry:
     """국내주식 조회.
 
-    스펙 정본: https://www.nhplug.com/openapi-docs/krstock/openapi.json
+    명세 정본: https://www.nhplug.com/openapi-docs/krstock/llms-full.txt
     """
 
     def __init__(self, client: HttpClient):
@@ -109,23 +107,24 @@ class KrStockInquiry:
         self,
         act_no: str,
         orr_dt: str,
-        ost_cns_dit: Literal["0", "1", "2"],
+        orr_mkt_cd: Literal["00", "01", "02", "03", "06"],
+        ost_cns_dit: Literal["0", "1", "2"] | None = None,
         itg_orr_no: int | None = None,
-        orr_mkt_cd: Literal["00", "01", "02", "03", "06"] | None = None,
         cts: str | None = None,
     ) -> NHPlugHttpResponse[KrStockInquiryDailyOrderExecution]:
         """주식일별주문체결조회 (`POST /krstock/inquiry/v1/dailyOrderExecution`).
 
         연속조회를 지원하는 조회 API 다 — 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을
-        다음 호출의 `cts` 인자로 전달해 이어받는다.
+        다음 호출의 `cts` 인자로 전달해 이어받는다. 주문·체결 내역은 `Output_0` 배열로 온다.
 
         Args:
             act_no: 계좌번호 (`/n2/acctinfo` 의 acct_no — 운영은 acct_type 01·02,
                 모의투자는 03 계좌만 유효)
             orr_dt: 주문일자 (YYYYMMDD)
-            ost_cns_dit: 체결구분 (0.전체 1.미체결 2.체결)
+            orr_mkt_cd: 주문시장코드 (00.전체 01.거래소주식 02.코스닥 03.K-OTC 06.코넥스).
+                필수 — 빼면 주문이 있는 날도 `11512`(데이터 없음)가 온다 (운영 2026-12-19).
+            ost_cns_dit: 체결구분 (0.전체 1.체결 2.미체결). 생략하면 전체.
             itg_orr_no: 통합주문번호 (특정 주문만 조회할 때)
-            orr_mkt_cd: 주문시장코드 (00.전체 01.거래소주식 02.코스닥 03.K-OTC 06.코넥스)
             cts: 연속거래키. 이전 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을 전달.
         """
         body = self._drop_none(
@@ -357,74 +356,6 @@ class KrStockInquiry:
         raise_for_rsp_cd(data)
         header = NHPlugHttpHeader.model_validate(dict(response.headers))
         return NHPlugHttpResponse(header=header, body=KrStockInquiryAssetStatus.model_validate(data))
-
-    def daily_pnl(
-        self,
-        act_no: str,
-        iqr_sta_dt: str,
-        iqr_end_dt: str,
-        iem_cd: str | None = None,
-        cts: str | None = None,
-    ) -> NHPlugHttpResponse[KrStockInquiryDailyPnl]:
-        """실현손익일별합산조회 (`POST /krstock/inquiry/v1/dailyPnl`).
-
-        연속조회를 지원하는 조회 API 다 — 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을
-        다음 호출의 `cts` 인자로 전달해 이어받는다.
-
-        Args:
-            act_no: 계좌번호 (`/n2/acctinfo` 의 acct_no — 운영은 acct_type 01·02,
-                모의투자는 03 계좌만 유효)
-            iqr_sta_dt: 조회시작일자 (YYYYMMDD)
-            iqr_end_dt: 조회종료일자 (YYYYMMDD)
-            iem_cd: 종목코드 (특정 종목만 조회할 때)
-            cts: 연속거래키. 이전 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을 전달.
-        """
-        body = self._drop_none(
-            {
-                "act_no": act_no,
-                "iem_cd": iem_cd,
-                "iqr_sta_dt": iqr_sta_dt,
-                "iqr_end_dt": iqr_end_dt,
-            }
-        )
-        response = self.client.post("/krstock/inquiry/v1/dailyPnl", body=body, cts=cts)
-        data = response.json()
-        raise_for_rsp_cd(data)
-        header = NHPlugHttpHeader.model_validate(dict(response.headers))
-        return NHPlugHttpResponse(header=header, body=KrStockInquiryDailyPnl.model_validate(data))
-
-    def trading_pnl(
-        self,
-        act_no: str,
-        iqr_sta_dt: str,
-        iqr_end_dt: str,
-        cts: str | None = None,
-    ) -> NHPlugHttpResponse[KrStockInquiryTradingPnl]:
-        """종목별실현손익현황조회 (`POST /krstock/inquiry/v1/tradingPnl`).
-
-        스펙상 3개 입력 필드가 모두 required 다(dailyPnl 과 달리 iem_cd 입력이 없다).
-        연속조회를 지원하는 조회 API 다 — 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을
-        다음 호출의 `cts` 인자로 전달해 이어받는다.
-
-        Args:
-            act_no: 계좌번호 (`/n2/acctinfo` 의 acct_no — 운영은 acct_type 01·02,
-                모의투자는 03 계좌만 유효)
-            iqr_sta_dt: 조회시작일자 (YYYYMMDD)
-            iqr_end_dt: 조회종료일자 (YYYYMMDD)
-            cts: 연속거래키. 이전 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을 전달.
-        """
-        body = self._drop_none(
-            {
-                "act_no": act_no,
-                "iqr_sta_dt": iqr_sta_dt,
-                "iqr_end_dt": iqr_end_dt,
-            }
-        )
-        response = self.client.post("/krstock/inquiry/v1/tradingPnl", body=body, cts=cts)
-        data = response.json()
-        raise_for_rsp_cd(data)
-        header = NHPlugHttpHeader.model_validate(dict(response.headers))
-        return NHPlugHttpResponse(header=header, body=KrStockInquiryTradingPnl.model_validate(data))
 
     def integrated_margin(
         self,

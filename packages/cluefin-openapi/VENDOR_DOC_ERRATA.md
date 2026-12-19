@@ -199,7 +199,8 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
 
 ## NH PLUG
 
-문서 출처: `https://www.nhplug.com/openapi-docs/<slug>/openapi.json` (krstock 기준 "API명세서 260911").
+문서 출처: `https://www.nhplug.com/openapi-docs/<slug>/llms-full.txt` (2026-12-19 기준 "API명세서 261015", 12-03 개정).
+예전 정본 `openapi.json` 은 2026-12 개정으로 404 이고, 포털 JSON API(`/api/apis/public/api-list/…`)도 익명 접근이 403 이다 (2026-12-19).
 길이 기준은 그 스냅샷 `tests/nhplug/spec_lengths.json` — 확인된 초과는 그 파일의 `known_exceed` 와 아래 "길이" 에 함께 적는다.
 모의(moapi)만 확인한 항목은 "모의" 로 표시한다. 테스트는 모의에서만 `mock_omits`/`nhplugMockOmits` 로 건너뛰고
 운영(`NHPLUG_ENV=prod`)에서는 그대로 검사한다 — 운영에서 확인되면 이 표를 고친다.
@@ -213,6 +214,7 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
 | 시세 전 API (`/krstock/quote/*`, `/gbstock/quote/*`) | 문서 머리말은 "모의투자·운영 모두 제공" | 모의는 `IGW40023`·`IGW40019` 로 거부. API 별 `x-available-env` 는 `live` 로 맞게 적혀 있다 | 2026-08-22·09-23 | 운영 전용 테스트 |
 | 국내 주문 호가유형 `nmn_pr_tp_cd` | 현금매수만 `81.시간외단일가` 가 목록에 없다 (현금매도·신용매수·신용매도·매수가능수량에는 있음) | 미확인 (주문 실호출 금지) | 2026-09-27 정적 | 문서끼리 불일치라 81 유지 |
 | 매수가능수량 `buyableQuantity` `cfd_lon_cd` | `01~04` 만 (신용매수·예약주문에는 `10.매입자금대출` 도 있음) | 미확인 | 2026-09-27 정적 | 문서끼리 불일치라 10 유지 |
+| 국내주문체결 `dailyOrderExecution` `orr_mkt_cd`·`ost_cns_dit` | 261015 에서 `orr_mkt_cd` **필수**, `ost_cns_dit` 선택(미입력=전체, 1.체결 2.미체결) | `orr_mkt_cd` 를 빼면 주문이 있는 날도 `11512`(데이터 없음). `ost_cns_dit` 생략·`0` 은 같은 결과, `1` 이 체결분 | 2026-12-19 운영 | `orr_mkt_cd` 필수 인자, `ost_cns_dit` 선택 |
 
 ### 응답 필드
 
@@ -221,6 +223,8 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
 | 주식현재가 시간외일자별주가 `currentAfterHoursDaily` | 필드 **이름이 설명과 어긋남** — Output_0 `qry_date`(일자)·`qry_time`(시가)·`shrn_iscd`(고가)·`hts_kor_isnm`(저가)·`stck_prpr`(락구분)·`prdy_vrss_sign`(Filler), Output_1 `prdy_ctrt`(현재가)·`prdy_vol`(Filler) | 설명에 맞는 이름: Output_0 `bsop_date`(YYMMDD)·`stck_oprc`·`stck_hgpr`·`stck_lwpr`·`nh_rights`, Output_1 `stck_prpr`·`acml_vol`·`acml_tr_pbmn`. 스펙 이름은 한 번도 안 옴 | 2026-09-27 운영 | 실서버 이름으로 교체 |
 | 주식현재가 체결 `currentExecution` | Output_0 `uncrate` | `unc_rate` | 2026-09-27 운영 | `unc_rate` |
 | 주식현재가 시세 `currentPrice` | `main_cls_*`·`market_status` 는 "KRX PRE/AFTER", `nxt_vi_antc_*` 는 "UNT 조회 시" | 조건과 무관하게 KRX·UNT 모두 키를 보냄. `nxt_vi_*` 는 KRX 에서 0 | 2026-09-27 운영 (휴장일) | 모델에 추가 |
+| 국내주문체결 `dailyOrderExecution` | 261015 에서 블록 구조가 바뀜: 주문·체결 목록이 `Output_0` 배열 (예전 `Output_0.cus_fnm` + `Output_1` 목록), 신용대출코드 `cfd_lon_cd` | 문서 구조대로 `Output_0` 배열. 다만 `cfd_lon_cd` 대신 코드명 `cfd_lon_cd_nm` 이 온다 | 2026-12-19 운영 | 모델을 `Output_0` 목록으로 교체, `cfd_lon_cd_nm` |
+| 통합 손익 `/common/inquiry/v1/periodPnl`·`tradingPnl`·`periodPnlDetail` | 제비용 `sdr_xps` | `sdr_xps1` 로 온다. `periodPnlDetail` 은 문서에 없는 `sby_dit_cd`(빈 문자열)도 보낸다 | 2026-12-19 운영 | 실서버 이름으로 모델 작성 |
 | 해외주식 기간별시세 `gbstock period` | Output_1 `close_prc`·`movolume`·`movalue` 는 string | JSON **숫자**로 온다 | 2026-08-22 운영 | `float`·`int`·`float` |
 | 해외 기간별시세(지수·환율) `symbolIndexFxPeriod` | Output_0·Output_1 숫자 필드 | 값이 없으면 **빈 문자열 `""`** 로 온다 | 2026-08-22 운영 | 모델이 `""` 를 `None` 으로 바꾼다. 새 시세 API 도 같은 표기를 의심한다 |
 
@@ -243,8 +247,6 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
 | `balance` | Output_0 `fc_dca`·`fc_mgg_amt`·`fc_orr_pbl_amt`·`fnn_amt`·`rit_eal_amt`·`orr_pbl_amt`·`act_no` | 2026-09-27 운영·모의 |
 | 매수가능수량 `buyableQuantity` | Output_0 `sll_ctc_amt(1)`·`byn_ctc_amt1`·`sdr_xps(1)`·`ost_byn_ctc_amt`·`byn_ny_cns_orr_amt`·`int_rt`·`orr_pr`·`rp_eal_amt`·`ny_stl_qty` | 2026-09-27 운영·모의 |
 | `realizedPnl` | Output_0 `cus_fnm`·`rnm_cfm_no`·`act_atv_tp_dtl_cd`·`act_amn_tab_cd`·`act_pdt_llf_cd` | 2026-09-27 운영·모의 |
-| 실현손익일별합산 `dailyPnl` | Output_0 `act_fnm` | 2026-09-27 운영·모의 |
-| 종목별실현손익 `tradingPnl` | Output_0 `iem_cd`·`byn_uit_pr`·`sll_uit_pr`·`fee_sum`·`tax_sum` | 2026-09-27 운영·모의 |
 | 주식예약주문조회 `reservedInquiry` | Output_0 `tab_nm` | 2026-09-27 운영 (모의 미제공) |
 
 모의 서버만 보내지 않는 스펙 필드:
@@ -257,10 +259,12 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
 | `assetStatus` | Output_0 `ima_wtm` — 운영은 보낸다 | 2026-09-27 모의·운영 |
 | 매도가능수량 `sellableQuantity` | Output_0 `cus_fnm`·`ost_dit_cd`·`cfd_lon_cd(_nm)`·`ttn_tp_cd(_nm)`·`sll_ny_stl_qty`·`byn_ny_stl_qty`·`phs_uit_pr` | 2026-09-27 모의 (운영은 잔고 없음 `16935` 이라 미확인) |
 | 해외주식 일별거래내역 `dailyTransaction` | Output_1 `cus_fnm`·`rnm_cfm_no` | 2026-09-27 모의 (운영은 빈 결과 `13578` 이라 미확인) |
-| 해외주식 기간손익 `periodPnl` | Output_0 `act_fnm` | 2026-09-27 모의 (운영은 빈 결과 `13578` 이라 미확인) |
 
 ### 서버 동작 (문서에 없는 것)
 
+- 국내 `dailyPnl`·`tradingPnl`·`dailyTradingPnl`, 해외 `periodPnl`·`periodPnlDetail` 은 2026-12-20 삭제 예정이다 —
+  `/common/inquiry/v1/` 통합 손익 API 로 대체 (도메인 문서 "대신 사용을 권장" + NH 공식 SDK 저장소 안내, 2026-12-19 확인).
+  클라이언트는 기존 4종을 지우고 `Common.period_pnl`·`trading_pnl`·`period_pnl_detail` 을 쓴다. 2026-12-19 에는 기존 API 도 아직 응답했다.
 - 응답 최상위에 스펙의 `message` 블록이 **키째 없다** (null 도 아님). 결과는 `rsp_cd`/`rsp_msg` 로 온다 (2026-09-27 모의).
 - 모의 조회 성공 코드에 `XA102`("모의투자 조회가 완료되었습니다")가 섞인다 (2026-08-22). 문서의 성공은 `00000` 뿐.
 - 운영 계좌 조회는 성공에 `00166`("조회가 완료되었습니다")을 준다 — 국내 `assetStatus`·`balance`·`realizedPnl`·
@@ -272,7 +276,7 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
   `16935`("해당 잔고가 없습니다") — 국내 `sellableQuantity`. 클라이언트는 `NHPlugNoDataError` 로 구분해 올린다.
 - 모의 미제공 업무의 `19999` 도 HTTP 200 본문으로 온다 (`integratedMargin`·`rightsHeld`, 2026-09-27 모의).
 - 모의 서버는 연속 호출에 `IGW42903`(HTTP 429, "API 호출 거래건수를 초과")을 준다. 1.5초 간격이면 통과 (2026-09-27).
-- **WebSocket 은 경로 `/websocket` 이 있어야 업그레이드된다** (문서 `protocol.connection` 에 적혀 있음).
+- **WebSocket 은 경로 `/websocket` 이 있어야 업그레이드된다** (지금 정본 `llms.txt` "환경" 절에도 적혀 있음).
   `wss://host:port/` 로는 응답이 없고 `/websocket` 만 `101` — 운영 7070·7080, 모의 17070 모두 (2026-09-27).
   Python·TS 소켓 클라이언트가 경로 없이 붙고 있어 **연결 자체가 안 됐다** — 문서 오류가 아니라 코드 버그, 수정.
   문서의 "Python OpenSSL 기본 검증이 중간 CA 누락으로 실패" 는 macOS·Python 3.10 에서 재현되지 않았다.

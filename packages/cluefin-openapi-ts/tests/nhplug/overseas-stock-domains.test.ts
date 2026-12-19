@@ -42,7 +42,7 @@ describe('NH PLUG 해외주식(gbstock) domain wrappers', () => {
     }
 
     expect(overseasStockOrderEndpoints).toHaveLength(6);
-    expect(overseasStockInquiryEndpoints).toHaveLength(8);
+    expect(overseasStockInquiryEndpoints).toHaveLength(6);
     expect(overseasStockQuoteEndpoints).toHaveLength(4);
   });
 

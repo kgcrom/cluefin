@@ -388,93 +388,6 @@ export const overseasStockInquiryDailyTransactionResponseSchema = z
   })
   .passthrough();
 
-// ── 해외주식 기간손익 조회 결과 요약 (`Output_0`). ──
-
-export const overseasStockInquiryPeriodPnlSummaryOutputSchema = z
-  .object({
-    act_fnm: str(), // 계좌성명
-    byn_qty_sum: num(), // 매수수량합계
-    fc_byn_amt_sum: num(), // 외화매수금액합계
-    sll_qty_sum: num(), // 매도수량합계
-    fc_sll_amt_sum: num(), // 외화매도금액합계
-    fc_sby_pls_sum: num(), // 외화매매손익합계
-    fc_sby_pft_rt: num(), // 외화매매수익율
-    fc_sdr_xps_sum: num(), // 외화제비용합계
-    fc_rzt_pls_sum: num(), // 외화실현손익합계
-    fc_rzt_pft_rt: num(), // 외화실현수익율
-  })
-  .passthrough();
-
-// ── 해외주식 기간손익 조회 결과 항목 (`Output_1` 배열 원소). ──
-
-export const overseasStockInquiryPeriodPnlDailyOutputSchema = z
-  .object({
-    orr_dt: str(), // 주문일자 / YYYYMMDD
-    fc_sec_trd_nat_cd: str(), // 외화증권거래국가코드 / 200.미국 070.일본 120.홍콩 160.상해 170.심천
-    fc_sec_trd_nat_nm: str(), // 외화증권거래국가명
-    trd_cur_cd: str(), // 거래통화코드 / KRW.KRW USD.USD CNY.CNY HKD.HKD JPY.JPY
-    byn_qty: num(), // 매수수량
-    byn_uit_pr: num(), // 매수단가
-    fc_byn_amt1: num(), // 외화매수금액1
-    sll_qty: num(), // 매도수량
-    sll_uit_pr: num(), // 매도단가
-    fc_sll_amt: num(), // 외화매도금액
-    fc_sby_pls: num(), // 외화매매손익
-    fc_sby_pft_rt: num(), // 외화매매수익율
-    fc_sdr_xps: num(), // 외화제비용
-    fc_rzt_pls: num(), // 외화실현손익
-    fc_rzt_pft_rt: num(), // 외화실현수익율
-  })
-  .passthrough();
-
-/**
- * 해외주식 기간손익 조회 (`POST /gbstock/inquiry/v1/periodPnl`) 응답.
- *
- * 응답 블록: `Output_0`: 객체, `Output_1`: 배열
- */
-export const overseasStockInquiryPeriodPnlResponseSchema = z
-  .object({
-    ...envelope,
-    /** 기간손익 조회 결과 요약 */
-    Output_0: overseasStockInquiryPeriodPnlSummaryOutputSchema.nullish(),
-    /** 기간손익 조회 결과 목록 */
-    Output_1: z.array(overseasStockInquiryPeriodPnlDailyOutputSchema).nullish(),
-  })
-  .passthrough();
-
-// ── 해외주식 기간손익 상세 조회 결과 항목 (`Output_0` 배열 원소). ──
-
-export const overseasStockInquiryPeriodPnlDetailOutputSchema = z
-  .object({
-    iem_cd: str(), // 종목코드
-    iem_nm: str(), // 종목명
-    byn_qty: num(), // 매수수량
-    byn_uit_pr: num(), // 매수단가
-    fc_byn_amt1: num(), // 외화매수금액1
-    sll_qty: num(), // 매도수량
-    sll_uit_pr: num(), // 매도단가
-    fc_sll_amt: num(), // 외화매도금액
-    fc_sby_pls: num(), // 외화매매손익
-    fc_sby_pft_rt: num(), // 외화매매수익율
-    fc_sdr_xps: num(), // 외화제비용
-    fc_rzt_pls: num(), // 외화실현손익
-    fc_rzt_pft_rt: num(), // 외화실현수익율
-  })
-  .passthrough();
-
-/**
- * 해외주식 기간손익 상세 조회 (`POST /gbstock/inquiry/v1/periodPnlDetail`) 응답.
- *
- * 응답 블록: `Output_0`: 배열
- */
-export const overseasStockInquiryPeriodPnlDetailResponseSchema = z
-  .object({
-    ...envelope,
-    /** 기간손익 상세 조회 결과 목록 */
-    Output_0: z.array(overseasStockInquiryPeriodPnlDetailOutputSchema).nullish(),
-  })
-  .passthrough();
-
 // ── 해외증거금 통화별조회 결과 항목 (`Output_0` 배열 원소). ──
 
 export const overseasStockInquiryMarginOutputSchema = z
@@ -535,14 +448,6 @@ export type OverseasStockInquiryReservedInquiryResponse = CamelizeKeys<
 export type OverseasStockInquiryDailyTransactionResponse = CamelizeKeys<
   z.infer<typeof overseasStockInquiryDailyTransactionResponseSchema>
 >;
-/** 해외주식 기간손익 조회 (`POST /gbstock/inquiry/v1/periodPnl`) 응답. — `Output_0`: 객체, `Output_1`: 배열 */
-export type OverseasStockInquiryPeriodPnlResponse = CamelizeKeys<
-  z.infer<typeof overseasStockInquiryPeriodPnlResponseSchema>
->;
-/** 해외주식 기간손익 상세 조회 (`POST /gbstock/inquiry/v1/periodPnlDetail`) 응답. — `Output_0`: 배열 */
-export type OverseasStockInquiryPeriodPnlDetailResponse = CamelizeKeys<
-  z.infer<typeof overseasStockInquiryPeriodPnlDetailResponseSchema>
->;
 /** 해외증거금 통화별조회 (`POST /gbstock/inquiry/v1/margin`) 응답. — `Output_0`: 배열 */
 export type OverseasStockInquiryMarginResponse = CamelizeKeys<z.infer<typeof overseasStockInquiryMarginResponseSchema>>;
 
@@ -554,7 +459,5 @@ export interface OverseasStockInquiryResponseMap {
   balance: OverseasStockInquiryBalanceResponse;
   reservedInquiry: OverseasStockInquiryReservedInquiryResponse;
   dailyTransaction: OverseasStockInquiryDailyTransactionResponse;
-  periodPnl: OverseasStockInquiryPeriodPnlResponse;
-  periodPnlDetail: OverseasStockInquiryPeriodPnlDetailResponse;
   margin: OverseasStockInquiryMarginResponse;
 }

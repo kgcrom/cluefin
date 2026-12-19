@@ -4,7 +4,6 @@ import {
   overseasStockInquiryBalanceResponseSchema,
   overseasStockInquiryDailyTransactionResponseSchema,
   overseasStockInquiryMarginResponseSchema,
-  overseasStockInquiryPeriodPnlResponseSchema,
 } from '../../src/nhplug/schemas/overseas-stock-inquiry';
 import {
   overseasStockOrderBuyResponseSchema,
@@ -65,14 +64,6 @@ describe('NH PLUG 해외주식(gbstock) 응답 스키마', () => {
     });
     expect(daily.Output_0?.[0]?.trd_dt).toBe('20260822');
     expect(daily.Output_1?.amt_sum).toBe(10);
-
-    // periodPnl: Output_0 = 객체(요약), Output_1 = 배열(일자별)
-    const pnl = overseasStockInquiryPeriodPnlResponseSchema.parse({
-      Output_0: { byn_qty_sum: 1 },
-      Output_1: [{ orr_dt: '20260822' }],
-    });
-    expect(pnl.Output_0?.byn_qty_sum).toBe(1);
-    expect(pnl.Output_1?.[0]?.orr_dt).toBe('20260822');
 
     // margin: Output_0 만 있고 배열이다.
     const margin = overseasStockInquiryMarginResponseSchema.parse({ Output_0: [{ cur_cd: 'USD', dca: 10 }] });

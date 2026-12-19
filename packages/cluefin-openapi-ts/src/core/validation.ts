@@ -37,8 +37,8 @@ export const kiwoomEnvelopeSchema = z
   })
   .passthrough();
 
-// NH PLUG 응답 봉투. 스펙(자산군 openapi.json)은 `message` 블록을 명세하지만 실서버는
-// null 을 내려주고 `rsp_cd`/`rsp_msg` 로 응답하므로 셋 다 optional 로 둔다.
+// NH PLUG 응답 봉투. 예전 스펙(openapi.json, 2026-12 폐지)은 `message` 블록을 명세했지만 실서버는
+// null 을 내려주고 `rsp_cd`/`rsp_msg` 로 응답한다(지금 정본 llms.txt 도 그 둘만 적는다). 셋 다 optional 로 둔다.
 // `Output_0`, `Output_1`… 블록은 API 마다 객체/배열이 달라 passthrough 로 통과시킨다.
 export const nhplugEnvelopeSchema = z
   .object({
