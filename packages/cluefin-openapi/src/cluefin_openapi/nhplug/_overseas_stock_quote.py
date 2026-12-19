@@ -14,7 +14,7 @@ from cluefin_openapi.nhplug._overseas_stock_quote_types import (
 class OverseasStockQuote:
     """해외주식 시세 (gbstock quote).
 
-    스펙 정본: https://www.nhplug.com/openapi-docs/gbstock/openapi.json
+    명세 정본: https://www.nhplug.com/openapi-docs/gbstock/llms-full.txt
     시세 조회 API 는 계좌번호가 필요 없다(조회·주문 카테고리와 다름). 4개 API 모두
     스펙에 `CtsHeader` 파라미터가 없어 연속조회를 지원하지 않는다(`cts` 인자 없음).
 

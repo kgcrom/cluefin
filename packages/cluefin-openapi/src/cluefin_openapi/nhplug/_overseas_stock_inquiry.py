@@ -56,7 +56,7 @@ CreditLoanCode = Literal[
 class OverseasStockInquiry:
     """해외주식 조회 (gbstock inquiry).
 
-    스펙 정본: https://www.nhplug.com/openapi-docs/gbstock/openapi.json
+    명세 정본: https://www.nhplug.com/openapi-docs/gbstock/llms-full.txt
     """
 
     def __init__(self, client: HttpClient):

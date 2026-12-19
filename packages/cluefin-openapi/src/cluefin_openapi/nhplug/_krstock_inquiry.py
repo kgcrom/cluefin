@@ -48,7 +48,7 @@ ReservedInquiryOrderTypeCode = Literal[
 class KrStockInquiry:
     """국내주식 조회.
 
-    스펙 정본: https://www.nhplug.com/openapi-docs/krstock/openapi.json
+    명세 정본: https://www.nhplug.com/openapi-docs/krstock/llms-full.txt
     """
 
     def __init__(self, client: HttpClient):

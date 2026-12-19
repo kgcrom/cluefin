@@ -92,7 +92,7 @@ OrderProductCode = Literal[
 class OverseasStockOrder:
     """해외주식 주문 (gbstock order).
 
-    스펙 정본: https://www.nhplug.com/openapi-docs/gbstock/openapi.json
+    명세 정본: https://www.nhplug.com/openapi-docs/gbstock/llms-full.txt
     운영(prod)은 주문이 실제 체결된다 — 테스트·검증은 모의투자(dev)로.
     모의투자(dev)는 acct_type=03 계좌, 운영(prod)은 01·02 계좌만 유효하다.
     스펙에 `CtsHeader` 파라미터가 없어 주문 API 는 연속조회를 지원하지 않는다.
