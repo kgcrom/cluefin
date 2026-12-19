@@ -2,6 +2,7 @@ import pytest
 
 from cluefin_openapi.kiwoom import _domestic_etf as domestic_etf_module
 from cluefin_openapi.kiwoom._domestic_etf import DomesticETF
+from cluefin_openapi.kiwoom._domestic_etf_types import DomesticEtfFullPrice
 
 from ._helpers import EndpointCase, run_post_case
 
@@ -148,3 +149,12 @@ def test_domestic_etf_requests(monkeypatch, case: EndpointCase):
             "Accept": "application/json",
         },
     )
+
+
+def test_etf_full_price_item_parses_trade_amount_and_pipe() -> None:
+    """ka40004: 2026-12 문서의 trde_prica 와 문서에 없는 pipe 를 실서버가 보낸다 (VENDOR_DOC_ERRATA.md)."""
+    body = DomesticEtfFullPrice.model_validate(
+        {"return_code": 0, "return_msg": "OK", "etfall_mrpr": [{"trde_prica": "1520", "pipe": "1"}]}
+    )
+    assert body.etfall_mrpr[0].trde_prica == "1520"
+    assert body.etfall_mrpr[0].pipe == "1"

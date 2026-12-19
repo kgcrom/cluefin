@@ -203,6 +203,7 @@ class OverseasMarketConditionDailyExecutionHistoryItem(BaseModel):
     pred_pre: str = Field(default="", description="전일대비. 단위: USD, 부호 포함 소수점 넷째 자리까지 포맷된 숫자")
     flu_rt: str = Field(default="", description="등락률. 단위: %, 부호 포함 소수점 둘째 자리까지 포맷된 백분율")
     acc_trde_qty: str = Field(default="", description="누적거래량. 단위: 1주")
+    bus_dt: str = Field(default="", description="영업일자 (YYYYMMDD)")
 
 
 class OverseasMarketConditionDailyExecutionHistory(BaseModel, KiwoomHttpBody):
@@ -234,6 +235,7 @@ class OverseasMarketConditionDailyStockPriceItem(BaseModel):
     base_low_flu_rt: str = Field(
         default="", description="기준가대비 저가등락율. 단위: %, 부호 포함 소수점 둘째 자리까지 포맷된 백분율"
     )
+    bus_dt: str = Field(default="", description="영업일자 (YYYYMMDD)")
 
 
 class OverseasMarketConditionDailyStockPrice(BaseModel, KiwoomHttpBody):

@@ -289,6 +289,17 @@ describe('domestic-market-condition response schemas', () => {
       expect(item.cntr_str_5min).toBe('');
     });
 
+    it('ka10086: parses KRX regular close fields, defaults them when missing', () => {
+      const result = dailyStockPriceResponseSchema.parse({
+        return_code: '0',
+        daly_stkpc: [{ krx_after_pric: '+70000', krx_after_flu_rt: '+0.72' }, {}],
+      });
+      expect(result.daly_stkpc[0]?.krx_after_pric).toBe('+70000');
+      expect(result.daly_stkpc[0]?.krx_after_flu_rt).toBe('+0.72');
+      expect(result.daly_stkpc[1]?.krx_after_pred_pre_sig).toBe('');
+      expect(result.daly_stkpc[1]?.krx_after_pred_pre).toBe('');
+    });
+
     it('defaults numeric return_code', () => {
       const input = { return_code: 0, return_msg: 'OK' };
       const result = stockQuoteResponseSchema.parse(input);

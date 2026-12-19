@@ -52,6 +52,7 @@ class OverseasChartDailyItem(BaseModel):
     dt: str = Field(default="", description="일자. YYYYMMDD")
     upd_stkpc_tp: str = Field(default="", description="수정주가구분")
     upd_rt: str = Field(default="", description="수정비율")
+    bus_dt: str = Field(default="", description="영업일자 (YYYYMMDD)")
 
 
 class OverseasChartDaily(BaseModel, KiwoomHttpBody):
@@ -70,6 +71,7 @@ class OverseasChartWeeklyItem(BaseModel):
     dt: str = Field(default="", description="일자. YYYYMMDD")
     upd_stkpc_tp: str = Field(default="", description="수정주가구분")
     upd_rt: str = Field(default="", description="수정비율")
+    bus_dt: str = Field(default="", description="영업일자 (YYYYMMDD)")
 
 
 class OverseasChartWeekly(BaseModel, KiwoomHttpBody):
@@ -88,6 +90,7 @@ class OverseasChartMonthlyItem(BaseModel):
     dt: str = Field(default="", description="일자. YYYYMMDD")
     upd_stkpc_tp: str = Field(default="", description="수정주가구분")
     upd_rt: str = Field(default="", description="수정비율")
+    bus_dt: str = Field(default="", description="영업일자 (YYYYMMDD)")
 
 
 class OverseasChartMonthly(BaseModel, KiwoomHttpBody):
@@ -106,6 +109,7 @@ class OverseasChartYearlyItem(BaseModel):
     dt: str = Field(default="", description="일자. YYYYMMDD")
     upd_stkpc_tp: str = Field(default="", description="수정주가구분")
     upd_rt: str = Field(default="", description="수정비율")
+    bus_dt: str = Field(default="", description="영업일자 (YYYYMMDD)")
 
 
 class OverseasChartYearly(BaseModel, KiwoomHttpBody):
@@ -124,6 +128,7 @@ class OverseasChartQuarterlyItem(BaseModel):
     dt: str = Field(default="", description="일자. YYYYMMDD")
     upd_stkpc_tp: str = Field(default="", description="수정주가구분")
     upd_rt: str = Field(default="", description="수정비율")
+    bus_dt: str = Field(default="", description="영업일자 (YYYYMMDD)")
 
 
 class OverseasChartQuarterly(BaseModel, KiwoomHttpBody):

@@ -30,6 +30,7 @@ export const individualStockInstitutionalChartItemSchema = z
     natn: s(),
     etc_corp: s(),
     natfor: s(),
+    acc_trde_qty: s(),
   })
   .passthrough();
 
@@ -75,6 +76,8 @@ export const stockTickItemSchema = z
     low_pric: s(),
     pred_pre: s(),
     pred_pre_sig: s(),
+    upd_stkpc_tp: s(),
+    upd_rt: s(),
   })
   .passthrough();
 
@@ -99,8 +102,9 @@ export const stockMinuteItemSchema = z
     low_pric: s(),
     pred_pre: s(),
     pred_pre_sig: s(),
-    // 공식 문서에 없지만 실서버가 반환함 (2026-08 실측)
     acc_trde_qty: s(),
+    upd_stkpc_tp: s(),
+    upd_rt: s(),
   })
   .passthrough();
 
@@ -126,6 +130,8 @@ export const stockDailyItemSchema = z
     pred_pre: s(),
     pred_pre_sig: s(),
     trde_tern_rt: s(),
+    upd_stkpc_tp: s(),
+    upd_rt: s(),
   })
   .passthrough();
 
@@ -151,6 +157,8 @@ export const stockWeeklyItemSchema = z
     pred_pre: s(),
     pred_pre_sig: s(),
     trde_tern_rt: s(),
+    upd_stkpc_tp: s(),
+    upd_rt: s(),
   })
   .passthrough();
 
@@ -176,6 +184,8 @@ export const stockMonthlyItemSchema = z
     pred_pre: s(),
     pred_pre_sig: s(),
     trde_tern_rt: s(),
+    upd_stkpc_tp: s(),
+    upd_rt: s(),
   })
   .passthrough();
 
@@ -198,6 +208,8 @@ export const stockYearlyItemSchema = z
     open_pric: s(),
     high_pric: s(),
     low_pric: s(),
+    upd_stkpc_tp: s(),
+    upd_rt: s(),
   })
   .passthrough();
 

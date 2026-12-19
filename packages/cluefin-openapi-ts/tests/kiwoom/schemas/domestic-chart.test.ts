@@ -237,6 +237,20 @@ describe('domestic-chart response schemas', () => {
       expect(item.low_pric).toBe('');
     });
 
+    it('parses 2026-12 adjustment fields and defaults them when missing', () => {
+      const result = stockMinuteResponseSchema.parse({
+        return_code: '0',
+        stk_min_pole_chart_qry: [{ upd_stkpc_tp: '4,8', upd_rt: '-1.23' }, {}],
+      });
+      const [withEvent, plain] = result.stk_min_pole_chart_qry;
+      expect(withEvent?.upd_stkpc_tp).toBe('4,8');
+      expect(withEvent?.upd_rt).toBe('-1.23');
+      expect(plain?.upd_stkpc_tp).toBe('');
+      expect(plain?.acc_trde_qty).toBe('');
+      const inst = individualStockInstitutionalChartResponseSchema.parse({ stk_invsr_orgn_chart: [{}] });
+      expect(inst.stk_invsr_orgn_chart[0]?.acc_trde_qty).toBe('');
+    });
+
     it('defaults numeric return_code', () => {
       const input = { return_code: 0, return_msg: 'OK' };
       const result = stockDailyResponseSchema.parse(input);

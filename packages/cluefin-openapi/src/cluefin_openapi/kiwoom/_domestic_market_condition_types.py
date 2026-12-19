@@ -471,6 +471,10 @@ class DomesticMarketConditionDailyStockPriceItem(BaseModel):
     orgn_netprps: str = Field(default="", description="기관순매수금액")
     ind_netprps: str = Field(default="", description="개인순매수금액")
     crd_remn_rt: str = Field(default="", description="신용잔고율")
+    krx_after_pric: str = Field(default="", description="KRX정규종가")
+    krx_after_pred_pre_sig: str = Field(default="", description="KRX정규종가전일대비기호")
+    krx_after_pred_pre: str = Field(default="", description="KRX정규종가전일대비")
+    krx_after_flu_rt: str = Field(default="", description="KRX정규종가등락률")
 
 
 class DomesticMarketConditionDailyStockPrice(BaseModel, KiwoomHttpBody):

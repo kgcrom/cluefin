@@ -1,6 +1,9 @@
+import typing
+
 import pytest
 
 from cluefin_openapi.kiwoom import _domestic_chart as domestic_chart_module
+from cluefin_openapi.kiwoom import _domestic_chart_types as domestic_chart_types
 from cluefin_openapi.kiwoom._domestic_chart import DomesticChart
 
 from ._helpers import EndpointCase, run_post_case
@@ -238,3 +241,32 @@ def test_domestic_chart_requests(monkeypatch, case: EndpointCase):
             "Accept": "application/json",
         },
     )
+
+
+@pytest.mark.parametrize(
+    ("model_name", "block"),
+    [
+        ("DomesticChartStockTick", "stk_tic_chart_qry"),
+        ("DomesticChartStockMinute", "stk_min_pole_chart_qry"),
+        ("DomesticChartStockDaily", "stk_dt_pole_chart_qry"),
+        ("DomesticChartStockWeekly", "stk_stk_pole_chart_qry"),
+        ("DomesticChartStockMonthly", "stk_mth_pole_chart_qry"),
+        ("DomesticChartStockYearly", "stk_yr_pole_chart_qry"),
+    ],
+)
+def test_stock_chart_items_parse_adjustment_fields(model_name: str, block: str) -> None:
+    """2026-12 문서에 추가되고 실서버도 보내는 수정구분자·수정비율을 차트 항목이 받는다."""
+    model = getattr(domestic_chart_types, model_name)
+    item_model = typing.get_args(model.model_fields[block].annotation)[0]
+    row = {name: "" for name in item_model.model_fields} | {"upd_stkpc_tp": "4,8", "upd_rt": "-1.23"}
+    body = model.model_validate({"return_code": 0, "return_msg": "OK", block: [row]})
+    item = getattr(body, block)[0]
+    assert item.upd_stkpc_tp == "4,8"
+    assert item.upd_rt == "-1.23"
+
+
+def test_individual_stock_institutional_item_parses_acc_trde_qty() -> None:
+    body = domestic_chart_types.DomesticChartIndividualStockInstitutional.model_validate(
+        {"return_code": 0, "return_msg": "OK", "stk_invsr_orgn_chart": [{"acc_trde_qty": "1234567"}]}
+    )
+    assert body.stk_invsr_orgn_chart[0].acc_trde_qty == "1234567"

@@ -2,6 +2,7 @@ import pytest
 
 from cluefin_openapi.kiwoom import _domestic_market_condition as market_condition_module
 from cluefin_openapi.kiwoom._domestic_market_condition import DomesticMarketCondition
+from cluefin_openapi.kiwoom._domestic_market_condition_types import DomesticMarketConditionDailyStockPrice
 
 from ._helpers import EndpointCase, run_post_case
 
@@ -270,3 +271,19 @@ def test_domestic_market_condition_requests(monkeypatch, case: EndpointCase):
         case,
         base_headers=BASE_HEADERS,
     )
+
+
+def test_daily_stock_price_item_parses_krx_regular_close_fields() -> None:
+    """ka10086: 2026-12 문서에 추가된 KRX 정규종가 4필드를 받는다."""
+    item = {
+        "krx_after_pric": "+70000",
+        "krx_after_pred_pre_sig": "2",
+        "krx_after_pred_pre": "+500",
+        "krx_after_flu_rt": "+0.72",
+    }
+    body = DomesticMarketConditionDailyStockPrice.model_validate(
+        {"return_code": 0, "return_msg": "OK", "daly_stkpc": [item]}
+    )
+    parsed = body.daly_stkpc[0]
+    assert (parsed.krx_after_pric, parsed.krx_after_pred_pre_sig) == ("+70000", "2")
+    assert (parsed.krx_after_pred_pre, parsed.krx_after_flu_rt) == ("+500", "+0.72")

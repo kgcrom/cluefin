@@ -68,6 +68,8 @@ class DomesticEtfFullPriceItem(BaseModel):
     trace_idex_cd: str = Field(default="", description="추적지수코드")
     trace_idex: str = Field(default="", description="추적지수")
     trace_flu_rt: str = Field(default="", description="추적등락율")
+    trde_prica: str = Field(default="", description="거래대금 (단위: 백만원)")
+    pipe: str = Field(default="", description="문서에 없는 필드 (VENDOR_DOC_ERRATA.md, 의미 미확인)")
 
 
 class DomesticEtfFullPrice(BaseModel, KiwoomHttpBody):
