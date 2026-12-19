@@ -125,17 +125,33 @@ def test_balance(client: HttpClient, krstock_account: str):
 
 @pytest.mark.integration
 def test_daily_order_execution(client: HttpClient, krstock_account: str):
-    """주식일별주문체결조회. 오늘 날짜로 조회 — 주문 이력이 없어도 조회 자체는 성공한다.
+    """주식일별주문체결조회. 최근 1년 국내 거래일(통합 기간손익의 첫 주문일자)로 조회하고, 없으면 오늘로 조회한다.
 
-    Output_0/Output_1 은 데이터가 있을 때만 내려오므로(스펙 설명) 존재를 단정하지
-    않고 rsp_cd 위주로 검증한다.
+    Output_0(주문·체결 목록)은 데이터가 있을 때만 내려오므로 존재를 단정하지 않는다.
     """
+    today = date.today()
+    orr_dt = today.strftime("%Y%m%d")
+    try:
+        period = client.common.period_pnl(
+            act_no=krstock_account,
+            iqr_sta_dt=(today - timedelta(days=365)).strftime("%Y%m%d"),
+            iqr_end_dt=orr_dt,
+            bnc_tp_cd="0",
+            dmt_ose_dit_cd="1",
+            iqr_dit="1",
+            fc_sec_trd_nat_cd="000",
+        )
+        rows = period.body.output_0 or []
+        if rows and rows[0].orr_dt:
+            orr_dt = rows[0].orr_dt
+    except NHPlugAPIError:
+        pass  # 거래일을 못 찾으면 오늘로 조회한다
+
     try:
         response = client.krstock_inquiry.daily_order_execution(
             act_no=krstock_account,
-            orr_dt=date.today().strftime("%Y%m%d"),
-            ost_cns_dit="0",  # 전체
-            orr_mkt_cd="00",  # 전체 — 스펙 필수
+            orr_dt=orr_dt,
+            orr_mkt_cd="00",  # 전체 — 빼면 주문이 있어도 11512 (운영 2026-12-19)
         )
     except NHPlugAPIError as e:
         skip_if_env_blocked(e)
@@ -205,28 +221,6 @@ def test_reserved_inquiry(client: HttpClient, krstock_account: str):
 
 
 @pytest.mark.integration
-def test_daily_pnl(client: HttpClient, krstock_account: str):
-    """실현손익일별합산조회. 최근 한 달(오늘 포함) 범위로 조회 — 조회 API 라 성공을 기대한다."""
-    today = date.today()
-    try:
-        response = client.krstock_inquiry.daily_pnl(
-            act_no=krstock_account,
-            iqr_sta_dt=(today - timedelta(days=30)).strftime("%Y%m%d"),
-            iqr_end_dt=today.strftime("%Y%m%d"),
-        )
-    except NHPlugAPIError as e:
-        skip_if_env_blocked(e)
-
-    assert response.body.rsp_cd in SUCCESS_RSP_CODES
-    # 운영·모의 모두 이 스펙 필드들을 보내지 않는다 (VENDOR_DOC_ERRATA.md)
-    assert_matches_spec(
-        client,
-        response,
-        ignore=("Output_0.act_fnm",),
-    )
-
-
-@pytest.mark.integration
 def test_realized_pnl(client: HttpClient, krstock_account: str):
     """주식잔고조회_실현손익. 조회 API 라 성공을 기대한다."""
     try:
@@ -251,34 +245,6 @@ def test_realized_pnl(client: HttpClient, krstock_account: str):
             "Output_0.act_atv_tp_dtl_cd",
             "Output_0.act_amn_tab_cd",
             "Output_0.act_pdt_llf_cd",
-        ),
-    )
-
-
-@pytest.mark.integration
-def test_trading_pnl(client: HttpClient, krstock_account: str):
-    """종목별실현손익현황조회. 최근 한 달(오늘 포함) 범위로 조회 — 조회 API 라 성공을 기대한다."""
-    today = date.today()
-    try:
-        response = client.krstock_inquiry.trading_pnl(
-            act_no=krstock_account,
-            iqr_sta_dt=(today - timedelta(days=30)).strftime("%Y%m%d"),
-            iqr_end_dt=today.strftime("%Y%m%d"),
-        )
-    except NHPlugAPIError as e:
-        skip_if_env_blocked(e)
-
-    assert response.body.rsp_cd in SUCCESS_RSP_CODES
-    # 운영·모의 모두 이 스펙 필드들을 보내지 않는다 (VENDOR_DOC_ERRATA.md)
-    assert_matches_spec(
-        client,
-        response,
-        ignore=(
-            "Output_0.iem_cd",
-            "Output_0.byn_uit_pr",
-            "Output_0.sll_uit_pr",
-            "Output_0.fee_sum",
-            "Output_0.tax_sum",
         ),
     )
 

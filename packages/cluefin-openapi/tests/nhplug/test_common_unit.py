@@ -1,4 +1,4 @@
-"""Unit tests for NH PLUG common APIs (account list, websocket session close)."""
+"""Unit tests for NH PLUG common APIs (account list, websocket session close, 국내·해외 통합 손익)."""
 
 import json
 
@@ -171,3 +171,264 @@ class TestCloseWebsocketSession:
 
         assert response.body.rsp_cd == "00000"
         assert json.loads(m.request_history[0].text) == {"Input_0": {}}
+
+
+PERIOD_PNL_URL = f"{BASE_PROD}/common/inquiry/v1/periodPnl"
+TRADING_PNL_URL = f"{BASE_PROD}/common/inquiry/v1/tradingPnl"
+PERIOD_PNL_DETAIL_URL = f"{BASE_PROD}/common/inquiry/v1/periodPnlDetail"
+
+# 통합 손익 API 는 Output_0=목록, Output_1=합계 (기존 dailyPnl·periodPnl 과 반대). 제비용은 sdr_xps1 로 온다
+# (운영 2026-12-19).
+PERIOD_PNL_BODY = {
+    "rsp_cd": "00166",
+    "rsp_msg": "조회가 완료되었습니다.",
+    "Output_0": [
+        {
+            "orr_dt": "20260727",
+            "fc_sec_trd_nat_cd_nm": "국내",
+            "cur_cd": "KRW",
+            "byn_dcp_cns_qty": 1.0,
+            "byn_uit_pr": 71000.0,
+            "byn_dcp_cns_amt": 71000.0,
+            "byn_xns_amt": 10.0,
+            "byn_xcl_amt": 71010.0,
+            "sll_dcp_cns_qty": 0.0,
+            "sll_uit_pr": 0.0,
+            "sll_dcp_cns_amt": 0.0,
+            "sll_xns_amt": 0.0,
+            "sll_xcl_amt": 0.0,
+            "sby_pls_amt": 0.0,
+            "sby_pls_rt": 0.0,
+            "sdr_xps1": 10.0,
+            "rzt_pls_amt": -10.0,
+            "rzt_pls_pft_rt": -0.01,
+        }
+    ],
+    "Output_1": {
+        "dcp_byn_qty": 1.0,
+        "fc_byn_amt_sum": 71000.0,
+        "dcp_sll_qty": 0.0,
+        "fc_sll_amt_sum": 0.0,
+        "fc_sby_pls_sum": 0.0,
+        "fc_sby_pft_rt": 0.0,
+        "fc_sdr_xps_sum": 10.0,
+        "fc_rzt_pls_sum": -10.0,
+        "fc_rzt_pft_rt": -0.01,
+    },
+}
+
+TRADING_PNL_BODY = {
+    "rsp_cd": "00166",
+    "rsp_msg": "조회가 완료되었습니다.",
+    "Output_0": [
+        {
+            "iem_cd": "005930",
+            "iem_nm": "삼성전자",
+            "fc_sec_trd_nat_cd_nm": "국내",
+            "cur_cd": "KRW",
+            "byn_dcp_cns_qty": 1.0,
+            "byn_uit_pr": 71000.0,
+            "byn_dcp_cns_amt": 71000.0,
+            "byn_xns_amt": 10.0,
+            "byn_xcl_amt": 71010.0,
+            "sll_dcp_cns_qty": 0.0,
+            "sll_uit_pr": 0.0,
+            "sll_dcp_cns_amt": 0.0,
+            "sll_xns_amt": 0.0,
+            "sll_xcl_amt": 0.0,
+            "sby_pls_amt": 0.0,
+            "sby_pls_rt": 0.0,
+            "sdr_xps1": 10.0,
+            "rzt_pls_amt": -10.0,
+            "rzt_pls_pft_rt": -0.01,
+        }
+    ],
+    "Output_1": {
+        "dcp_byn_qty": 1.0,
+        "fc_byn_amt_sum": 71000.0,
+        "dcp_sll_qty": 0.0,
+        "fc_sll_amt_sum": 0.0,
+        "fc_sby_pls_sum": 0.0,
+        "fc_sby_pft_rt": 0.0,
+        "fc_sdr_xps_sum": 10.0,
+        "fc_rzt_pls_sum": -10.0,
+        "fc_rzt_pft_rt": -0.01,
+    },
+}
+
+PERIOD_PNL_DETAIL_BODY = {
+    "rsp_cd": "00166",
+    "rsp_msg": "조회가 완료되었습니다.",
+    "Output_0": [
+        {
+            "iem_cd": "005930",
+            "iem_nm": "삼성전자",
+            "sby_dit_cd": "",
+            "sby_dit_cd_nm": "매수",
+            "dcp_cns_qty": 1.0,
+            "sby_uit_pr": 71000.0,
+            "fc_sby_cns_amt": 71000.0,
+            "fc_sby_fee": 10.0,
+            "fc_sby_trd_tax": 0.0,
+            "lon_int_fc_tsl_amt": 0.0,
+            "sdr_xps1": 10.0,
+            "sby_pls_amt": 0.0,
+            "sby_pls_rt": 0.0,
+            "rzt_pls_amt": -10.0,
+            "rzt_pls_pft_rt": -0.01,
+            "fc_phs_amt": 71000.0,
+            "fc_phs_fee": 10.0,
+        }
+    ],
+}
+
+
+class TestPeriodPnl:
+    def test_sends_input_envelope_and_parses_output(self, client):
+        with requests_mock.Mocker() as m:
+            m.post(PERIOD_PNL_URL, json=PERIOD_PNL_BODY, headers={"cts_flag": "N"})
+            response = client.common.period_pnl(
+                act_no="20101036881",
+                iqr_sta_dt="20260701",
+                iqr_end_dt="20260731",
+                bnc_tp_cd="0",
+                dmt_ose_dit_cd="1",
+                iqr_dit="1",
+                fc_sec_trd_nat_cd="000",
+            )
+
+        # 선택 인자(iem_cd·cur_cd)는 값이 없으면 보내지 않는다.
+        assert json.loads(m.request_history[0].text) == {
+            "Input_0": {
+                "act_no": "20101036881",
+                "iqr_sta_dt": "20260701",
+                "iqr_end_dt": "20260731",
+                "bnc_tp_cd": "0",
+                "dmt_ose_dit_cd": "1",
+                "iqr_dit": "1",
+                "fc_sec_trd_nat_cd": "000",
+            }
+        }
+        row = response.body.output_0[0]
+        assert row.orr_dt == "20260727"
+        assert row.sdr_xps1 == 10.0
+        assert response.body.output_1.fc_rzt_pls_sum == -10.0
+        assert response.header.cts_flag == "N"
+
+    def test_sends_optional_params_and_cts(self, client):
+        with requests_mock.Mocker() as m:
+            m.post(PERIOD_PNL_URL, json=PERIOD_PNL_BODY)
+            client.common.period_pnl(
+                act_no="20101036881",
+                iqr_sta_dt="20260701",
+                iqr_end_dt="20260731",
+                bnc_tp_cd="0",
+                dmt_ose_dit_cd="2",
+                iqr_dit="2",
+                fc_sec_trd_nat_cd="200",
+                iem_cd="AAPL",
+                cur_cd="USD",
+                cts="NEXT-KEY",
+            )
+
+        request = m.request_history[0]
+        body = json.loads(request.text)["Input_0"]
+        assert (body["iem_cd"], body["cur_cd"]) == ("AAPL", "USD")
+        assert request.headers["cts"] == "NEXT-KEY"
+
+
+class TestTradingPnl:
+    def test_sends_input_envelope_and_parses_output(self, client):
+        with requests_mock.Mocker() as m:
+            m.post(TRADING_PNL_URL, json=TRADING_PNL_BODY)
+            response = client.common.trading_pnl(
+                act_no="20101036881",
+                iqr_sta_dt="20260701",
+                iqr_end_dt="20260731",
+                bnc_tp_cd="0",
+                dmt_ose_dit_cd="0",
+                iqr_dit="1",
+                fc_sec_trd_nat_cd="000",
+            )
+
+        assert json.loads(m.request_history[0].text)["Input_0"]["dmt_ose_dit_cd"] == "0"
+        row = response.body.output_0[0]
+        assert (row.iem_cd, row.sdr_xps1) == ("005930", 10.0)
+        assert response.body.output_1.dcp_byn_qty == 1.0
+
+
+class TestPeriodPnlDetail:
+    def test_sends_input_envelope_and_parses_output(self, client):
+        with requests_mock.Mocker() as m:
+            m.post(PERIOD_PNL_DETAIL_URL, json=PERIOD_PNL_DETAIL_BODY)
+            response = client.common.period_pnl_detail(
+                act_no="20101036881",
+                bnc_tp_cd="0",
+                iqr_dit="1",
+                orr_dt="20260727",
+                fc_sec_trd_nat_cd="000",
+                cur_cd="KRW",
+            )
+
+        assert json.loads(m.request_history[0].text) == {
+            "Input_0": {
+                "act_no": "20101036881",
+                "bnc_tp_cd": "0",
+                "iqr_dit": "1",
+                "orr_dt": "20260727",
+                "fc_sec_trd_nat_cd": "000",
+                "cur_cd": "KRW",
+            }
+        }
+        row = response.body.output_0[0]
+        assert (row.sby_dit_cd_nm, row.sdr_xps1, row.fc_phs_amt) == ("매수", 10.0, 71000.0)
+
+
+@pytest.mark.parametrize(
+    ("endpoint", "call"),
+    [
+        pytest.param(
+            PERIOD_PNL_URL,
+            lambda client: client.common.period_pnl(
+                act_no="00000000000",
+                iqr_sta_dt="20260701",
+                iqr_end_dt="20260731",
+                bnc_tp_cd="0",
+                dmt_ose_dit_cd="0",
+                iqr_dit="1",
+                fc_sec_trd_nat_cd="000",
+            ),
+            id="period_pnl",
+        ),
+        pytest.param(
+            TRADING_PNL_URL,
+            lambda client: client.common.trading_pnl(
+                act_no="00000000000",
+                iqr_sta_dt="20260701",
+                iqr_end_dt="20260731",
+                bnc_tp_cd="0",
+                dmt_ose_dit_cd="0",
+                iqr_dit="1",
+                fc_sec_trd_nat_cd="000",
+            ),
+            id="trading_pnl",
+        ),
+        pytest.param(
+            PERIOD_PNL_DETAIL_URL,
+            lambda client: client.common.period_pnl_detail(
+                act_no="00000000000",
+                bnc_tp_cd="0",
+                iqr_dit="1",
+                orr_dt="20260727",
+                fc_sec_trd_nat_cd="000",
+                cur_cd="KRW",
+            ),
+            id="period_pnl_detail",
+        ),
+    ],
+)
+def test_pnl_raises_on_failing_rsp_cd(client, endpoint, call):
+    with requests_mock.Mocker() as m:
+        m.post(endpoint, json={"rsp_cd": "IGW40018", "rsp_msg": "계좌정보가 존재하지 않습니다."})
+        with pytest.raises(NHPlugAPIError, match="IGW40018"):
+            call(client)

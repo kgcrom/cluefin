@@ -8,8 +8,6 @@ from cluefin_openapi.nhplug._overseas_stock_inquiry_types import (
     OverseasStockInquiryBuyableAmount,
     OverseasStockInquiryDailyTransaction,
     OverseasStockInquiryMargin,
-    OverseasStockInquiryPeriodPnl,
-    OverseasStockInquiryPeriodPnlDetail,
     OverseasStockInquiryReservedInquiry,
     OverseasStockInquiryUnexecuted,
 )
@@ -23,7 +21,7 @@ ForeignTradeNationCode = Literal[
     "170",  # 심천
 ]
 
-# 전체(000)를 허용하는 국가코드 — periodPnl 의 fc_sec_trd_nat_cd, reservedInquiry 의 fc_mkt_dit_cd.
+# 전체(000)를 허용하는 국가코드 — reservedInquiry 의 fc_mkt_dit_cd.
 ForeignTradeNationCodeWithAll = Literal["000", "200", "070", "120", "160", "170"]
 
 # 거래통화코드 (trd_cur_cd) / 통화코드 (cur_cd) — balance 에서 KRW 는 "전체"를 뜻한다.
@@ -336,104 +334,6 @@ class OverseasStockInquiry:
         raise_for_rsp_cd(data)
         header = NHPlugHttpHeader.model_validate(dict(response.headers))
         return NHPlugHttpResponse(header=header, body=OverseasStockInquiryDailyTransaction.model_validate(data))
-
-    def period_pnl(
-        self,
-        act_no: str,
-        iqr_dit: Literal["1", "2"],
-        sta_orr_dt: str,
-        end_orr_dt: str,
-        iem_cd: str | None = None,
-        trd_cur_cd: TradeCurrencyCode | None = None,
-        fc_sec_trd_nat_cd: ForeignTradeNationCodeWithAll | None = None,
-        cts: str | None = None,
-    ) -> NHPlugHttpResponse[OverseasStockInquiryPeriodPnl]:
-        """해외주식 기간손익 (`POST /gbstock/inquiry/v1/periodPnl`).
-
-        조회기간 내 계좌의 해외주식 기간별 손익 요약(`Output_0`)과 주문일자별
-        손익 목록(`Output_1`)을 조회하는 API 이다. 응답 블록은 데이터가 있을
-        때만 내려온다.
-
-        Args:
-            act_no: 계좌번호 (길이 11). `/n2/acctinfo` 의 acct_no 사용
-                (운영은 acct_type=01·02, 모의투자는 03 계좌만 유효).
-            iqr_dit: 조회구분 (길이 1) (1.거래통화기준 2.원화기준)
-            sta_orr_dt: 시작주문일자 (길이 8) (YYYYMMDD)
-            end_orr_dt: 종료주문일자 (길이 8) (YYYYMMDD)
-            iem_cd: 티커종목코드 (길이 12). 예: 미국주식 APPLE인 경우 AAPL
-            trd_cur_cd: 거래통화코드 (길이 3) (KRW.KRW USD.USD CNY.CNY HKD.HKD JPY.JPY)
-            fc_sec_trd_nat_cd: 외화증권거래국가코드 (길이 3) (000.전체 200.미국 070.일본
-                120.홍콩 160.상해 170.심천)
-            cts: 연속거래키. 이전 응답 헤더의 `cts` 값을 그대로 전달하면 다음 페이지를 받는다.
-
-        Returns:
-            NHPlugHttpResponse[OverseasStockInquiryPeriodPnl]: 기간손익 요약(`Output_0`) 및
-                주문일자별 손익 목록(`Output_1`) 조회 결과
-        """
-        body = self._drop_none(
-            {
-                "act_no": act_no,
-                "iqr_dit": iqr_dit,
-                "sta_orr_dt": sta_orr_dt,
-                "end_orr_dt": end_orr_dt,
-                "iem_cd": iem_cd,
-                "trd_cur_cd": trd_cur_cd,
-                "fc_sec_trd_nat_cd": fc_sec_trd_nat_cd,
-            }
-        )
-
-        response = self.client.post("/gbstock/inquiry/v1/periodPnl", body=body, cts=cts)
-        data = response.json()
-        raise_for_rsp_cd(data)
-        header = NHPlugHttpHeader.model_validate(dict(response.headers))
-        return NHPlugHttpResponse(header=header, body=OverseasStockInquiryPeriodPnl.model_validate(data))
-
-    def period_pnl_detail(
-        self,
-        act_no: str,
-        iqr_dit: Literal["1", "2"],
-        orr_dt: str,
-        fc_sec_trd_nat_cd: ForeignTradeNationCode,
-        trd_cur_cd: TradeCurrencyCode,
-        iem_cd: str | None = None,
-        cts: str | None = None,
-    ) -> NHPlugHttpResponse[OverseasStockInquiryPeriodPnlDetail]:
-        """해외주식 기간손익 상세 (`POST /gbstock/inquiry/v1/periodPnlDetail`).
-
-        지정한 주문일자의 종목별 해외주식 손익 상세 목록(`Output_0`)을 조회하는
-        API 이다. 응답 블록은 데이터가 있을 때만 내려온다.
-
-        Args:
-            act_no: 계좌번호 (길이 11). `/n2/acctinfo` 의 acct_no 사용
-                (운영은 acct_type=01·02, 모의투자는 03 계좌만 유효).
-            iqr_dit: 조회구분 (길이 1) (1.거래통화기준 2.원화기준)
-            orr_dt: 주문일자 (길이 8) (YYYYMMDD)
-            fc_sec_trd_nat_cd: 외화증권거래국가코드 (길이 3) (200.미국 070.일본 120.홍콩
-                160.상해 170.심천)
-            trd_cur_cd: 거래통화코드 (길이 3) (KRW.KRW USD.USD CNY.CNY HKD.HKD JPY.JPY)
-            iem_cd: 티커종목코드 (길이 12). 예: 미국주식 APPLE인 경우 AAPL
-            cts: 연속거래키. 이전 응답 헤더의 `cts` 값을 그대로 전달하면 다음 페이지를 받는다.
-
-        Returns:
-            NHPlugHttpResponse[OverseasStockInquiryPeriodPnlDetail]: 기간손익 상세
-                목록(`Output_0`) 조회 결과
-        """
-        body = self._drop_none(
-            {
-                "act_no": act_no,
-                "iqr_dit": iqr_dit,
-                "orr_dt": orr_dt,
-                "fc_sec_trd_nat_cd": fc_sec_trd_nat_cd,
-                "trd_cur_cd": trd_cur_cd,
-                "iem_cd": iem_cd,
-            }
-        )
-
-        response = self.client.post("/gbstock/inquiry/v1/periodPnlDetail", body=body, cts=cts)
-        data = response.json()
-        raise_for_rsp_cd(data)
-        header = NHPlugHttpHeader.model_validate(dict(response.headers))
-        return NHPlugHttpResponse(header=header, body=OverseasStockInquiryPeriodPnlDetail.model_validate(data))
 
     def margin(
         self,

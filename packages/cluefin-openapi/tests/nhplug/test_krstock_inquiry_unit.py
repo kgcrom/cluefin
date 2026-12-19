@@ -88,16 +88,30 @@ class TestBalance:
 DAILY_ORDER_EXECUTION_BODY = {
     "rsp_cd": "00000",
     "rsp_msg": "조회가 완료되었습니다.",
-    "message": None,
-    "Output_0": [{"cus_fnm": "홍길동"}],
-    "Output_1": [
+    "Output_0": [
         {
             "itg_orr_no": 12345,
+            "orr_mkt_cd_nm": "거래소",
+            "org_itg_orr_no": 0,
             "iem_cd": "005930",
             "iem_nm": "삼성전자",
+            "sby_dit_cd_nm": "매수",
+            "lon_dt": "",
+            "cfd_lon_cd_nm": "보통",
+            "nmn_pr_tp_cd_nm": "보통",
+            "orr_cnd_dit_cd_nm": "",
             "orr_qty": 1,
+            "orr_pr": 71000.0,
             "tot_cns_qty": 1,
+            "cns_avg_uit_pr": 71000.0,
             "cns_amt": 71000,
+            "cns_cnt": 1,
+            "ny_cns_qty": 0,
+            "can_qty": 0,
+            "orr_mdi": "OpenAPI",
+            "orr_rjt_rsn_cd_nm": "",
+            "rmt_mkt_cd": "KRX",
+            "sor_mkt_sli_yn": "N",
         }
     ],
 }
@@ -114,23 +128,37 @@ class TestDailyOrderExecution:
             response = client.krstock_inquiry.daily_order_execution(
                 act_no="50051036881",
                 orr_dt="20260822",
-                ost_cns_dit="0",
+                orr_mkt_cd="00",
             )
 
+        # orr_mkt_cd 는 필수, 체결구분 ost_cns_dit 는 생략하면 보내지 않는다 (API명세서 261015).
         assert json.loads(m.request_history[0].text) == {
             "Input_0": {
                 "orr_dt": "20260822",
                 "act_no": "50051036881",
-                "ost_cns_dit": "0",
+                "orr_mkt_cd": "00",
             }
         }
         assert response.body.rsp_cd == "00000"
-        # Output_0 은 스펙상 Object 지만 예시 응답은 Array — Array 로 온 케이스를 검증한다.
-        assert isinstance(response.body.output_0, list)
-        assert response.body.output_0[0].cus_fnm == "홍길동"
-        assert len(response.body.output_1) == 1
-        assert response.body.output_1[0].iem_cd == "005930"
+        # 주문·체결 내역은 Output_0 배열로 온다 (운영 2026-12-19). 신용대출코드는 코드명 cfd_lon_cd_nm.
+        assert len(response.body.output_0) == 1
+        order = response.body.output_0[0]
+        assert order.iem_cd == "005930"
+        assert order.cfd_lon_cd_nm == "보통"
+        assert order.cns_amt == 71000
         assert response.header.cts_flag == "N"
+
+    def test_sends_ost_cns_dit_when_given(self, client):
+        with requests_mock.Mocker() as m:
+            m.post(f"{BASE_PROD}/krstock/inquiry/v1/dailyOrderExecution", json=DAILY_ORDER_EXECUTION_BODY)
+            client.krstock_inquiry.daily_order_execution(
+                act_no="50051036881",
+                orr_dt="20260822",
+                orr_mkt_cd="00",
+                ost_cns_dit="1",
+            )
+
+        assert json.loads(m.request_history[0].text)["Input_0"]["ost_cns_dit"] == "1"
 
     def test_passes_cts_to_request_headers(self, client):
         with requests_mock.Mocker() as m:
@@ -138,7 +166,7 @@ class TestDailyOrderExecution:
             client.krstock_inquiry.daily_order_execution(
                 act_no="50051036881",
                 orr_dt="20260822",
-                ost_cns_dit="0",
+                orr_mkt_cd="00",
                 cts="NEXT-KEY",
             )
 
@@ -157,7 +185,7 @@ class TestDailyOrderExecution:
             response = client.krstock_inquiry.daily_order_execution(
                 act_no="50051036881",
                 orr_dt="20260822",
-                ost_cns_dit="0",
+                orr_mkt_cd="00",
             )
 
         assert response.body.rsp_cd == "XA102"
@@ -179,7 +207,7 @@ class TestDailyOrderExecution:
             response = client.krstock_inquiry.daily_order_execution(
                 act_no="50051036881",
                 orr_dt="20260822",
-                ost_cns_dit="0",
+                orr_mkt_cd="00",
             )
 
         assert response.body.rsp_cd == rsp_cd
@@ -502,147 +530,6 @@ class TestAssetStatus:
         assert request.headers["cts_flag"] == "Y"
 
 
-DAILY_PNL_BODY = {
-    "rsp_cd": "00000",
-    "rsp_msg": "조회가 완료되었습니다.",
-    "message": None,
-    "Output_0": {
-        "act_fnm": "홍길동",
-        "pls_amt_sum": 10000,
-        "acl_sdr_xps": 500,
-    },
-    "Output_1": [
-        {
-            "sby_dt": "20260810",
-            "byn_qty": 1.0,
-            "byn_amt": 70000,
-            "sll_amt": 71000,
-            "pls_amt": 1000,
-        }
-    ],
-}
-
-
-class TestDailyPnl:
-    def test_sends_input_envelope_and_parses_output(self, client):
-        with requests_mock.Mocker() as m:
-            m.post(
-                f"{BASE_PROD}/krstock/inquiry/v1/dailyPnl",
-                json=DAILY_PNL_BODY,
-                headers={"cts_flag": "N"},
-            )
-            response = client.krstock_inquiry.daily_pnl(
-                act_no="50051036881",
-                iqr_sta_dt="20260723",
-                iqr_end_dt="20260822",
-            )
-
-        assert json.loads(m.request_history[0].text) == {
-            "Input_0": {
-                "act_no": "50051036881",
-                "iqr_sta_dt": "20260723",
-                "iqr_end_dt": "20260822",
-            }
-        }
-        assert response.body.rsp_cd == "00000"
-        assert response.body.output_0.act_fnm == "홍길동"
-        assert response.body.output_0.pls_amt_sum == 10000
-        assert len(response.body.output_1) == 1
-        assert response.body.output_1[0].sby_dt == "20260810"
-        assert response.header.cts_flag == "N"
-
-    def test_market_order_omits_none_params(self, client):
-        with requests_mock.Mocker() as m:
-            m.post(f"{BASE_PROD}/krstock/inquiry/v1/dailyPnl", json=DAILY_PNL_BODY)
-            client.krstock_inquiry.daily_pnl(
-                act_no="50051036881",
-                iqr_sta_dt="20260723",
-                iqr_end_dt="20260822",
-            )
-
-        sent = json.loads(m.request_history[0].text)["Input_0"]
-        assert "iem_cd" not in sent
-
-    def test_passes_cts_to_request_headers(self, client):
-        with requests_mock.Mocker() as m:
-            m.post(f"{BASE_PROD}/krstock/inquiry/v1/dailyPnl", json=DAILY_PNL_BODY)
-            client.krstock_inquiry.daily_pnl(
-                act_no="50051036881",
-                iqr_sta_dt="20260723",
-                iqr_end_dt="20260822",
-                cts="NEXT-KEY",
-            )
-
-        request = m.request_history[0]
-        assert request.headers["cts"] == "NEXT-KEY"
-        assert request.headers["cts_flag"] == "Y"
-
-
-TRADING_PNL_BODY = {
-    "rsp_cd": "00000",
-    "rsp_msg": "조회가 완료되었습니다.",
-    "message": None,
-    "Output_0": {
-        "byn_amt": 700000,
-        "sll_amt": 710000,
-        "pls_amt": 10000,
-        "fee_sum": 500,
-    },
-    "Output_1": [
-        {
-            "iem_cd": "005930",
-            "iem_nm": "삼성전자",
-            "byn_amt": 700000,
-            "sll_amt": 710000,
-            "pls_amt": 10000,
-        }
-    ],
-}
-
-
-class TestTradingPnl:
-    def test_sends_input_envelope_and_parses_output(self, client):
-        with requests_mock.Mocker() as m:
-            m.post(
-                f"{BASE_PROD}/krstock/inquiry/v1/tradingPnl",
-                json=TRADING_PNL_BODY,
-                headers={"cts_flag": "N"},
-            )
-            response = client.krstock_inquiry.trading_pnl(
-                act_no="50051036881",
-                iqr_sta_dt="20260723",
-                iqr_end_dt="20260822",
-            )
-
-        assert json.loads(m.request_history[0].text) == {
-            "Input_0": {
-                "act_no": "50051036881",
-                "iqr_sta_dt": "20260723",
-                "iqr_end_dt": "20260822",
-            }
-        }
-        assert response.body.rsp_cd == "00000"
-        assert response.body.output_0.pls_amt == 10000
-        assert response.body.output_0.fee_sum == 500
-        assert len(response.body.output_1) == 1
-        assert response.body.output_1[0].iem_cd == "005930"
-        assert response.header.cts_flag == "N"
-
-    def test_passes_cts_to_request_headers(self, client):
-        with requests_mock.Mocker() as m:
-            m.post(f"{BASE_PROD}/krstock/inquiry/v1/tradingPnl", json=TRADING_PNL_BODY)
-            client.krstock_inquiry.trading_pnl(
-                act_no="50051036881",
-                iqr_sta_dt="20260723",
-                iqr_end_dt="20260822",
-                cts="NEXT-KEY",
-            )
-
-        request = m.request_history[0]
-        assert request.headers["cts"] == "NEXT-KEY"
-        assert request.headers["cts_flag"] == "Y"
-
-
 INTEGRATED_MARGIN_BODY = {
     "rsp_cd": "00000",
     "rsp_msg": "조회가 완료되었습니다.",
@@ -808,7 +695,7 @@ FAILING_RSP_CD_CASES = [
     pytest.param(
         f"{BASE_PROD}/krstock/inquiry/v1/dailyOrderExecution",
         lambda client: client.krstock_inquiry.daily_order_execution(
-            act_no="00000000000", orr_dt="20260822", ost_cns_dit="0"
+            act_no="00000000000", orr_dt="20260822", orr_mkt_cd="00"
         ),
         id="daily_order_execution",
     ),
@@ -842,20 +729,6 @@ FAILING_RSP_CD_CASES = [
             act_no="00000000000", eal_aly_cd="2", aet_bse="1", qut_dit_cd="UNT"
         ),
         id="asset_status",
-    ),
-    pytest.param(
-        f"{BASE_PROD}/krstock/inquiry/v1/dailyPnl",
-        lambda client: client.krstock_inquiry.daily_pnl(
-            act_no="00000000000", iqr_sta_dt="20260723", iqr_end_dt="20260822"
-        ),
-        id="daily_pnl",
-    ),
-    pytest.param(
-        f"{BASE_PROD}/krstock/inquiry/v1/tradingPnl",
-        lambda client: client.krstock_inquiry.trading_pnl(
-            act_no="00000000000", iqr_sta_dt="20260723", iqr_end_dt="20260822"
-        ),
-        id="trading_pnl",
     ),
     pytest.param(
         f"{BASE_PROD}/krstock/inquiry/v1/integratedMargin",

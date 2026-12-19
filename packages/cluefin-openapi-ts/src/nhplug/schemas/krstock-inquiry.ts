@@ -179,23 +179,17 @@ export const krStockInquiryBalanceResponseSchema = z
   })
   .passthrough();
 
-/** 주식일별주문체결조회 고객 정보 (Output_0). */
-export const krStockInquiryDailyOrderExecutionCustomerOutputSchema = z
-  .object({
-    /** 고객성명 */
-    cus_fnm: z.string().nullish(),
-  })
-  .passthrough();
-
-/** 주식일별주문체결조회 주문·체결 상세 (Output_1 배열의 각 항목). */
+/**
+ * 주식일별주문체결조회 주문·체결 내역 (Output_0 배열의 각 항목).
+ *
+ * 문서(API명세서 261015)는 `cfd_lon_cd` 지만 실서버는 코드명 `cfd_lon_cd_nm` 을 보낸다 (운영 2026-12-19).
+ */
 export const krStockInquiryDailyOrderExecutionOutputSchema = z
   .object({
     /** 통합주문번호 */
     itg_orr_no: num.nullish(),
     /** 주문시장코드명 */
     orr_mkt_cd_nm: z.string().nullish(),
-    /** 모통합주문번호 */
-    mo_itg_orr_no: z.string().nullish(),
     /** 원통합주문번호 */
     org_itg_orr_no: num.nullish(),
     /** 종목코드 */
@@ -204,12 +198,10 @@ export const krStockInquiryDailyOrderExecutionOutputSchema = z
     iem_nm: z.string().nullish(),
     /** 매매구분코드명 */
     sby_dit_cd_nm: z.string().nullish(),
-    /** 정정취소구분코드명 */
-    cor_can_dit_cd_nm: z.string().nullish(),
     /** 대출일자 */
     lon_dt: z.string().nullish(),
-    /** 신용대출코드 — 00.일반거래 01.유통융자 02.자기융자 03.유통대주 04.자기대주 10.매입자금대출 */
-    cfd_lon_cd: z.string().nullish(),
+    /** 신용대출코드명 */
+    cfd_lon_cd_nm: z.string().nullish(),
     /** 호가유형코드명 */
     nmn_pr_tp_cd_nm: z.string().nullish(),
     /** 주문조건구분코드명 */
@@ -228,48 +220,29 @@ export const krStockInquiryDailyOrderExecutionOutputSchema = z
     cns_cnt: num.nullish(),
     /** 미체결수량 */
     ny_cns_qty: num.nullish(),
-    /** 정정수량 */
-    cor_qty: z.string().nullish(),
     /** 취소수량 */
     can_qty: num.nullish(),
-    /** 주문시각 */
-    orr_tm: z.string().nullish(),
     /** 주문매체 */
     orr_mdi: z.string().nullish(),
-    /** 채권매수일자 */
-    bnd_byn_dt: z.string().nullish(),
-    /** 종합과세구분코드명 */
-    syn_ttn_dit_cd_nm: z.string().nullish(),
     /** 주문거부사유코드명 */
     orr_rjt_rsn_cd_nm: z.string().nullish(),
-    /** 처리사원번호 */
-    pcs_emp_no: z.string().nullish(),
     /** 요청시장코드 — SOR/KRX/NXT */
     rmt_mkt_cd: z.string().nullish(),
     /** SOR시장분할여부 — Y.분할 N.미분할 */
     sor_mkt_sli_yn: z.string().nullish(),
-    /** 거래소대량상대증권회사코드 */
-    krx_lnt_opi_sec_co_cd: z.string().nullish(),
-    /** 거래소대량상대계좌번호 */
-    krx_lnt_opi_act_no: z.string().nullish(),
-    /** 거래소대량협의완료시간 */
-    krx_lnt_cnf_cpl_hur: z.string().nullish(),
   })
   .passthrough();
 
-/** 주식일별주문체결조회 (`POST /krstock/inquiry/v1/dailyOrderExecution`) 응답. */
+/**
+ * 주식일별주문체결조회 (`POST /krstock/inquiry/v1/dailyOrderExecution`) 응답.
+ *
+ * 주문·체결 내역이 `Output_0` 배열로 온다 (API명세서 261015 · 운영 2026-12-19). 예전의 고객 정보·`Output_1` 은 없다.
+ */
 export const krStockInquiryDailyOrderExecutionResponseSchema = z
   .object({
     ...assetEnvelope,
-    /** 고객 정보 (스펙은 Object, 실제 예시는 Array — 둘 다 허용) */
-    Output_0: z
-      .union([
-        z.array(krStockInquiryDailyOrderExecutionCustomerOutputSchema),
-        krStockInquiryDailyOrderExecutionCustomerOutputSchema,
-      ])
-      .nullish(),
-    /** 주문·체결 상세 목록 */
-    Output_1: z.array(krStockInquiryDailyOrderExecutionOutputSchema).nullish(),
+    /** 주문·체결 내역 목록 */
+    Output_0: z.array(krStockInquiryDailyOrderExecutionOutputSchema).nullish(),
   })
   .passthrough();
 
@@ -821,154 +794,6 @@ export const krStockInquiryAssetStatusResponseSchema = z
   })
   .passthrough();
 
-/** 실현손익일별합산조회 계좌 종합 정보 (Output_0). */
-export const krStockInquiryDailyPnlAccountOutputSchema = z
-  .object({
-    /** 계좌성명 */
-    act_fnm: z.string().nullish(),
-    /** 매수대금합계1 */
-    byn_cst_sum: z.union([z.string(), num]).nullish(),
-    /** 매도대금합계1 */
-    sll_cst_sum: z.union([z.string(), num]).nullish(),
-    /** 손익금액합계 */
-    pls_amt_sum: num.nullish(),
-    /** 누적제비용 */
-    acl_sdr_xps: num.nullish(),
-  })
-  .passthrough();
-
-/** 실현손익일별합산조회 일별 상세 (Output_1 배열의 각 항목). */
-export const krStockInquiryDailyPnlOutputSchema = z
-  .object({
-    /** 매매일자 */
-    sby_dt: z.string().nullish(),
-    /** 매수수량 */
-    byn_qty: num.nullish(),
-    /** 매수금액 */
-    byn_amt: num.nullish(),
-    /** 매수수수료 */
-    byn_fee: num.nullish(),
-    /** 매수금액합계 */
-    byn_amt_sum: num.nullish(),
-    /** 매도수량 */
-    sll_qty: num.nullish(),
-    /** 매도금액 */
-    sll_amt: num.nullish(),
-    /** 매도세금합계 */
-    sll_tax_sum: num.nullish(),
-    /** 매도금액합계 */
-    sll_amt_sum: num.nullish(),
-    /** 손익금액 */
-    pls_amt: num.nullish(),
-    /** 수익율 */
-    pft_rt: num.nullish(),
-    /** 종목중분류코드 — 01001.주식 01002.DR 01003.투자회사 01004.신주인수권증권 01005.상장REITS 01006.신주인수권증서 01007.ETF 01008.상장수익증권 */
-    iem_mlf_cd: z.string().nullish(),
-  })
-  .passthrough();
-
-/** 실현손익일별합산조회 (`POST /krstock/inquiry/v1/dailyPnl`) 응답. */
-export const krStockInquiryDailyPnlResponseSchema = z
-  .object({
-    ...assetEnvelope,
-    /** 계좌 종합 정보 */
-    Output_0: krStockInquiryDailyPnlAccountOutputSchema.nullish(),
-    /** 일별 실현손익 상세 목록 */
-    Output_1: z.array(krStockInquiryDailyPnlOutputSchema).nullish(),
-  })
-  .passthrough();
-
-/** 종목별실현손익현황조회 계좌 합계 정보 (Output_0). */
-export const krStockInquiryTradingPnlAccountOutputSchema = z
-  .object({
-    /** 종목코드 */
-    iem_cd: z.string().nullish(),
-    /** 매수수량 */
-    byn_qty: num.nullish(),
-    /** 매수단가 */
-    byn_uit_pr: num.nullish(),
-    /** 매수수수료 */
-    byn_fee: num.nullish(),
-    /** 매수건수 */
-    byn_cnt: num.nullish(),
-    /** 매수금액 */
-    byn_amt: num.nullish(),
-    /** 매도수량 */
-    sll_qty: num.nullish(),
-    /** 매도단가 */
-    sll_uit_pr: num.nullish(),
-    /** 매도세금합계 */
-    sll_tax_sum: num.nullish(),
-    /** 매도건수 */
-    sll_cnt: num.nullish(),
-    /** 매도금액 */
-    sll_amt: num.nullish(),
-    /** 매도장부금액 */
-    sll_abk_amt: num.nullish(),
-    /** 손익금액 */
-    pls_amt: num.nullish(),
-    /** 수익율 */
-    pft_rt: num.nullish(),
-    /** 수수료합계 */
-    fee_sum: z.union([z.string(), num]).nullish(),
-    /** 세금합계 */
-    tax_sum: z.union([z.string(), num]).nullish(),
-  })
-  .passthrough();
-
-/** 종목별실현손익현황조회 종목별 상세 (Output_1 배열의 각 항목). */
-export const krStockInquiryTradingPnlOutputSchema = z
-  .object({
-    /** 종목코드 */
-    iem_cd: z.string().nullish(),
-    /** 종목명 */
-    iem_nm: z.string().nullish(),
-    /** 매수수량 */
-    byn_qty: num.nullish(),
-    /** 매수단가 */
-    byn_uit_pr: num.nullish(),
-    /** 매수수수료 */
-    byn_fee: num.nullish(),
-    /** 매수건수 */
-    byn_cnt: num.nullish(),
-    /** 매수금액 */
-    byn_amt: num.nullish(),
-    /** 매도수량 */
-    sll_qty: num.nullish(),
-    /** 매도단가 */
-    sll_uit_pr: num.nullish(),
-    /** 매도세금합계 */
-    sll_tax_sum: num.nullish(),
-    /** 매도건수 */
-    sll_cnt: num.nullish(),
-    /** 매도금액 */
-    sll_amt: num.nullish(),
-    /** 매도장부금액 */
-    sll_abk_amt: num.nullish(),
-    /** 손익금액 */
-    pls_amt: num.nullish(),
-    /** 수익율 */
-    pft_rt: num.nullish(),
-    /** 수수료합계 */
-    fee_sum: z.union([z.string(), num]).nullish(),
-    /** 세금합계 */
-    tax_sum: z.union([z.string(), num]).nullish(),
-    /** 종목중분류코드 — 01001.주식 01002.DR 01003.투자회사 01004.신주인수권증권 01005.상장REITS 01006.신주인수권증서 01007.ETF 01008.상장수익증권 */
-    iem_mlf_cd: z.string().nullish(),
-  })
-  .passthrough();
-
-/** 종목별실현손익현황조회 (`POST /krstock/inquiry/v1/tradingPnl`) 응답. */
-export const krStockInquiryTradingPnlResponseSchema = z
-  .object({
-    ...assetEnvelope,
-    /** 계좌 합계 정보 */
-    Output_0: krStockInquiryTradingPnlAccountOutputSchema.nullish(),
-    /** 종목별 실현손익 상세 목록 */
-    Output_1: z.array(krStockInquiryTradingPnlOutputSchema).nullish(),
-  })
-  .passthrough();
-
 /** 주식통합증거금 현황 계좌 한도 정보 (Output_0). */
 export const krStockInquiryIntegratedMarginAccountOutputSchema = z
   .object({
@@ -1165,8 +990,6 @@ export type KrStockInquirySellableQuantityResponse = CamelizeKeys<
 >;
 export type KrStockInquiryRealizedPnlResponse = CamelizeKeys<z.infer<typeof krStockInquiryRealizedPnlResponseSchema>>;
 export type KrStockInquiryAssetStatusResponse = CamelizeKeys<z.infer<typeof krStockInquiryAssetStatusResponseSchema>>;
-export type KrStockInquiryDailyPnlResponse = CamelizeKeys<z.infer<typeof krStockInquiryDailyPnlResponseSchema>>;
-export type KrStockInquiryTradingPnlResponse = CamelizeKeys<z.infer<typeof krStockInquiryTradingPnlResponseSchema>>;
 export type KrStockInquiryIntegratedMarginResponse = CamelizeKeys<
   z.infer<typeof krStockInquiryIntegratedMarginResponseSchema>
 >;
@@ -1188,8 +1011,6 @@ export interface KrstockInquiryResponseMap {
   reservedInquiry: KrStockInquiryReservedInquiryResponse;
   realizedPnl: KrStockInquiryRealizedPnlResponse;
   assetStatus: KrStockInquiryAssetStatusResponse;
-  dailyPnl: KrStockInquiryDailyPnlResponse;
-  tradingPnl: KrStockInquiryTradingPnlResponse;
   integratedMargin: KrStockInquiryIntegratedMarginResponse;
   rightsHeld: KrStockInquiryRightsHeldResponse;
   rightsScheduled: KrStockInquiryRightsScheduledResponse;

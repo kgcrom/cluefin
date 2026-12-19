@@ -9,14 +9,20 @@
  */
 import { describe, expect, test } from 'vitest';
 
-import { accountListResponseSchema } from '../../src/nhplug/schemas/common';
+import {
+  accountListResponseSchema,
+  commonInquiryPeriodPnlResponseSchema,
+  commonInquiryTradingPnlResponseSchema,
+} from '../../src/nhplug/schemas/common';
 import {
   assertNhplugResponse,
   callNhplug,
   getNhplugClient,
+  ONE_MONTH_AGO,
   requireNhplugAccount,
   runNhplugIntegration,
   setupNhplugRateLimit,
+  TODAY,
 } from '../_helpers/integration-setup';
 import { assertNhplugMatchesSpec } from '../_helpers/nhplug-response-shape';
 
@@ -38,5 +44,41 @@ describe('Nhplug Common', () => {
     // 계좌가 없으면 실패가 아니라 skip 된다 — 이후 조회 테스트도 같은 이유로 skip 된다.
     const account = await requireNhplugAccount(ctx);
     expect(account.length).toBeGreaterThan(0);
+  });
+
+  it('periodPnl (국내·해외 통합 손익)', async (ctx) => {
+    const client = await getNhplugClient();
+    const actNo = await requireNhplugAccount(ctx);
+    const res = await callNhplug(ctx, () =>
+      client.common.periodPnl({
+        actNo,
+        iqrStaDt: ONE_MONTH_AGO,
+        iqrEndDt: TODAY,
+        bncTpCd: '0',
+        dmtOseDitCd: '0',
+        iqrDit: '1',
+        fcSecTrdNatCd: '000',
+      }),
+    );
+    assertNhplugResponse(res);
+    assertNhplugMatchesSpec('/common/inquiry/v1/periodPnl', res.body, commonInquiryPeriodPnlResponseSchema);
+  });
+
+  it('tradingPnl (국내·해외 통합 손익)', async (ctx) => {
+    const client = await getNhplugClient();
+    const actNo = await requireNhplugAccount(ctx);
+    const res = await callNhplug(ctx, () =>
+      client.common.tradingPnl({
+        actNo,
+        iqrStaDt: ONE_MONTH_AGO,
+        iqrEndDt: TODAY,
+        bncTpCd: '0',
+        dmtOseDitCd: '0',
+        iqrDit: '1',
+        fcSecTrdNatCd: '000',
+      }),
+    );
+    assertNhplugResponse(res);
+    assertNhplugMatchesSpec('/common/inquiry/v1/tradingPnl', res.body, commonInquiryTradingPnlResponseSchema);
   });
 });

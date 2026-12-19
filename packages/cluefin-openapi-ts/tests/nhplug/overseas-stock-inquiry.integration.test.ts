@@ -15,8 +15,6 @@ import {
   overseasStockInquiryBuyableAmountResponseSchema,
   overseasStockInquiryDailyTransactionResponseSchema,
   overseasStockInquiryMarginResponseSchema,
-  overseasStockInquiryPeriodPnlDetailResponseSchema,
-  overseasStockInquiryPeriodPnlResponseSchema,
   overseasStockInquiryReservedInquiryResponseSchema,
   overseasStockInquiryUnexecutedResponseSchema,
 } from '../../src/nhplug/schemas/overseas-stock-inquiry';
@@ -137,47 +135,6 @@ describe('Nhplug OverseasStockInquiry', () => {
       res.body,
       overseasStockInquiryDailyTransactionResponseSchema,
       nhplugMockOmits('Output_1.cus_fnm', 'Output_1.rnm_cfm_no'),
-    );
-  });
-
-  it('periodPnl', async (ctx) => {
-    const client = await getNhplugClient();
-    const actNo = await requireNhplugAccount(ctx);
-    const res = await callNhplug(ctx, () =>
-      client.overseasStockInquiry.periodPnl({
-        actNo,
-        iqrDit: '2', // 원화기준
-        staOrrDt: ONE_MONTH_AGO,
-        endOrrDt: TODAY,
-      }),
-    );
-    assertNhplugResponse(res);
-    assertNhplugMatchesSpec(
-      '/gbstock/inquiry/v1/periodPnl',
-      res.body,
-      overseasStockInquiryPeriodPnlResponseSchema,
-      nhplugMockOmits('Output_0.act_fnm'),
-    );
-  });
-
-  it('periodPnlDetail', async (ctx) => {
-    const client = await getNhplugClient();
-    const actNo = await requireNhplugAccount(ctx);
-    // 거래가 없어도 성공해야 한다.
-    const res = await callNhplug(ctx, () =>
-      client.overseasStockInquiry.periodPnlDetail({
-        actNo,
-        iqrDit: '2', // 원화기준
-        orrDt: TODAY,
-        fcSecTrdNatCd: NHPLUG_US_NATION_CD,
-        trdCurCd: 'USD',
-      }),
-    );
-    assertNhplugResponse(res);
-    assertNhplugMatchesSpec(
-      '/gbstock/inquiry/v1/periodPnlDetail',
-      res.body,
-      overseasStockInquiryPeriodPnlDetailResponseSchema,
     );
   });
 

@@ -12,12 +12,12 @@ import { overseasStockQuoteEndpoints } from '../../src/nhplug/metadata/overseas-
 // 파이썬 sibling(`cluefin_openapi/nhplug/_*.py`) 에서 생성되는 메타데이터라,
 // 개수가 바뀌면 파이썬 쪽 엔드포인트가 늘거나 파서가 깨진 것이다.
 const categories: Array<[string, readonly NhplugEndpointDefinition[], number]> = [
-  ['common', commonEndpoints, 2],
+  ['common', commonEndpoints, 5],
   ['krstockOrder', krstockOrderEndpoints, 8],
-  ['krstockInquiry', krstockInquiryEndpoints, 12],
+  ['krstockInquiry', krstockInquiryEndpoints, 10],
   ['krstockQuote', krstockQuoteEndpoints, 11],
   ['overseasStockOrder', overseasStockOrderEndpoints, 6],
-  ['overseasStockInquiry', overseasStockInquiryEndpoints, 8],
+  ['overseasStockInquiry', overseasStockInquiryEndpoints, 6],
   ['overseasStockQuote', overseasStockQuoteEndpoints, 4],
 ];
 
@@ -28,8 +28,8 @@ describe('nhplug metadata', () => {
     expect(endpoints).toHaveLength(expected);
   });
 
-  it('has 51 endpoints in total', () => {
-    expect(allEndpoints).toHaveLength(51);
+  it('has 50 endpoints in total', () => {
+    expect(allEndpoints).toHaveLength(50);
   });
 
   it('gives every endpoint a non-empty path', () => {

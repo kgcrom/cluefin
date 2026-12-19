@@ -104,37 +104,23 @@ class KrStockInquiryBalance(NHPlugAssetHttpBody):
     )
 
 
-class KrStockInquiryDailyOrderExecutionCustomerOutput(BaseModel):
-    """주식일별주문체결조회 고객 정보 (Output_0).
-
-    스펙은 Output_0 을 Object 로 선언하지만 스펙 자체의 x-schema-warning 이 예시
-    응답은 Array 라고 명시한다 — `KrStockInquiryDailyOrderExecution.output_0` 에서
-    object/array 둘 다 허용하는 Union 으로 받는다.
-    """
-
-    model_config = ConfigDict(extra="allow")
-
-    cus_fnm: str | None = Field(default=None, description="고객성명 / 길이 40")
-
-
 class KrStockInquiryDailyOrderExecutionOutput(BaseModel):
-    """주식일별주문체결조회 주문·체결 상세 (Output_1 배열의 각 항목)."""
+    """주식일별주문체결조회 주문·체결 내역 (Output_0 배열의 각 항목).
+
+    문서(API명세서 261015)는 신용대출코드를 `cfd_lon_cd` 로 적지만 실서버는 코드명
+    `cfd_lon_cd_nm` 을 보낸다 (운영 2026-12-19, VENDOR_DOC_ERRATA.md).
+    """
 
     model_config = ConfigDict(extra="allow")
 
     itg_orr_no: int | None = Field(default=None, description="통합주문번호 / 길이 11")
     orr_mkt_cd_nm: str | None = Field(default=None, description="주문시장코드명 / 길이 50")
-    mo_itg_orr_no: str | None = Field(default=None, description="모통합주문번호 / 길이 11")
     org_itg_orr_no: int | None = Field(default=None, description="원통합주문번호 / 길이 11")
     iem_cd: str | None = Field(default=None, description="종목코드 / 길이 12")
     iem_nm: str | None = Field(default=None, description="종목명 / 길이 50")
     sby_dit_cd_nm: str | None = Field(default=None, description="매매구분코드명 / 길이 50")
-    cor_can_dit_cd_nm: str | None = Field(default=None, description="정정취소구분코드명 / 길이 4")
-    lon_dt: str | None = Field(default=None, description="대출일자 / 길이 8")
-    cfd_lon_cd: str | None = Field(
-        default=None,
-        description="신용대출코드 / 길이 20 / 00.일반거래 01.유통융자 02.자기융자 03.유통대주 04.자기대주 10.매입자금대출",
-    )
+    lon_dt: str | None = Field(default=None, description="대출일자 / 길이 8 / YYYYMMDD")
+    cfd_lon_cd_nm: str | None = Field(default=None, description="신용대출코드명 / 길이 20")
     nmn_pr_tp_cd_nm: str | None = Field(default=None, description="호가유형코드명 / 길이 30")
     orr_cnd_dit_cd_nm: str | None = Field(default=None, description="주문조건구분코드명 / 길이 60")
     orr_qty: int | None = Field(default=None, description="주문수량 / 길이 19")
@@ -144,33 +130,24 @@ class KrStockInquiryDailyOrderExecutionOutput(BaseModel):
     cns_amt: int | None = Field(default=None, description="체결금액 / 길이 16")
     cns_cnt: int | None = Field(default=None, description="체결건수 / 길이 19")
     ny_cns_qty: int | None = Field(default=None, description="미체결수량 / 길이 23")
-    cor_qty: str | None = Field(default=None, description="정정수량 / 길이 19")
     can_qty: int | None = Field(default=None, description="취소수량 / 길이 19")
-    orr_tm: str | None = Field(default=None, description="주문시각 / 길이 9")
     orr_mdi: str | None = Field(default=None, description="주문매체 / 길이 20")
-    bnd_byn_dt: str | None = Field(default=None, description="채권매수일자 / 길이 8")
-    syn_ttn_dit_cd_nm: str | None = Field(default=None, description="종합과세구분코드명 / 길이 50")
     orr_rjt_rsn_cd_nm: str | None = Field(default=None, description="주문거부사유코드명 / 길이 4")
-    pcs_emp_no: str | None = Field(default=None, description="처리사원번호 / 길이 6")
     rmt_mkt_cd: str | None = Field(default=None, description="요청시장코드 / 길이 3 / SOR/KRX/NXT")
     sor_mkt_sli_yn: str | None = Field(default=None, description="SOR시장분할여부 / 길이 1 / Y.분할 N.미분할")
-    krx_lnt_opi_sec_co_cd: str | None = Field(default=None, description="거래소대량상대증권회사코드 / 길이 5")
-    krx_lnt_opi_act_no: str | None = Field(default=None, description="거래소대량상대계좌번호 / 길이 12")
-    krx_lnt_cnf_cpl_hur: str | None = Field(default=None, description="거래소대량협의완료시간 / 길이 9")
 
 
 class KrStockInquiryDailyOrderExecution(NHPlugAssetHttpBody):
     """주식일별주문체결조회 (`POST /krstock/inquiry/v1/dailyOrderExecution`) 응답.
 
+    주문·체결 내역 목록이 `Output_0` 배열로 온다 (API명세서 261015 · 운영 2026-12-19).
+    예전 스펙의 고객 정보(`Output_0.cus_fnm`)·`Output_1` 블록은 없어졌다.
     연속조회를 지원한다 — 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을 다음 호출에
     전달해 이어받는다.
     """
 
-    output_0: (
-        list[KrStockInquiryDailyOrderExecutionCustomerOutput] | KrStockInquiryDailyOrderExecutionCustomerOutput | None
-    ) = Field(default=None, alias="Output_0", description="고객 정보 (스펙은 Object, 실제 예시는 Array — 둘 다 허용)")
-    output_1: list[KrStockInquiryDailyOrderExecutionOutput] | None = Field(
-        default=None, alias="Output_1", description="주문·체결 상세 목록"
+    output_0: list[KrStockInquiryDailyOrderExecutionOutput] | None = Field(
+        default=None, alias="Output_0", description="주문·체결 내역 목록"
     )
 
 
@@ -557,132 +534,6 @@ class KrStockInquiryAssetStatus(NHPlugAssetHttpBody):
     )
     output_1: list[KrStockInquiryAssetStatusOutput] | None = Field(
         default=None, alias="Output_1", description="보유 종목별 상세 목록"
-    )
-
-
-class KrStockInquiryDailyPnlAccountOutput(BaseModel):
-    """실현손익일별합산조회 계좌 종합 정보 (Output_0)."""
-
-    model_config = ConfigDict(extra="allow")
-
-    act_fnm: str | None = Field(default=None, description="계좌성명 / 길이 40")
-    # 스펙은 string 으로 명세하지만 실측(2026-08-22, 모의)에는 int 로 온다 — balance 의
-    # orr_pbl_amt1 과 같은 divergence. int|str Union 으로 두 표현을 모두 허용한다.
-    byn_cst_sum: int | str | None = Field(default=None, description="매수대금합계1 / 길이 18")
-    sll_cst_sum: int | str | None = Field(default=None, description="매도대금합계1 / 길이 18")
-    pls_amt_sum: int | None = Field(default=None, description="손익금액합계 / 길이 15")
-    acl_sdr_xps: int | None = Field(default=None, description="누적제비용 / 길이 18")
-
-
-class KrStockInquiryDailyPnlOutput(BaseModel):
-    """실현손익일별합산조회 일별 상세 (Output_1 배열의 각 항목)."""
-
-    model_config = ConfigDict(extra="allow")
-
-    sby_dt: str | None = Field(default=None, description="매매일자 / 길이 8")
-    byn_qty: float | None = Field(default=None, description="매수수량 / 길이 18.6")
-    byn_amt: int | None = Field(default=None, description="매수금액 / 길이 18")
-    byn_fee: int | None = Field(default=None, description="매수수수료 / 길이 18")
-    byn_amt_sum: int | None = Field(default=None, description="매수금액합계 / 길이 18")
-    sll_qty: float | None = Field(default=None, description="매도수량 / 길이 18.6")
-    sll_amt: int | None = Field(default=None, description="매도금액 / 길이 18")
-    sll_tax_sum: int | None = Field(default=None, description="매도세금합계 / 길이 18")
-    sll_amt_sum: int | None = Field(default=None, description="매도금액합계 / 길이 18")
-    pls_amt: int | None = Field(default=None, description="손익금액 / 길이 18")
-    pft_rt: float | None = Field(default=None, description="수익율 / 길이 15.9")
-    iem_mlf_cd: str | None = Field(
-        default=None,
-        description=(
-            "종목중분류코드 / 길이 5 / 01001.주식 01002.DR 01003.투자회사 01004.신주인수권증권 "
-            "01005.상장REITS 01006.신주인수권증서 01007.ETF 01008.상장수익증권"
-        ),
-    )
-
-
-class KrStockInquiryDailyPnl(NHPlugAssetHttpBody):
-    """실현손익일별합산조회 (`POST /krstock/inquiry/v1/dailyPnl`) 응답.
-
-    연속조회를 지원한다 — 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을 다음 호출에
-    전달해 이어받는다.
-    """
-
-    output_0: KrStockInquiryDailyPnlAccountOutput | None = Field(
-        default=None, alias="Output_0", description="계좌 종합 정보"
-    )
-    output_1: list[KrStockInquiryDailyPnlOutput] | None = Field(
-        default=None, alias="Output_1", description="일별 실현손익 상세 목록"
-    )
-
-
-class KrStockInquiryTradingPnlAccountOutput(BaseModel):
-    """종목별실현손익현황조회 계좌 합계 정보 (Output_0)."""
-
-    model_config = ConfigDict(extra="allow")
-
-    iem_cd: str | None = Field(default=None, description="종목코드 / 길이 12")
-    byn_qty: float | None = Field(default=None, description="매수수량 / 길이 18.6")
-    byn_uit_pr: float | None = Field(default=None, description="매수단가 / 길이 15.3")
-    byn_fee: int | None = Field(default=None, description="매수수수료 / 길이 18")
-    byn_cnt: int | None = Field(default=None, description="매수건수 / 길이 18")
-    byn_amt: int | None = Field(default=None, description="매수금액 / 길이 18")
-    sll_qty: float | None = Field(default=None, description="매도수량 / 길이 18.6")
-    sll_uit_pr: float | None = Field(default=None, description="매도단가 / 길이 15.3")
-    sll_tax_sum: int | None = Field(default=None, description="매도세금합계 / 길이 18")
-    sll_cnt: int | None = Field(default=None, description="매도건수 / 길이 18")
-    sll_amt: int | None = Field(default=None, description="매도금액 / 길이 18")
-    sll_abk_amt: int | None = Field(default=None, description="매도장부금액 / 길이 18")
-    pls_amt: int | None = Field(default=None, description="손익금액 / 길이 18")
-    pft_rt: float | None = Field(default=None, description="수익율 / 길이 15.9")
-    # 스펙은 string 으로 명세하지만 dailyPnl 의 byn_cst_sum/sll_cst_sum 과 같은
-    # "합계" 계열 필드에서 실측 int divergence 가 반복 확인됐다 — int|str Union 으로
-    # 선제 완화한다(2026-08-22).
-    fee_sum: int | str | None = Field(default=None, description="수수료합계 / 길이 18")
-    tax_sum: int | str | None = Field(default=None, description="세금합계 / 길이 18")
-
-
-class KrStockInquiryTradingPnlOutput(BaseModel):
-    """종목별실현손익현황조회 종목별 상세 (Output_1 배열의 각 항목)."""
-
-    model_config = ConfigDict(extra="allow")
-
-    iem_cd: str | None = Field(default=None, description="종목코드 / 길이 12")
-    iem_nm: str | None = Field(default=None, description="종목명 / 길이 60")
-    byn_qty: float | None = Field(default=None, description="매수수량 / 길이 18.6")
-    byn_uit_pr: float | None = Field(default=None, description="매수단가 / 길이 15.3")
-    byn_fee: int | None = Field(default=None, description="매수수수료 / 길이 18")
-    byn_cnt: int | None = Field(default=None, description="매수건수 / 길이 18")
-    byn_amt: int | None = Field(default=None, description="매수금액 / 길이 18")
-    sll_qty: float | None = Field(default=None, description="매도수량 / 길이 18.6")
-    sll_uit_pr: float | None = Field(default=None, description="매도단가 / 길이 15.3")
-    sll_tax_sum: int | None = Field(default=None, description="매도세금합계 / 길이 18")
-    sll_cnt: int | None = Field(default=None, description="매도건수 / 길이 18")
-    sll_amt: int | None = Field(default=None, description="매도금액 / 길이 18")
-    sll_abk_amt: int | None = Field(default=None, description="매도장부금액 / 길이 18")
-    pls_amt: int | None = Field(default=None, description="손익금액 / 길이 18")
-    pft_rt: float | None = Field(default=None, description="수익율 / 길이 15.9")
-    fee_sum: int | str | None = Field(default=None, description="수수료합계 / 길이 18")
-    tax_sum: int | str | None = Field(default=None, description="세금합계 / 길이 18")
-    iem_mlf_cd: str | None = Field(
-        default=None,
-        description=(
-            "종목중분류코드 / 길이 5 / 01001.주식 01002.DR 01003.투자회사 01004.신주인수권증권 "
-            "01005.상장REITS 01006.신주인수권증서 01007.ETF 01008.상장수익증권"
-        ),
-    )
-
-
-class KrStockInquiryTradingPnl(NHPlugAssetHttpBody):
-    """종목별실현손익현황조회 (`POST /krstock/inquiry/v1/tradingPnl`) 응답.
-
-    연속조회를 지원한다 — 응답 헤더 `cts_flag` 가 "Y" 면 그 `cts` 값을 다음 호출에
-    전달해 이어받는다.
-    """
-
-    output_0: KrStockInquiryTradingPnlAccountOutput | None = Field(
-        default=None, alias="Output_0", description="계좌 합계 정보"
-    )
-    output_1: list[KrStockInquiryTradingPnlOutput] | None = Field(
-        default=None, alias="Output_1", description="종목별 실현손익 상세 목록"
     )
 
 

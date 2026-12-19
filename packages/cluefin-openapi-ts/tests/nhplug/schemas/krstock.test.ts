@@ -85,18 +85,16 @@ describe('nhplug krstock inquiry schemas', () => {
     expect(parsed.Output_0?.orr_pbl_amt).toBe(5000);
   });
 
-  it('accepts dailyOrderExecution Output_0 as both object and array', () => {
-    const asObject = krStockInquiryDailyOrderExecutionResponseSchema.parse({
-      rsp_cd: 'XA102',
-      Output_0: { cus_fnm: '홍길동' },
-    });
-    const asArray = krStockInquiryDailyOrderExecutionResponseSchema.parse({
-      rsp_cd: 'XA102',
-      Output_0: [{ cus_fnm: '홍길동' }],
+  it('reads dailyOrderExecution orders from the Output_0 array', () => {
+    // API명세서 261015 · 운영 2026-12-19: 주문·체결 내역이 Output_0 배열, 신용대출코드는 코드명 cfd_lon_cd_nm.
+    const parsed = krStockInquiryDailyOrderExecutionResponseSchema.parse({
+      rsp_cd: '00166',
+      Output_0: [{ iem_cd: '005930', cfd_lon_cd_nm: '보통', cns_amt: 71000 }],
     });
 
-    expect(Array.isArray(asObject.Output_0)).toBe(false);
-    expect(Array.isArray(asArray.Output_0)).toBe(true);
+    expect(parsed.Output_0).toHaveLength(1);
+    expect(parsed.Output_0?.[0]?.cfd_lon_cd_nm).toBe('보통');
+    expect(parsed.Output_0?.[0]?.cns_amt).toBe(71000);
   });
 
   it('reads rightsScheduled as a bare Output_0 array', () => {

@@ -65,15 +65,15 @@ export const krstockInquiryEndpoints: NhplugEndpointDefinition[] = [
         required: true,
       },
       {
-        name: 'ostCnsDit',
+        name: 'orrMktCd',
         required: true,
       },
       {
-        name: 'itgOrrNo',
+        name: 'ostCnsDit',
         required: false,
       },
       {
-        name: 'orrMktCd',
+        name: 'itgOrrNo',
         required: false,
       },
       {
@@ -288,67 +288,6 @@ export const krstockInquiryEndpoints: NhplugEndpointDefinition[] = [
     ],
   },
   {
-    methodName: 'dailyPnl',
-    path: '/krstock/inquiry/v1/dailyPnl',
-    bodyMap: {
-      act_no: 'actNo',
-      iem_cd: 'iemCd',
-      iqr_sta_dt: 'iqrStaDt',
-      iqr_end_dt: 'iqrEndDt',
-    },
-    supportsCts: true,
-    params: [
-      {
-        name: 'actNo',
-        required: true,
-      },
-      {
-        name: 'iqrStaDt',
-        required: true,
-      },
-      {
-        name: 'iqrEndDt',
-        required: true,
-      },
-      {
-        name: 'iemCd',
-        required: false,
-      },
-      {
-        name: 'cts',
-        required: false,
-      },
-    ],
-  },
-  {
-    methodName: 'tradingPnl',
-    path: '/krstock/inquiry/v1/tradingPnl',
-    bodyMap: {
-      act_no: 'actNo',
-      iqr_sta_dt: 'iqrStaDt',
-      iqr_end_dt: 'iqrEndDt',
-    },
-    supportsCts: true,
-    params: [
-      {
-        name: 'actNo',
-        required: true,
-      },
-      {
-        name: 'iqrStaDt',
-        required: true,
-      },
-      {
-        name: 'iqrEndDt',
-        required: true,
-      },
-      {
-        name: 'cts',
-        required: false,
-      },
-    ],
-  },
-  {
     methodName: 'integratedMargin',
     path: '/krstock/inquiry/v1/integratedMargin',
     bodyMap: {
@@ -422,8 +361,6 @@ export type KrstockInquiryMethodName =
   | 'reservedInquiry'
   | 'realizedPnl'
   | 'assetStatus'
-  | 'dailyPnl'
-  | 'tradingPnl'
   | 'integratedMargin'
   | 'rightsHeld'
   | 'rightsScheduled';

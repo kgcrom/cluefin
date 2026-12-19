@@ -1,13 +1,24 @@
 """NH투자증권 PLUG Open API Client (Namuh PLUG / N2 PLUG 공용)
 
 포털: https://www.nhplug.com (N2: https://www.n2plug.com)
-명세: https://www.nhplug.com/llms.txt · 자산군별 openapi.json 이 정본
+명세: https://www.nhplug.com/llms.txt · 자산군별 llms-full.txt 가 정본 (2026-12 개정으로 openapi.json 폐지)
 """
 
 from cluefin_openapi.nhplug._auth import Auth
 from cluefin_openapi.nhplug._auth_types import TokenResponse, TokenRevokeResponse
 from cluefin_openapi.nhplug._common import Common
-from cluefin_openapi.nhplug._common_types import AccountItem, AccountList, WebsocketCloseResponse
+from cluefin_openapi.nhplug._common_types import (
+    AccountItem,
+    AccountList,
+    CommonInquiryPeriodPnl,
+    CommonInquiryPeriodPnlDetail,
+    CommonInquiryPeriodPnlDetailOutput,
+    CommonInquiryPeriodPnlOutput,
+    CommonInquiryPnlSummaryOutput,
+    CommonInquiryTradingPnl,
+    CommonInquiryTradingPnlOutput,
+    WebsocketCloseResponse,
+)
 from cluefin_openapi.nhplug._exceptions import (
     NHPlugAPIError,
     NHPlugAuthenticationError,
@@ -33,11 +44,7 @@ from cluefin_openapi.nhplug._krstock_inquiry_types import (
     KrStockInquiryBuyableQuantity,
     KrStockInquiryBuyableQuantityOutput,
     KrStockInquiryDailyOrderExecution,
-    KrStockInquiryDailyOrderExecutionCustomerOutput,
     KrStockInquiryDailyOrderExecutionOutput,
-    KrStockInquiryDailyPnl,
-    KrStockInquiryDailyPnlAccountOutput,
-    KrStockInquiryDailyPnlOutput,
     KrStockInquiryIntegratedMargin,
     KrStockInquiryIntegratedMarginAccountOutput,
     KrStockInquiryIntegratedMarginOutput,
@@ -54,9 +61,6 @@ from cluefin_openapi.nhplug._krstock_inquiry_types import (
     KrStockInquiryRightsScheduledOutput,
     KrStockInquirySellableQuantity,
     KrStockInquirySellableQuantityOutput,
-    KrStockInquiryTradingPnl,
-    KrStockInquiryTradingPnlAccountOutput,
-    KrStockInquiryTradingPnlOutput,
 )
 from cluefin_openapi.nhplug._krstock_order import KrStockOrder
 from cluefin_openapi.nhplug._krstock_order_types import (
@@ -127,11 +131,6 @@ from cluefin_openapi.nhplug._overseas_stock_inquiry_types import (
     OverseasStockInquiryDailyTransactionSummaryOutput,
     OverseasStockInquiryMargin,
     OverseasStockInquiryMarginOutput,
-    OverseasStockInquiryPeriodPnl,
-    OverseasStockInquiryPeriodPnlDailyOutput,
-    OverseasStockInquiryPeriodPnlDetail,
-    OverseasStockInquiryPeriodPnlDetailOutput,
-    OverseasStockInquiryPeriodPnlSummaryOutput,
     OverseasStockInquiryReservedInquiry,
     OverseasStockInquiryReservedInquiryOutput,
     OverseasStockInquiryUnexecuted,
@@ -170,6 +169,13 @@ __all__ = [
     "AccountList",
     "Auth",
     "Common",
+    "CommonInquiryPeriodPnl",
+    "CommonInquiryPeriodPnlDetail",
+    "CommonInquiryPeriodPnlDetailOutput",
+    "CommonInquiryPeriodPnlOutput",
+    "CommonInquiryPnlSummaryOutput",
+    "CommonInquiryTradingPnl",
+    "CommonInquiryTradingPnlOutput",
     "HttpClient",
     "KrStockInquiry",
     "KrStockInquiryAssetStatus",
@@ -181,11 +187,7 @@ __all__ = [
     "KrStockInquiryBuyableQuantity",
     "KrStockInquiryBuyableQuantityOutput",
     "KrStockInquiryDailyOrderExecution",
-    "KrStockInquiryDailyOrderExecutionCustomerOutput",
     "KrStockInquiryDailyOrderExecutionOutput",
-    "KrStockInquiryDailyPnl",
-    "KrStockInquiryDailyPnlAccountOutput",
-    "KrStockInquiryDailyPnlOutput",
     "KrStockInquiryIntegratedMargin",
     "KrStockInquiryIntegratedMarginAccountOutput",
     "KrStockInquiryIntegratedMarginOutput",
@@ -202,9 +204,6 @@ __all__ = [
     "KrStockInquiryRightsScheduledOutput",
     "KrStockInquirySellableQuantity",
     "KrStockInquirySellableQuantityOutput",
-    "KrStockInquiryTradingPnl",
-    "KrStockInquiryTradingPnlAccountOutput",
-    "KrStockInquiryTradingPnlOutput",
     "KrStockOrder",
     "KrStockOrderAmendedOutput",
     "KrStockOrderCancel",
@@ -290,11 +289,6 @@ __all__ = [
     "OverseasStockOrderReservedCancel",
     "OverseasStockOrderReservedSubmit",
     "OverseasStockOrderSell",
-    "OverseasStockInquiryPeriodPnl",
-    "OverseasStockInquiryPeriodPnlDetail",
-    "OverseasStockInquiryPeriodPnlDetailOutput",
-    "OverseasStockInquiryPeriodPnlDailyOutput",
-    "OverseasStockInquiryPeriodPnlSummaryOutput",
     "OverseasStockQuotePeriodPrice",
     "OverseasStockQuotePeriodPriceOutput",
     "OverseasStockQuotePeriodPriceVolumeOutput",

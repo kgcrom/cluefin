@@ -257,97 +257,6 @@ export const overseasStockInquiryEndpoints: NhplugEndpointDefinition[] = [
     ],
   },
   {
-    methodName: 'periodPnl',
-    path: '/gbstock/inquiry/v1/periodPnl',
-    bodyMap: {
-      act_no: 'actNo',
-      iqr_dit: 'iqrDit',
-      sta_orr_dt: 'staOrrDt',
-      end_orr_dt: 'endOrrDt',
-      iem_cd: 'iemCd',
-      trd_cur_cd: 'trdCurCd',
-      fc_sec_trd_nat_cd: 'fcSecTrdNatCd',
-    },
-    supportsCts: true,
-    params: [
-      {
-        name: 'actNo',
-        required: true,
-      },
-      {
-        name: 'iqrDit',
-        required: true,
-      },
-      {
-        name: 'staOrrDt',
-        required: true,
-      },
-      {
-        name: 'endOrrDt',
-        required: true,
-      },
-      {
-        name: 'iemCd',
-        required: false,
-      },
-      {
-        name: 'trdCurCd',
-        required: false,
-      },
-      {
-        name: 'fcSecTrdNatCd',
-        required: false,
-      },
-      {
-        name: 'cts',
-        required: false,
-      },
-    ],
-  },
-  {
-    methodName: 'periodPnlDetail',
-    path: '/gbstock/inquiry/v1/periodPnlDetail',
-    bodyMap: {
-      act_no: 'actNo',
-      iqr_dit: 'iqrDit',
-      orr_dt: 'orrDt',
-      fc_sec_trd_nat_cd: 'fcSecTrdNatCd',
-      trd_cur_cd: 'trdCurCd',
-      iem_cd: 'iemCd',
-    },
-    supportsCts: true,
-    params: [
-      {
-        name: 'actNo',
-        required: true,
-      },
-      {
-        name: 'iqrDit',
-        required: true,
-      },
-      {
-        name: 'orrDt',
-        required: true,
-      },
-      {
-        name: 'fcSecTrdNatCd',
-        required: true,
-      },
-      {
-        name: 'trdCurCd',
-        required: true,
-      },
-      {
-        name: 'iemCd',
-        required: false,
-      },
-      {
-        name: 'cts',
-        required: false,
-      },
-    ],
-  },
-  {
     methodName: 'margin',
     path: '/gbstock/inquiry/v1/margin',
     bodyMap: {
@@ -373,6 +282,4 @@ export type OverseasStockInquiryMethodName =
   | 'balance'
   | 'reservedInquiry'
   | 'dailyTransaction'
-  | 'periodPnl'
-  | 'periodPnlDetail'
   | 'margin';
