@@ -276,7 +276,7 @@ ka10023 `stk_cnd`(1, `11`~`20`), ka10030 `mang_stk_incls`·`trde_qty_tp`·`trde_
   `16935`("해당 잔고가 없습니다") — 국내 `sellableQuantity`. 클라이언트는 `NHPlugNoDataError` 로 구분해 올린다.
 - 모의 미제공 업무의 `19999` 도 HTTP 200 본문으로 온다 (`integratedMargin`·`rightsHeld`, 2026-09-27 모의).
 - 모의 서버는 연속 호출에 `IGW42903`(HTTP 429, "API 호출 거래건수를 초과")을 준다. 1.5초 간격이면 통과 (2026-09-27).
-- **WebSocket 은 경로 `/websocket` 이 있어야 업그레이드된다** (문서 `protocol.connection` 에 적혀 있음).
+- **WebSocket 은 경로 `/websocket` 이 있어야 업그레이드된다** (지금 정본 `llms.txt` "환경" 절에도 적혀 있음).
   `wss://host:port/` 로는 응답이 없고 `/websocket` 만 `101` — 운영 7070·7080, 모의 17070 모두 (2026-09-27).
   Python·TS 소켓 클라이언트가 경로 없이 붙고 있어 **연결 자체가 안 됐다** — 문서 오류가 아니라 코드 버그, 수정.
   문서의 "Python OpenSSL 기본 검증이 중간 CA 누락으로 실패" 는 macOS·Python 3.10 에서 재현되지 않았다.

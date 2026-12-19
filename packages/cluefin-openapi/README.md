@@ -161,8 +161,9 @@ print(current.body.output_0.stck_prpr)
 
 ### 실시간 (WebSocket)
 
-`SocketClient` 는 `tr_cd`/`tr_key` 로 구독합니다. `tr_cd` 는 REST 경로가 아니라 **웹소켓 전용 채널 코드**이고, 정본은 각 자산군
-`openapi.json` 의 `x-realtime-channels[].tr_cd` 입니다(회원사·프로그램매매·시간외 등 전체 목록도 거기 있습니다).
+`SocketClient` 는 `tr_cd`/`tr_key` 로 구독합니다. `tr_cd` 는 REST 경로가 아니라 **웹소켓 전용 채널 코드**이고, 정본은 자산군별
+`https://www.nhplug.com/openapi-docs/<krstock|gbstock>/llms-full.txt` 의 "실시간 채널" 절입니다(채널별 tr_key·필드 목록,
+회원사·프로그램매매·시간외 등 전체 목록도 거기 있습니다). 포트·세션 한도는 `https://www.nhplug.com/llms.txt` 의 "환경" 표.
 
 | 자산군 | tr_cd | 채널 | tr_key |
 |---|---|---|---|

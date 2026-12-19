@@ -189,7 +189,8 @@ socket.connect();
 
 - 모의 소켓은 시세 채널 구독을 `WSS10006 "허용되지 않는 tr_cd 입니다."`로 거절합니다.
 - **채널 코드는 대소문자로 갈립니다** — 해외 `RC`/`RH`는 실시간(유료 시세 약정 필요), `rc`/`rh`는 무료 지연 시세입니다.
-  전체 목록은 자산군별 `https://www.nhplug.com/openapi-docs/<krstock|gbstock>/openapi.json`의 `x-realtime-channels`.
+  전체 목록은 자산군별 `https://www.nhplug.com/openapi-docs/<krstock|gbstock>/llms-full.txt`의 "실시간 채널" 절
+  (포트·세션 한도는 `https://www.nhplug.com/llms.txt`의 "환경" 표).
 - 운영 서버는 없는 종목코드에도 `rsp_cd 00000`을 답하고, 그 구독 응답도 `data` 이벤트로 옵니다(`trKey` 없음).
   `event.trKey`가 맞는 푸시를 받았는지로 판단하세요.
 - 세션이 남아 끊기지 않으면 `client.common.closeWebsocketSession({})`으로 정리합니다. 열린 세션이 없을 때 부르면

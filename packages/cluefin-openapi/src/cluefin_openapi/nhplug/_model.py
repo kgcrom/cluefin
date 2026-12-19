@@ -31,10 +31,11 @@ class NHPlugHttpBody(BaseModel):
 
 
 class NHPlugMessage(BaseModel):
-    """자산군 스펙(openapi.json)이 명세하는 `message` 봉투.
+    """예전 자산군 스펙(openapi.json, 2026-12 폐지)이 명세하던 `message` 봉투.
 
     실서버(모의, 2026-08-22 실측)는 이 블록을 null 로 내려주고 대신
-    `rsp_cd`/`rsp_msg` 를 반환하지만, 스펙 정본이 명세하므로 함께 정의한다.
+    `rsp_cd`/`rsp_msg` 를 반환한다. 지금 정본(llms.txt "공통 규약" 응답 봉투)은
+    `rsp_cd`·`rsp_msg` 만 적지만, 블록이 와도 받아 두도록 남겨 둔다.
     """
 
     model_config = ConfigDict(extra="allow")
