@@ -17,6 +17,9 @@ export const overseasAccountEndpoints: KisEndpointDefinition[] = [
       START_TIME: 'startTime',
       END_TIME: 'endTime',
       ALGO_ORD_TMD_DVSN_CD: 'algoOrdTmdDvsnCd',
+      SLL_TYPE: 'sllType',
+      CTAC_TLNO: 'ctacTlno',
+      MGCO_APTM_ODNO: 'mgcoAptmOdno',
     },
     params: [
       {
@@ -70,6 +73,18 @@ export const overseasAccountEndpoints: KisEndpointDefinition[] = [
         name: 'algoOrdTmdDvsnCd',
         required: false,
         defaultValue: '',
+      },
+      {
+        name: 'sllType',
+        required: false,
+      },
+      {
+        name: 'ctacTlno',
+        required: false,
+      },
+      {
+        name: 'mgcoAptmOdno',
+        required: false,
       },
     ],
   },

@@ -29,6 +29,70 @@ from cluefin_openapi.kis._exceptions import raise_for_rt_cd
 from cluefin_openapi.kis._http_client import HttpClient
 from cluefin_openapi.kis._model import KisHttpHeader, KisHttpResponse
 
+# 주문구분(ORD_DVSN) — 현금·신용·정정취소 공통. 문서의 KRX·NXT·SOR 코드 합집합이고, 시장별 허용 여부는 서버가 거른다.
+# 27~29 NXT GTP, 41~47 KRX 애프터마켓 (2026-12-19 포털 문서).
+OrderDivision = Literal[
+    "00",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "21",
+    "22",
+    "23",
+    "24",
+    "27",
+    "28",
+    "29",
+    "41",
+    "42",
+    "43",
+    "44",
+    "45",
+    "46",
+    "47",
+]
+
+# 매수가능조회(inquire-psbl-order) ORD_DVSN — 자기주식·대량·바스켓 코드까지 받는다.
+BuyTradableOrderDivision = Literal[
+    "00",
+    "01",
+    "02",
+    "03",
+    "04",
+    "05",
+    "06",
+    "07",
+    "08",
+    "09",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14",
+    "15",
+    "16",
+    "51",
+    "52",
+    "62",
+    "63",
+    "67",
+    "69",
+    "72",
+    "77",
+    "79",
+    "80",
+]
+
 
 class DomesticAccount:
     """국내주식 주문/계좌"""
@@ -42,26 +106,7 @@ class DomesticAccount:
         cano: str,
         acnt_prdt_cd: str,
         pdno: str,
-        ord_dvsn: Literal[
-            "00",
-            "01",
-            "02",
-            "03",
-            "04",
-            "05",
-            "06",
-            "07",
-            "11",
-            "12",
-            "13",
-            "14",
-            "15",
-            "16",
-            "21",
-            "22",
-            "23",
-            "24",
-        ],
+        ord_dvsn: OrderDivision,
         ord_qty: int,
         ord_unpr: int,
         sll_type: Literal["01", "02", "05"] = "01",
@@ -83,6 +128,8 @@ class DomesticAccount:
             cndt_pric: 조건가격, 스탑지정가호가 주문 (ORD_DVSN이 22) 사용 시에만 필수
             excg_id_dvsn_cd: 거래소ID구분코드
 
+            선택 인자는 값이 있을 때만 body 에 넣는다.
+
         Returns:
             StockQuoteCurrent: 주식주문(현금) 응답 객체
         """
@@ -97,10 +144,11 @@ class DomesticAccount:
             "ORD_DVSN": ord_dvsn,
             "ORD_QTY": ord_qty,
             "ORD_UNPR": ord_unpr,
-            "CNDT_PRIC": cndt_pric,
-            "EXCG_ID_DVSN_CD": excg_id_dvsn_cd,
         }
-
+        if cndt_pric is not None:
+            body["CNDT_PRIC"] = cndt_pric
+        if excg_id_dvsn_cd is not None:
+            body["EXCG_ID_DVSN_CD"] = excg_id_dvsn_cd
         response = self.client._post("/uapi/domestic-stock/v1/trading/order-cash", headers=headers, body=body)
         response_data = response.json()
         raise_for_rt_cd(response_data)
@@ -116,26 +164,7 @@ class DomesticAccount:
         pdno: str,
         crdt_type: Literal["21", "22", "23", "24", "25", "26", "27", "28"],
         loan_dt: str,
-        ord_dvsn: Literal[
-            "00",
-            "01",
-            "02",
-            "03",
-            "04",
-            "05",
-            "06",
-            "07",
-            "11",
-            "12",
-            "13",
-            "14",
-            "15",
-            "16",
-            "21",
-            "22",
-            "23",
-            "24",
-        ],
+        ord_dvsn: OrderDivision,
         ord_qty: str,
         ord_unpr: str,
         rsvn_ord_yn: Literal["Y", "N"] | None = None,
@@ -152,6 +181,7 @@ class DomesticAccount:
         cvrg_seq: str | None = None,
         excg_id_dvsn_cd: Literal["KRX", "NXT", "SOR"] | None = None,
         cndt_pric: str | None = None,
+        mgco_aptm_odno: str | None = None,
     ) -> KisHttpResponse[StockQuoteCredit]:
         """
         주식주문(신용)
@@ -180,6 +210,9 @@ class DomesticAccount:
             cvrg_seq: 반대매매순번
             excg_id_dvsn_cd: 거래소ID구분코드
             cndt_pric: 조건가격, 스탑지정가호가 주문
+            mgco_aptm_odno: 운용사지정주문번호
+
+            선택 인자는 값이 있을 때만 body 에 넣는다.
 
         Returns:
             KisHttpResponse[StockQuoteCredit]: 주식주문(신용) 응답 객체
@@ -197,21 +230,37 @@ class DomesticAccount:
             "ORD_DVSN": ord_dvsn,
             "ORD_QTY": ord_qty,
             "ORD_UNPR": ord_unpr,
-            "RSVN_ORD_YN": rsvn_ord_yn,
-            "EMGC_ORD_YN": emgc_ord_yn,
-            "PGTR_DVSN": pgtr_dvsn,
-            "LQTY_TR_NGTN_DTL_NO": lqty_tr_ngtn_dtl_no,
-            "LQTY_TR_AGMT_NO": lqty_tr_agmt_no,
-            "LQTY_TR_NGTN_ID": lqty_tr_ngtn_id,
-            "LP_ORD_YN": lp_ord_yn,
-            "MDIA_ODNO": mdia_odno,
-            "ORD_SVR_DVSN_CD": ord_svr_dvsn_cd,
-            "PGM_NMPR_STMT_DVSN_CD": pgm_nmpr_stmt_dvsn_cd,
-            "CVRG_SLCT_RSON_CD": cvrg_slct_rson_cd,
-            "CVRG_SEQ": cvrg_seq,
-            "EXCG_ID_DVSN_CD": excg_id_dvsn_cd,
-            "CNDT_PRIC": cndt_pric,
         }
+        if rsvn_ord_yn is not None:
+            body["RSVN_ORD_YN"] = rsvn_ord_yn
+        if emgc_ord_yn is not None:
+            body["EMGC_ORD_YN"] = emgc_ord_yn
+        if pgtr_dvsn is not None:
+            body["PGTR_DVSN"] = pgtr_dvsn
+        if lqty_tr_ngtn_dtl_no is not None:
+            body["LQTY_TR_NGTN_DTL_NO"] = lqty_tr_ngtn_dtl_no
+        if lqty_tr_agmt_no is not None:
+            body["LQTY_TR_AGMT_NO"] = lqty_tr_agmt_no
+        if lqty_tr_ngtn_id is not None:
+            body["LQTY_TR_NGTN_ID"] = lqty_tr_ngtn_id
+        if lp_ord_yn is not None:
+            body["LP_ORD_YN"] = lp_ord_yn
+        if mdia_odno is not None:
+            body["MDIA_ODNO"] = mdia_odno
+        if ord_svr_dvsn_cd is not None:
+            body["ORD_SVR_DVSN_CD"] = ord_svr_dvsn_cd
+        if pgm_nmpr_stmt_dvsn_cd is not None:
+            body["PGM_NMPR_STMT_DVSN_CD"] = pgm_nmpr_stmt_dvsn_cd
+        if cvrg_slct_rson_cd is not None:
+            body["CVRG_SLCT_RSON_CD"] = cvrg_slct_rson_cd
+        if cvrg_seq is not None:
+            body["CVRG_SEQ"] = cvrg_seq
+        if excg_id_dvsn_cd is not None:
+            body["EXCG_ID_DVSN_CD"] = excg_id_dvsn_cd
+        if cndt_pric is not None:
+            body["CNDT_PRIC"] = cndt_pric
+        if mgco_aptm_odno is not None:
+            body["MGCO_APTM_ODNO"] = mgco_aptm_odno
         response = self.client._post("/uapi/domestic-stock/v1/trading/order-credit", headers=headers, body=body)
         response_data = response.json()
         raise_for_rt_cd(response_data)
@@ -226,29 +275,13 @@ class DomesticAccount:
         acnt_prdt_cd: str,
         krx_fwdg_ord_orgno: str,
         orgn_odno: str,
-        ord_dvsn: Literal[
-            "00",
-            "03",
-            "04",
-            "05",
-            "06",
-            "07",
-            "11",
-            "12",
-            "13",
-            "14",
-            "15",
-            "16",
-            "21",
-            "22",
-            "23",
-            "24",
-        ],
+        ord_dvsn: OrderDivision,
         rvse_cncl_dvsn_cd: Literal["01", "02"],
         ord_qty: str,
         ord_unpr: str,
         qty_all_ord_yn: Literal["Y", "N"],
         excg_id_dvsn_cd: Literal["KRX", "NXT", "SOR"] | None = None,
+        cndt_pric: str | None = None,
     ) -> KisHttpResponse[StockQuoteCorrection]:
         """
         주식주문(정정취소)
@@ -265,6 +298,9 @@ class DomesticAccount:
             ord_unpr: 주문단가
             qty_all_ord_yn: 잔량전부주문여부
             excg_id_dvsn_cd: 거래소ID구분코드
+            cndt_pric: 조건가격, 스톱지정가(ORD_DVSN 22) 정정 시
+
+            선택 인자는 값이 있을 때만 body 에 넣는다.
 
         Returns:
             KisHttpResponse[StockQuoteCorrection]: 주식정정/취소 응답 객체
@@ -282,8 +318,11 @@ class DomesticAccount:
             "ORD_QTY": ord_qty,
             "ORD_UNPR": ord_unpr,
             "QTY_ALL_ORD_YN": qty_all_ord_yn,
-            "EXCG_ID_DVSN_CD": excg_id_dvsn_cd,
         }
+        if excg_id_dvsn_cd is not None:
+            body["EXCG_ID_DVSN_CD"] = excg_id_dvsn_cd
+        if cndt_pric is not None:
+            body["CNDT_PRIC"] = cndt_pric
         response = self.client._post("/uapi/domestic-stock/v1/trading/order-rvsecncl", headers=headers, body=body)
         response_data = response.json()
         raise_for_rt_cd(response_data)
@@ -479,7 +518,7 @@ class DomesticAccount:
         acnt_prdt_cd: str,
         pdno: str,
         ord_unpr: str,
-        ord_dvsn: Literal["00", "01", "02", "03", "04", "05", "06", "07"],
+        ord_dvsn: BuyTradableOrderDivision,
         cma_evlu_amt_icld_yn: Literal["Y", "N"],
         ovrs_icld_yn: Literal["Y", "N"],
     ) -> KisHttpResponse[BuyTradableInquiry]:
@@ -559,16 +598,7 @@ class DomesticAccount:
         acnt_prdt_cd: str,
         pdno: str,
         ord_unpr: str,
-        ord_dvsn: Literal[
-            "00",
-            "01",
-            "02",
-            "03",
-            "04",
-            "05",
-            "06",
-            "07",
-        ],
+        ord_dvsn: OrderDivision,
         crdt_type: Literal["21", "22", "23", "24", "25", "26", "27", "28"],
         cma_evlu_amt_icld_yn: Literal["Y", "N"],
         ovrs_icld_yn: Literal["Y", "N"],
@@ -582,6 +612,7 @@ class DomesticAccount:
             pdno: 종목코드(6자리) , ETN의 경우 7자리 입력
             ord_unpr: 주문단가, 주문단가 시장가 주문시, "0"으로 입력
             ord_dvsn: 주문구분 (00 : 지정가, 01 : 시장가, 02 : 조건부지정가, 03 : 최유리지정가, 04 : 최우선지정가, 05 : 장전 시간외, 06 : 장후 시간외, 07 : 시간외 단일가 등)
+                문서가 00~07 뒤를 "등"으로 줄이므로 신용 주문(order-credit)과 같은 OrderDivision 을 받는다.
             crdt_type: 신용유형 (21 : 자기융자신규, 23 : 유통융자신규, 26 : 유통대주상환, 28 : 자기대주상환, 25 : 자기융자상환, 27 : 유통융자상환, 22 : 유통대주신규, 24 : 자기대주신규)
             cma_evlu_amt_icld_yn: CMA평가금액포함여부 (Y/N)
             ovrs_icld_yn: 해외포함여부 (Y/N)
@@ -803,6 +834,7 @@ class DomesticAccount:
         ctx_area_nk100: str,
         acnt_prdt_cd: str = "29",
         user_dvsn_cd: str = "00",
+        prcs_dvsn_cd: Literal["00", "01"] | None = None,
     ) -> KisHttpResponse[PensionConclusionBalance]:
         """
         퇴직연금 체결기준잔고
@@ -813,6 +845,7 @@ class DomesticAccount:
             ctx_area_nk100: 연속조회키100, '공란 : 최초 조회시 이전 조회 Output CTX_AREA_NK100 값 : 다음페이지 조회시(2번째부터)'
             acnt_prdt_cd: 계좌상품코드, 기본값 "29"
             user_dvsn_cd: 사용자구분코드, 기본값 "00"
+            prcs_dvsn_cd: 처리구분코드 (00: 보유 주식 전체, 01: 0주 주식 숨김). None 이면 보내지 않는다
 
         Returns:
             KisHttpResponse[PensionConclusionBalance]: 퇴직연금 체결기준잔고 응답 객체
@@ -827,6 +860,8 @@ class DomesticAccount:
             "CTX_AREA_FK100": ctx_area_fk100,
             "CTX_AREA_NK100": ctx_area_nk100,
         }
+        if prcs_dvsn_cd is not None:
+            params["PRCS_DVSN_CD"] = prcs_dvsn_cd
         response = self.client._get(
             "/uapi/domestic-stock/v1/trading/pension/inquire-present-balance", headers=headers, params=params
         )
@@ -973,6 +1008,7 @@ class DomesticAccount:
         acnt_prdt_cd: str = "29",
         acca_dvsn_cd: str = "00",
         inqr_dvsn: Literal["00"] = "00",
+        tr_cont: Literal["", "N"] = "",
     ) -> KisHttpResponse[PensionBalanceInquiry]:
         """
         퇴직연금 잔고조회
@@ -984,12 +1020,14 @@ class DomesticAccount:
             acnt_prdt_cd: 계좌상품코드, 기본값 "29"
             acca_dvsn_cd: 적립금구분코드, 기본값 "00"
             inqr_dvsn: 조회구분, 기본값 "00"
+            tr_cont: 연속 거래 여부 (공백: 초기 조회, N: 다음 데이터 조회 — 응답 헤더 tr_cont 가 M 일 때)
 
         Returns:
             KisHttpResponse[PensionBalanceInquiry]: 퇴직연금 잔고조회 응답 객체
         """
         headers = {
             "tr_id": "TTTC2208R",
+            "tr_cont": tr_cont,
         }
         params = {
             "CANO": cano,
@@ -1015,7 +1053,7 @@ class DomesticAccount:
         acnt_prdt_cd: str,
         ctx_area_fk100: str,
         ctx_area_nk100: str,
-        afhr_flpr_yn: Literal["N", "Y"],
+        afhr_flpr_yn: Literal["N", "X", "Y"],
         cost_icld_yn: Literal["N", "Y"],
         ofl_yn: Literal["", "Y"] = "",
         inqr_dvsn: Literal["00", "01", "02"] = "00",
@@ -1033,7 +1071,7 @@ class DomesticAccount:
             acnt_prdt_cd: 계좌상품코드
             ctx_area_fk100: 연속조회검색조건100, '공란 : 최초 조회시는 이전 조회 Output CTX_AREA_FK100 값 : 다음페이지 조회시(2번째부터)'
             ctx_area_nk100: 연속조회키100, '공란 : 최초 조회시 이전 조회 Output CTX_AREA_NK100 값 : 다음페이지 조회시(2번째부터)'
-            afhr_flpr_yn: 시간외단일가, 거래소여부
+            afhr_flpr_yn: 시간외단일가·거래소여부 (N: KRX 정규장 종가, X: NXT, Y: KRX+NXT 통합시세)
             cost_icld_yn: 비용포함여부
             ofl_yn: 오프라인여부
             inqr_dvsn: 조회구분

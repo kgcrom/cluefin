@@ -1,7 +1,9 @@
+import typing
+
 import pytest
 
 from cluefin_openapi.kis import _domestic_account as domestic_account_module
-from cluefin_openapi.kis._domestic_account import DomesticAccount
+from cluefin_openapi.kis._domestic_account import BuyTradableOrderDivision, DomesticAccount, OrderDivision
 from cluefin_openapi.kis._domestic_account_types import StockBalance, StockBalanceItem1, StockBalanceItem2
 
 from ._case_runner import CASE_FIELDS, load_cases, run_case
@@ -66,3 +68,17 @@ def test_stock_balance_parses_real_response_model() -> None:
     assert body.output1[0].pdno == "005930"
     assert body.output1[0].prdt_name == "삼성전자"
     assert body.output2[0].tot_evlu_amt == "5000000"
+
+
+def test_order_division_covers_documented_codes() -> None:
+    """포털 문서(2026-12-19)의 주문구분 코드가 타입에서 빠지지 않았는지 본다.
+
+    27~29 는 NXT GTP, 41~47 은 KRX 애프터마켓 주문구분이다.
+    """
+    order_codes = set(typing.get_args(OrderDivision))
+    assert {"27", "28", "29"} <= order_codes
+    assert {str(code) for code in range(41, 48)} <= order_codes
+    assert {"00", "01", "02", "22"} <= order_codes
+
+    buy_tradable_codes = set(typing.get_args(BuyTradableOrderDivision))
+    assert {"08", "09", "10", "51", "52", "62", "63", "67", "69", "72", "77", "79", "80"} <= buy_tradable_codes

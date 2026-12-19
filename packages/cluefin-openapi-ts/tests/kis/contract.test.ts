@@ -44,6 +44,33 @@ test('KIS metadata should expose expected endpoint count', () => {
   expect(domesticAccountEndpoints.length).toBe(23);
 });
 
+// 헤더로 나가는 per-call 파라미터 — requestMap(쿼리/바디)에 없어도 된다
+const HEADER_PARAMS = new Set(['trId', 'trCont', 'custtype']);
+
+test('KIS endpoint params should all reach the request (requestMap or header)', () => {
+  // 선언만 되고 requestMap 에 없는 파라미터는 조용히 버려진다 (생성기가 못 읽는 파이썬 패턴에서 생김)
+  const unmapped = [
+    domesticAccountEndpoints,
+    domesticBasicQuoteEndpoints,
+    domesticIssueOtherEndpoints,
+    domesticMarketAnalysisEndpoints,
+    domesticRankingAnalysisEndpoints,
+    domesticStockInfoEndpoints,
+    onmarketBondBasicQuoteEndpoints,
+    overseasAccountEndpoints,
+    overseasBasicQuoteEndpoints,
+    overseasMarketAnalysisEndpoints,
+  ].flatMap((defs) =>
+    defs.flatMap((endpoint) => {
+      const mapped = new Set(Object.values(endpoint.requestMap));
+      return endpoint.params
+        .filter((param) => !HEADER_PARAMS.has(param.name) && !mapped.has(param.name))
+        .map((param) => `${endpoint.methodName}.${param.name}`);
+    }),
+  );
+  expect(unmapped).toEqual([]);
+});
+
 test('KIS endpoint metadata should map request path, headers, and query/body', async () => {
   if (!(await hasZodDependency())) {
     return;
