@@ -223,6 +223,17 @@ describe('domestic-etf response schemas', () => {
       expect(item.orgn_netprps_qty).toBe('');
     });
 
+    it('ka40004: parses trde_prica and pipe, defaults them when missing', () => {
+      const result = etfFullPriceResponseSchema.parse({
+        return_code: '0',
+        etfall_mrpr: [{ trde_prica: '1520', pipe: '1' }, {}],
+      });
+      expect(result.etfall_mrpr[0]?.trde_prica).toBe('1520');
+      expect(result.etfall_mrpr[0]?.pipe).toBe('1');
+      expect(result.etfall_mrpr[1]?.trde_prica).toBe('');
+      expect(result.etfall_mrpr[1]?.pipe).toBe('');
+    });
+
     it('defaults numeric return_code', () => {
       const input = { return_code: 0, return_msg: 'OK' };
       const result = etfReturnRateResponseSchema.parse(input);

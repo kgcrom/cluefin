@@ -102,7 +102,6 @@ export const stockMinuteItemSchema = z
     low_pric: s(),
     pred_pre: s(),
     pred_pre_sig: s(),
-    // 공식 문서에 없지만 실서버가 반환함 (2026-08 실측)
     acc_trde_qty: s(),
     upd_stkpc_tp: s(),
     upd_rt: s(),

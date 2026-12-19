@@ -99,7 +99,7 @@
 ## Kiwoom
 
 - 문서 출처: `openapi.kiwoom.com/guide/apiGuideContents/{jobTpCode}/{apiId}` 의 요청/응답 Body 표와 요청·응답 예시.
-  Length 기준은 `tests/kiwoom/spec_lengths.json` (같은 표에서 덤프, 2026-09-27).
+  Length 기준은 `tests/kiwoom/spec_lengths.json` (같은 표에서 덤프, 2026-09-27; 2026-12-19 추가 필드 반영).
 - **실측 환경**: 따로 적지 않으면 `KIWOOM_ENV=dev`(모의투자, `mockapi.kiwoom.com`). 모의서버는 주말에도 시세 데이터를 준다.
 - 미국주식 문서는 필드의 약 70% 가 Length 칸이 비어 있다 — 그 필드는 길이를 대조하지 못한다.
 - Python 응답 모델은 문서 표와 키가 사실상 같다 (2026-09-27 정적 대조, 254 TR 중 차이 2건). 아래 차이는 모두 실서버에서 나온 것이다.
@@ -110,7 +110,6 @@
 |---|---|---|---|---|
 | ka10044 일별기관매매종목 `daly_orgn_trde_stk[]` | 표: `prsm_avg_pric`·`cur_prc`·`avg_pric_pre`·`pre_rt` 없음 | 보냄 | 2026-08, 2026-09-27 | 모델에 추가 (TS 는 2026-08 에 이미 추가) |
 | ka10099 종목정보리스트 `list[]`, ka10100 종목정보조회 | 표: `kind` 없음 | 보냄 | 2026-08, 2026-09-27 | 모델에 추가 (TS 는 이미 있음) |
-| ka10080 주식분봉차트 `stk_min_pole_chart_qry[]` | 표: `acc_trde_qty` 없음 | 보냄 | 2026-08, 2026-09-27 | 모델에 추가 (TS 는 이미 있음) |
 | ka40004 ETF전체시세 `etfall_mrpr[]` | 표: `pipe` 없음 (2026-12 문서에 `trde_prica` 는 추가됨) | 보냄 (의미 미확인) | 2026-12-19 dev | 모델에 추가 |
 | ka90009 외국인기관매매상위 `frgnr_orgn_trde_upper[]` | 표: `pipe1`·`pipe2`·`pipe3` 없음 | 보냄 (의미 미확인). 예전 기록엔 ka10131 로 적혀 있었으나 ka10131 은 문서대로 온다 | 2026-08, 2026-09-27 | 모델에 추가 (TS 는 이미 있음) |
 | usa10101 미국 업종리스트 `list[]` | 표: `gubun` 없음 | 보냄 | 2026-09-27 | 모델에 추가 |
