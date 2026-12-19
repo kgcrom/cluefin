@@ -474,6 +474,25 @@ def test_build_adopts_the_fingerprint_of_a_file_made_before_it_existed(build_cac
     conn.close()
 
 
+def test_interrupted_rebuild_is_redone_and_keeps_the_old_fingerprint(build_cache, monkeypatch) -> None:
+    _patch_build(monkeypatch)
+    _eleven_days()
+    conn = store.open_store()
+    baserate.build(conn, stride=5)
+    old = baserate._stored_meta(conn)["fingerprint"]
+    monkeypatch.setattr(baserate, "_rules_fingerprint", lambda stride: "changed-rules")
+
+    def _boom(conn, d):
+        raise RuntimeError("interrupted")
+
+    monkeypatch.setattr(baserate, "_build_date", _boom)
+    with pytest.raises(RuntimeError):
+        baserate.build(conn, stride=5)
+
+    assert baserate._stored_meta(conn)["fingerprint"] == old  # query still warns
+    conn.close()
+
+
 def test_query_warns_when_setup_state_was_built_by_other_rules(build_cache, monkeypatch) -> None:
     _patch_build(monkeypatch)
     _eleven_days()

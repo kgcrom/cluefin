@@ -217,11 +217,13 @@ def _write_meta(conn: duckdb.DuckDBPyConnection, fingerprint: str, stride: int) 
     )
 
 
-def _check_rules(conn: duckdb.DuckDBPyConnection, stride: int) -> str | None:
-    """Empty `setup_state` when it was built by other rules or another stride; returns why, or None.
+def _check_rules(conn: duckdb.DuckDBPyConnection, stride: int) -> tuple[str, str | None]:
+    """Empty `setup_state` when it was built by other rules or another stride; returns the fingerprint and why.
 
     A file built before the fingerprint existed adopts the current one: the rules did not change
-    between the first build (2026-11-03) and the fingerprint's introduction (2026-12-19).
+    between the first build (2026-11-03) and the fingerprint's introduction (2026-12-19). The caller
+    stores the fingerprint only after the build finishes, so an interrupted rebuild is redone (and
+    `query` keeps warning) instead of leaving a half-empty table that looks current.
     """
 
     fingerprint = _rules_fingerprint(stride)
@@ -231,8 +233,7 @@ def _check_rules(conn: duckdb.DuckDBPyConnection, stride: int) -> str | None:
     if has_rows and stored and stored.get("fingerprint") != fingerprint:
         reason = "stride" if stored.get("stride") != str(stride) else "rules"
         conn.execute("DELETE FROM setup_state")
-    _write_meta(conn, fingerprint, stride)
-    return reason
+    return fingerprint, reason
 
 
 def build(conn: duckdb.DuckDBPyConnection, *, stride: int = SAMPLE_STRIDE, until: date | None = None) -> dict[str, Any]:
@@ -243,7 +244,7 @@ def build(conn: duckdb.DuckDBPyConnection, *, stride: int = SAMPLE_STRIDE, until
     """
 
     start = time.monotonic()
-    rebuilt = _check_rules(conn, stride)
+    fingerprint, rebuilt = _check_rules(conn, stride)
     calendar = _trading_calendar(conn)
     if until is not None:
         calendar = [d for d in calendar if d <= until]
@@ -258,6 +259,7 @@ def build(conn: duckdb.DuckDBPyConnection, *, stride: int = SAMPLE_STRIDE, until
         if rows:
             _insert_rows(conn, rows)
             rows_added += len(rows)
+    _write_meta(conn, fingerprint, stride)
 
     totals = conn.execute("SELECT count(*), count(DISTINCT sample_date), max(sample_date) FROM setup_state").fetchone()
     total_rows, total_dates, last_date = totals if totals else (0, 0, None)
