@@ -128,6 +128,8 @@ class DomesticAccount:
             cndt_pric: 조건가격, 스탑지정가호가 주문 (ORD_DVSN이 22) 사용 시에만 필수
             excg_id_dvsn_cd: 거래소ID구분코드
 
+            선택 인자는 값이 있을 때만 body 에 넣는다.
+
         Returns:
             StockQuoteCurrent: 주식주문(현금) 응답 객체
         """
@@ -142,10 +144,11 @@ class DomesticAccount:
             "ORD_DVSN": ord_dvsn,
             "ORD_QTY": ord_qty,
             "ORD_UNPR": ord_unpr,
-            "CNDT_PRIC": cndt_pric,
-            "EXCG_ID_DVSN_CD": excg_id_dvsn_cd,
         }
-
+        if cndt_pric is not None:
+            body["CNDT_PRIC"] = cndt_pric
+        if excg_id_dvsn_cd is not None:
+            body["EXCG_ID_DVSN_CD"] = excg_id_dvsn_cd
         response = self.client._post("/uapi/domestic-stock/v1/trading/order-cash", headers=headers, body=body)
         response_data = response.json()
         raise_for_rt_cd(response_data)
@@ -207,7 +210,9 @@ class DomesticAccount:
             cvrg_seq: 반대매매순번
             excg_id_dvsn_cd: 거래소ID구분코드
             cndt_pric: 조건가격, 스탑지정가호가 주문
-            mgco_aptm_odno: 운용사지정주문번호 (값이 있을 때만 보낸다)
+            mgco_aptm_odno: 운용사지정주문번호
+
+            선택 인자는 값이 있을 때만 body 에 넣는다.
 
         Returns:
             KisHttpResponse[StockQuoteCredit]: 주식주문(신용) 응답 객체
@@ -225,21 +230,35 @@ class DomesticAccount:
             "ORD_DVSN": ord_dvsn,
             "ORD_QTY": ord_qty,
             "ORD_UNPR": ord_unpr,
-            "RSVN_ORD_YN": rsvn_ord_yn,
-            "EMGC_ORD_YN": emgc_ord_yn,
-            "PGTR_DVSN": pgtr_dvsn,
-            "LQTY_TR_NGTN_DTL_NO": lqty_tr_ngtn_dtl_no,
-            "LQTY_TR_AGMT_NO": lqty_tr_agmt_no,
-            "LQTY_TR_NGTN_ID": lqty_tr_ngtn_id,
-            "LP_ORD_YN": lp_ord_yn,
-            "MDIA_ODNO": mdia_odno,
-            "ORD_SVR_DVSN_CD": ord_svr_dvsn_cd,
-            "PGM_NMPR_STMT_DVSN_CD": pgm_nmpr_stmt_dvsn_cd,
-            "CVRG_SLCT_RSON_CD": cvrg_slct_rson_cd,
-            "CVRG_SEQ": cvrg_seq,
-            "EXCG_ID_DVSN_CD": excg_id_dvsn_cd,
-            "CNDT_PRIC": cndt_pric,
         }
+        if rsvn_ord_yn is not None:
+            body["RSVN_ORD_YN"] = rsvn_ord_yn
+        if emgc_ord_yn is not None:
+            body["EMGC_ORD_YN"] = emgc_ord_yn
+        if pgtr_dvsn is not None:
+            body["PGTR_DVSN"] = pgtr_dvsn
+        if lqty_tr_ngtn_dtl_no is not None:
+            body["LQTY_TR_NGTN_DTL_NO"] = lqty_tr_ngtn_dtl_no
+        if lqty_tr_agmt_no is not None:
+            body["LQTY_TR_AGMT_NO"] = lqty_tr_agmt_no
+        if lqty_tr_ngtn_id is not None:
+            body["LQTY_TR_NGTN_ID"] = lqty_tr_ngtn_id
+        if lp_ord_yn is not None:
+            body["LP_ORD_YN"] = lp_ord_yn
+        if mdia_odno is not None:
+            body["MDIA_ODNO"] = mdia_odno
+        if ord_svr_dvsn_cd is not None:
+            body["ORD_SVR_DVSN_CD"] = ord_svr_dvsn_cd
+        if pgm_nmpr_stmt_dvsn_cd is not None:
+            body["PGM_NMPR_STMT_DVSN_CD"] = pgm_nmpr_stmt_dvsn_cd
+        if cvrg_slct_rson_cd is not None:
+            body["CVRG_SLCT_RSON_CD"] = cvrg_slct_rson_cd
+        if cvrg_seq is not None:
+            body["CVRG_SEQ"] = cvrg_seq
+        if excg_id_dvsn_cd is not None:
+            body["EXCG_ID_DVSN_CD"] = excg_id_dvsn_cd
+        if cndt_pric is not None:
+            body["CNDT_PRIC"] = cndt_pric
         if mgco_aptm_odno is not None:
             body["MGCO_APTM_ODNO"] = mgco_aptm_odno
         response = self.client._post("/uapi/domestic-stock/v1/trading/order-credit", headers=headers, body=body)
@@ -279,7 +298,9 @@ class DomesticAccount:
             ord_unpr: 주문단가
             qty_all_ord_yn: 잔량전부주문여부
             excg_id_dvsn_cd: 거래소ID구분코드
-            cndt_pric: 조건가격, 스톱지정가(ORD_DVSN 22) 정정 시 (값이 있을 때만 보낸다)
+            cndt_pric: 조건가격, 스톱지정가(ORD_DVSN 22) 정정 시
+
+            선택 인자는 값이 있을 때만 body 에 넣는다.
 
         Returns:
             KisHttpResponse[StockQuoteCorrection]: 주식정정/취소 응답 객체
@@ -297,8 +318,9 @@ class DomesticAccount:
             "ORD_QTY": ord_qty,
             "ORD_UNPR": ord_unpr,
             "QTY_ALL_ORD_YN": qty_all_ord_yn,
-            "EXCG_ID_DVSN_CD": excg_id_dvsn_cd,
         }
+        if excg_id_dvsn_cd is not None:
+            body["EXCG_ID_DVSN_CD"] = excg_id_dvsn_cd
         if cndt_pric is not None:
             body["CNDT_PRIC"] = cndt_pric
         response = self.client._post("/uapi/domestic-stock/v1/trading/order-rvsecncl", headers=headers, body=body)
@@ -576,16 +598,7 @@ class DomesticAccount:
         acnt_prdt_cd: str,
         pdno: str,
         ord_unpr: str,
-        ord_dvsn: Literal[
-            "00",
-            "01",
-            "02",
-            "03",
-            "04",
-            "05",
-            "06",
-            "07",
-        ],
+        ord_dvsn: OrderDivision,
         crdt_type: Literal["21", "22", "23", "24", "25", "26", "27", "28"],
         cma_evlu_amt_icld_yn: Literal["Y", "N"],
         ovrs_icld_yn: Literal["Y", "N"],
@@ -599,6 +612,7 @@ class DomesticAccount:
             pdno: 종목코드(6자리) , ETN의 경우 7자리 입력
             ord_unpr: 주문단가, 주문단가 시장가 주문시, "0"으로 입력
             ord_dvsn: 주문구분 (00 : 지정가, 01 : 시장가, 02 : 조건부지정가, 03 : 최유리지정가, 04 : 최우선지정가, 05 : 장전 시간외, 06 : 장후 시간외, 07 : 시간외 단일가 등)
+                문서가 00~07 뒤를 "등"으로 줄이므로 신용 주문(order-credit)과 같은 OrderDivision 을 받는다.
             crdt_type: 신용유형 (21 : 자기융자신규, 23 : 유통융자신규, 26 : 유통대주상환, 28 : 자기대주상환, 25 : 자기융자상환, 27 : 유통융자상환, 22 : 유통대주신규, 24 : 자기대주신규)
             cma_evlu_amt_icld_yn: CMA평가금액포함여부 (Y/N)
             ovrs_icld_yn: 해외포함여부 (Y/N)

@@ -42,6 +42,43 @@
         }
     },
     {
+        "method_name": "request_stock_quote_current",
+        "response_model_attr": "StockQuoteCurrent",
+        "endpoint": "/uapi/domestic-stock/v1/trading/order-cash",
+        "method": "POST",
+        "call_kwargs": {
+            "tr_id": "TTTC0011U",
+            "cano": "12345678",
+            "acnt_prdt_cd": "01",
+            "pdno": "005930",
+            "ord_dvsn": "00",
+            "ord_qty": 100,
+            "ord_unpr": 55000
+        },
+        "expected_headers": {
+            "tr_id": "TTTC0011U"
+        },
+        "expected_body": {
+            "CANO": "12345678",
+            "ACNT_PRDT_CD": "01",
+            "PDNO": "005930",
+            "SLL_TYPE": "01",
+            "ORD_DVSN": "00",
+            "ORD_QTY": 100,
+            "ORD_UNPR": 55000
+        },
+        "response_payload": {
+            "rt_cd": "0",
+            "items": [
+                {
+                    "KRX_FWDG_ORD_ORGNO": "00123",
+                    "ODNO": "0000001234",
+                    "ORD_TMD": "101500"
+                }
+            ]
+        }
+    },
+    {
         "method_name": "request_stock_quote_credit",
         "response_model_attr": "StockQuoteCredit",
         "endpoint": "/uapi/domestic-stock/v1/trading/order-credit",
@@ -182,6 +219,47 @@
         }
     },
     {
+        "method_name": "request_stock_quote_credit",
+        "response_model_attr": "StockQuoteCredit",
+        "endpoint": "/uapi/domestic-stock/v1/trading/order-credit",
+        "method": "POST",
+        "call_kwargs": {
+            "tr_id": "TTTC0051U",
+            "cano": "87654321",
+            "acnt_prdt_cd": "03",
+            "pdno": "035420",
+            "crdt_type": "21",
+            "loan_dt": "20230901",
+            "ord_dvsn": "00",
+            "ord_qty": "200",
+            "ord_unpr": "75000"
+        },
+        "expected_headers": {
+            "tr_id": "TTTC0051U"
+        },
+        "expected_body": {
+            "CANO": "87654321",
+            "ACNT_PRDT_CD": "03",
+            "PDNO": "035420",
+            "SLL_TYPE": "",
+            "CRDT_TYPE": "21",
+            "LOAN_DT": "20230901",
+            "ORD_DVSN": "00",
+            "ORD_QTY": "200",
+            "ORD_UNPR": "75000"
+        },
+        "response_payload": {
+            "rt_cd": "0",
+            "items": [
+                {
+                    "KRX_FWDG_ORD_ORGNO": "00999",
+                    "ODNO": "0000005678",
+                    "ORD_TMD": "101510"
+                }
+            ]
+        }
+    },
+    {
         "method_name": "request_stock_quote_correction",
         "response_model_attr": "StockQuoteCorrection",
         "endpoint": "/uapi/domestic-stock/v1/trading/order-rvsecncl",
@@ -259,6 +337,48 @@
             "QTY_ALL_ORD_YN": "N",
             "EXCG_ID_DVSN_CD": "KRX",
             "CNDT_PRIC": "55000"
+        },
+        "response_payload": {
+            "rt_cd": "0",
+            "items": [
+                {
+                    "KRX_FWDG_ORD_ORGNO": "00123",
+                    "ODNO": "0000001234",
+                    "ORD_TMD": "101520"
+                }
+            ]
+        }
+    },
+    {
+        "method_name": "request_stock_quote_correction",
+        "response_model_attr": "StockQuoteCorrection",
+        "endpoint": "/uapi/domestic-stock/v1/trading/order-rvsecncl",
+        "method": "POST",
+        "call_kwargs": {
+            "tr_id": "TTTC0013U",
+            "cano": "12345678",
+            "acnt_prdt_cd": "01",
+            "krx_fwdg_ord_orgno": "00123",
+            "orgn_odno": "0000001234",
+            "ord_dvsn": "00",
+            "rvse_cncl_dvsn_cd": "01",
+            "ord_qty": "50",
+            "ord_unpr": "56000",
+            "qty_all_ord_yn": "N"
+        },
+        "expected_headers": {
+            "tr_id": "TTTC0013U"
+        },
+        "expected_body": {
+            "CANO": "12345678",
+            "ACNT_PRDT_CD": "01",
+            "KRX_FWDG_ORD_ORGNO": "00123",
+            "ORGN_ODNO": "0000001234",
+            "ORD_DVSN": "00",
+            "RVSE_CNCL_DVSN_CD": "01",
+            "ORD_QTY": "50",
+            "ORD_UNPR": "56000",
+            "QTY_ALL_ORD_YN": "N"
         },
         "response_payload": {
             "rt_cd": "0",
@@ -665,6 +785,54 @@
             "PDNO": "005930",
             "ORD_UNPR": "70000",
             "ORD_DVSN": "00",
+            "CRDT_TYPE": "21",
+            "CMA_EVLU_AMT_ICLD_YN": "N",
+            "OVRS_ICLD_YN": "N"
+        },
+        "response_payload": {
+            "rt_cd": "0",
+            "output1": [
+                {
+                    "ord_psbl_cash": "5000000",
+                    "ord_psbl_sbst": "5000000",
+                    "ruse_psbl_amt": "0",
+                    "fund_rpch_chgs": "0",
+                    "psbl_qty_calc_unpr": "70000",
+                    "nrcvb_buy_amt": "0",
+                    "nrcvb_buy_qty": "0",
+                    "max_buy_amt": "5000000",
+                    "max_buy_qty": "71",
+                    "cma_evlu_amt": "0",
+                    "ovrs_re_use_amt_wcrc": "0",
+                    "ord_psbl_frcr_amt_wcrc": "0"
+                }
+            ]
+        }
+    },
+    {
+        "method_name": "get_credit_tradable_inquiry",
+        "response_model_attr": "CreditTradableInquiry",
+        "endpoint": "/uapi/domestic-stock/v1/trading/inquire-credit-psamount",
+        "method": "GET",
+        "call_kwargs": {
+            "cano": "12345678",
+            "acnt_prdt_cd": "01",
+            "pdno": "005930",
+            "ord_unpr": "70000",
+            "ord_dvsn": "41",
+            "crdt_type": "21",
+            "cma_evlu_amt_icld_yn": "N",
+            "ovrs_icld_yn": "N"
+        },
+        "expected_headers": {
+            "tr_id": "TTTC8909R"
+        },
+        "expected_body": {
+            "CANO": "12345678",
+            "ACNT_PRDT_CD": "01",
+            "PDNO": "005930",
+            "ORD_UNPR": "70000",
+            "ORD_DVSN": "41",
             "CRDT_TYPE": "21",
             "CMA_EVLU_AMT_ICLD_YN": "N",
             "OVRS_ICLD_YN": "N"
