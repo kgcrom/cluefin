@@ -115,8 +115,13 @@ class OverseasAccount:
             "END_TIME": end_time,
             "ALGO_ORD_TMD_DVSN_CD": algo_ord_tmd_dvsn_cd,
         }
-        optional = {"SLL_TYPE": sll_type, "CTAC_TLNO": ctac_tlno, "MGCO_APTM_ODNO": mgco_aptm_odno}
-        body.update({key: value for key, value in optional.items() if value is not None})
+        # 문서상 선택 항목은 값이 있을 때만 보낸다. TS 메타데이터 생성기가 `body["KEY"] = value` 꼴만 읽으므로 이 형태를 유지한다.
+        if sll_type is not None:
+            body["SLL_TYPE"] = sll_type
+        if ctac_tlno is not None:
+            body["CTAC_TLNO"] = ctac_tlno
+        if mgco_aptm_odno is not None:
+            body["MGCO_APTM_ODNO"] = mgco_aptm_odno
         response = self.client._post("/uapi/overseas-stock/v1/trading/order", headers=headers, body=body)
         response_data = response.json()
         raise_for_rt_cd(response_data)
