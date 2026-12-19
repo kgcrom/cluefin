@@ -222,8 +222,8 @@ def default_query() -> dict[str, str]:
         ),
         (
             "treasury_stock_trust_contract_decision",
-            AssetTransferPutbackOption,
-            AssetTransferPutbackOptionItem,
+            TreasuryStockTrustContractDecision,
+            TreasuryStockTrustContractDecisionItem,
         ),
         (
             "treasury_stock_trust_contract_termination_decision",

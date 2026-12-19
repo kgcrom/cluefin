@@ -291,6 +291,20 @@ export const boardAndAuditTotalCompensationItemSchema = z.object({
   rm: z.string(),
   /** 결산기준일 */
   stlm_dt: z.string(),
+  /** 사업연도(당기, 전기, 전전기). 분기보고서 응답에는 없다 */
+  fscl_year: z.string().nullish(),
+  /** 보수총액 중 주식기준보상 지급액 */
+  stk_bsd_pd_mendng_totamt: z.string().nullish(),
+  /** 주식매수선택권 행사가능수량 */
+  stk_opt_exrcsbl_qty: z.string().nullish(),
+  /** 주식매수선택권 행사불가수량 */
+  stk_opt_unexrcsbl_qty: z.string().nullish(),
+  /** 주식매수선택권 잔여금액 */
+  stk_opt_rmn_blce: z.string().nullish(),
+  /** 그 외 주식기준 보상 미지급수량 */
+  othr_stk_bsd_cmpn_unpyd_qty: z.string().nullish(),
+  /** 그 외 주식기준 보상 시장가치 */
+  othr_stk_bsd_cmpn_mkt_vl: z.string().nullish(),
 });
 
 /** 개인별 보수지급 금액(5억 이상 상위 5인) 항목 */
@@ -757,6 +771,8 @@ export const boardAndAuditCompensationShareholderApprovedItemSchema = z.object({
   rm: z.string(),
   /** 결산기준일 */
   stlm_dt: z.string(),
+  /** 사업연도(당기, 전기, 전전기) */
+  fscl_year: z.string().nullish(),
 });
 
 /** 이사·감사 전체 보수현황(보수지급금액 유형별) 항목 */
@@ -781,6 +797,20 @@ export const boardAndAuditCompensationByTypeItemSchema = z.object({
   rm: z.string(),
   /** 결산기준일 */
   stlm_dt: z.string(),
+  /** 사업연도(당기, 전기, 전전기). 분기보고서 응답에는 없다 */
+  fscl_year: z.string().nullish(),
+  /** 보수총액 중 주식기준보상 지급액 */
+  stk_bsd_pd_mendng_totamt: z.string().nullish(),
+  /** 주식매수선택권 행사가능수량 */
+  stk_opt_exrcsbl_qty: z.string().nullish(),
+  /** 주식매수선택권 행사불가수량 */
+  stk_opt_unexrcsbl_qty: z.string().nullish(),
+  /** 주식매수선택권 잔여금액 */
+  stk_opt_rmn_blce: z.string().nullish(),
+  /** 그 외 주식기준 보상 미지급수량 */
+  othr_stk_bsd_cmpn_unpyd_qty: z.string().nullish(),
+  /** 그 외 주식기준 보상 시장가치 */
+  othr_stk_bsd_cmpn_mkt_vl: z.string().nullish(),
 });
 
 /** 공모자금 사용내역 항목 */

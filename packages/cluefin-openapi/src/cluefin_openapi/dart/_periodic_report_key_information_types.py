@@ -212,6 +212,13 @@ class BoardAndAuditTotalCompensationItem(BaseModel):
     jan_avrg_mendng_am: str = Field(description="1인 평균 보수 액")
     rm: str = Field(description="비고")
     stlm_dt: str = Field(description="결산기준일")
+    fscl_year: str | None = Field(default=None, description="사업연도(당기, 전기, 전전기). 분기보고서 응답에는 없다")
+    stk_bsd_pd_mendng_totamt: str | None = Field(default=None, description="보수총액 중 주식기준보상 지급액")
+    stk_opt_exrcsbl_qty: str | None = Field(default=None, description="주식매수선택권 행사가능수량")
+    stk_opt_unexrcsbl_qty: str | None = Field(default=None, description="주식매수선택권 행사불가수량")
+    stk_opt_rmn_blce: str | None = Field(default=None, description="주식매수선택권 잔여금액")
+    othr_stk_bsd_cmpn_unpyd_qty: str | None = Field(default=None, description="그 외 주식기준 보상 미지급수량")
+    othr_stk_bsd_cmpn_mkt_vl: str | None = Field(default=None, description="그 외 주식기준 보상 시장가치")
 
 
 class BoardAndAuditTotalCompensation(BaseModel, DartHttpBody[BoardAndAuditTotalCompensationItem]):
@@ -551,6 +558,7 @@ class BoardAndAuditCompensationShareholderApprovedItem(BaseModel):
     gmtsck_confm_amount: str = Field(description="주주총회 승인금액")
     rm: str = Field(description="비고")
     stlm_dt: str = Field(description="결산기준일")
+    fscl_year: str | None = Field(default=None, description="사업연도(당기, 전기, 전전기)")
 
 
 class BoardAndAuditCompensationShareholderApproved(
@@ -572,6 +580,13 @@ class BoardAndAuditCompensationByTypeItem(BaseModel):
     psn1_avrg_pymntamt: str = Field(description="1인 평균 보수액")
     rm: str = Field(description="비고")
     stlm_dt: str = Field(description="결산기준일")
+    fscl_year: str | None = Field(default=None, description="사업연도(당기, 전기, 전전기). 분기보고서 응답에는 없다")
+    stk_bsd_pd_mendng_totamt: str | None = Field(default=None, description="보수총액 중 주식기준보상 지급액")
+    stk_opt_exrcsbl_qty: str | None = Field(default=None, description="주식매수선택권 행사가능수량")
+    stk_opt_unexrcsbl_qty: str | None = Field(default=None, description="주식매수선택권 행사불가수량")
+    stk_opt_rmn_blce: str | None = Field(default=None, description="주식매수선택권 잔여금액")
+    othr_stk_bsd_cmpn_unpyd_qty: str | None = Field(default=None, description="그 외 주식기준 보상 미지급수량")
+    othr_stk_bsd_cmpn_mkt_vl: str | None = Field(default=None, description="그 외 주식기준 보상 시장가치")
 
 
 class BoardAndAuditCompensationByType(BaseModel, DartHttpBody[BoardAndAuditCompensationByTypeItem]):
