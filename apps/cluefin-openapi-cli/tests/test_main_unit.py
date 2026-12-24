@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 
 from cluefin_openapi_cli.main import run_cli
-from cluefin_openapi_cli.registry import CommandSpec, set_registry_provider
+from cluefin_openapi_cli.registry import CommandSpec, RpcRegistry, set_registry_provider
 
 
 class FakeRegistry:
@@ -113,9 +113,7 @@ def setup_module() -> None:
 
 
 def teardown_module() -> None:
-    from cluefin_openapi_cli.registry import EmptyRegistry
-
-    set_registry_provider(EmptyRegistry)
+    set_registry_provider(RpcRegistry)
 
 
 def test_root_defaults_to_summary_json_when_non_tty() -> None:

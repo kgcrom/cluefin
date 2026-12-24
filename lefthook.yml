@@ -14,7 +14,7 @@ pre-push:
   commands:
     python-test:
       glob: "*.py"
-      run: uv run pytest -m "not integration and not slow" --tb=short -q
+      run: uv run pytest -n auto -m "not integration and not slow" --tb=short -q
     # 바뀐 파일만 보면 손대지 않은 호출부 오류를 놓친다(#196). 그래서 include 전체를 본다.
     python-typecheck:
       glob: ["*.py", "pyproject.toml"]

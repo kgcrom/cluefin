@@ -7,11 +7,11 @@ They should be run against the sandbox environment for safety.
 import os
 
 import pytest
-import requests
 from pydantic import SecretStr
 
 from cluefin_openapi.kis._auth import Auth
 from cluefin_openapi.kis._auth_types import ApprovalResponse, TokenResponse
+from cluefin_openapi.kis._exceptions import KISAuthenticationError
 
 
 @pytest.mark.integration
@@ -87,6 +87,5 @@ def test_invalid_credentials_handling():
         token_manager=custom_token_manager,
     )
 
-    # Should raise an HTTP error for unauthorized access
-    with pytest.raises(requests.HTTPError):
+    with pytest.raises(KISAuthenticationError, match="EGW00103"):
         invalid_auth.generate()

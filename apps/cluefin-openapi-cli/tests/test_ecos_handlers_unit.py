@@ -16,7 +16,7 @@ from cluefin_openapi.ecos import (
 from cluefin_openapi_cli.errors import EXIT_BROKER, EXIT_CREDENTIALS, EXIT_USAGE, CliError, classify_exception
 from cluefin_openapi_cli.handlers import ecos as handlers
 from cluefin_openapi_cli.main import run_cli
-from cluefin_openapi_cli.registry import EmptyRegistry, RpcRegistry, set_registry_provider
+from cluefin_openapi_cli.registry import RpcRegistry, set_registry_provider
 
 from ._handler_fakes import assert_all_handlers_broker
 
@@ -259,7 +259,7 @@ def real_registry():
     # Another test file may leave EmptyRegistry installed; run_cli reads whatever provider is current.
     set_registry_provider(RpcRegistry)
     yield
-    set_registry_provider(EmptyRegistry)
+    set_registry_provider(RpcRegistry)
 
 
 @pytest.mark.usefixtures("real_registry")

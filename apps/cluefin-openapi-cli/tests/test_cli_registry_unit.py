@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from cluefin_openapi_cli.registry import CommandSpec, EmptyRegistry, get_registry, set_registry_provider
+from cluefin_openapi_cli.registry import CommandSpec, EmptyRegistry, RpcRegistry, get_registry, set_registry_provider
 
 
 def test_command_spec_qualified_name() -> None:
@@ -47,4 +47,4 @@ def test_get_registry_reuses_provider_instance_until_provider_changes() -> None:
         set_registry_provider(EmptyRegistry)
         assert get_registry() is not first
     finally:
-        set_registry_provider(EmptyRegistry)
+        set_registry_provider(RpcRegistry)

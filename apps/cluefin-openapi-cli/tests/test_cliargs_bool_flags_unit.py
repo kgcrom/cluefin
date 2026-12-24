@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 
 from cluefin_openapi_cli.main import run_cli
-from cluefin_openapi_cli.registry import CommandSpec, EmptyRegistry, set_registry_provider
+from cluefin_openapi_cli.registry import CommandSpec, EmptyRegistry, RpcRegistry, set_registry_provider
 
 _TREND_SETUP = CommandSpec(
     broker="kis",
@@ -40,7 +40,7 @@ def setup_module() -> None:
 
 
 def teardown_module() -> None:
-    set_registry_provider(EmptyRegistry)
+    set_registry_provider(RpcRegistry)
 
 
 def _params(*flags: str) -> dict[str, object]:

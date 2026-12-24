@@ -121,15 +121,14 @@ jobs:
     - name: Run unit tests
       if: matrix.python-version != env.PYTHON_VERSION
       run: |
-        uv run pytest -m "not integration and not slow"
+        uv run pytest -n auto -m "not integration and not slow"
 
-    # 커버리지는 PYTHON_VERSION 칸에서 같은 단위 테스트를 coverage 로 돌려 얻는다.
+    # 커버리지는 PYTHON_VERSION 칸에서 같은 단위 테스트를 pytest-cov 로 돌려 얻는다(xdist 워커 결과를 합쳐 준다).
     # 따로 잡을 두면 같은 테스트를 새 러너에서 설치부터 한 번 더 돌게 된다.
     - name: Run unit tests with coverage
       if: matrix.python-version == env.PYTHON_VERSION
       run: |
-        uv run coverage run -m pytest -m "not integration and not slow"
-        uv run coverage xml
+        uv run pytest -n auto --cov --cov-report=xml -m "not integration and not slow"
 
     - name: Upload coverage to Codacy
       if: matrix.python-version == env.PYTHON_VERSION
