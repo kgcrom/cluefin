@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 import pytest
 
 from cluefin_openapi.kiwoom._client import Client
@@ -29,8 +31,10 @@ def test_get_tick_chart(client: Client):
 
 @pytest.mark.integration
 def test_get_minute_chart(client: Client):
+    # 분봉은 오래된 날짜를 주면 에러 없이 빈 목록이 온다 — 고정 날짜를 쓰지 않는다 (VENDOR_DOC_ERRATA)
+    strt_dt = (date.today() - timedelta(days=30)).strftime("%Y%m%d")
     response = client.overseas_chart.get_minute_chart(
-        stex_tp="ND", stk_cd="NVDA", strt_dt="20260305", tic_scope="1", upd_stkpc_tp="0", exrt_appl_tp="1"
+        stex_tp="ND", stk_cd="NVDA", strt_dt=strt_dt, tic_scope="1", upd_stkpc_tp="0", exrt_appl_tp="1"
     )
     assert_spec_conformance(client, response)
 
@@ -38,6 +42,7 @@ def test_get_minute_chart(client: Client):
     assert response.headers is not None
     assert response.body is not None
     assert isinstance(response.body, OverseasChartMinute)
+    assert response.body.result_list
 
 
 @pytest.mark.integration
