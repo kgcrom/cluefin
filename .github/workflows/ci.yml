@@ -22,6 +22,8 @@ name: CI Pipeline
 
 env:
   PYTHON_VERSION: "3.11"
+  # 커버리지를 재는 칸. 3.12 부터 되는 sysmon 측정이 기본 방식보다 느려짐이 적다.
+  COVERAGE_PYTHON_VERSION: "3.12"
 
 # 연달아 머지되면 앞 커밋의 실행은 취소하고 마지막 커밋만 끝까지 돌린다
 concurrency:
@@ -119,19 +121,21 @@ jobs:
         uv sync --all-packages --all-extras --locked
 
     - name: Run unit tests
-      if: matrix.python-version != env.PYTHON_VERSION
+      if: matrix.python-version != env.COVERAGE_PYTHON_VERSION
       run: |
         uv run pytest -n auto -m "not integration and not slow"
 
-    # 커버리지는 PYTHON_VERSION 칸에서 같은 단위 테스트를 pytest-cov 로 돌려 얻는다(xdist 워커 결과를 합쳐 준다).
+    # 커버리지는 COVERAGE_PYTHON_VERSION 칸에서 같은 단위 테스트를 pytest-cov 로 돌려 얻는다(xdist 워커 결과를 합쳐 준다).
     # 따로 잡을 두면 같은 테스트를 새 러너에서 설치부터 한 번 더 돌게 된다.
     - name: Run unit tests with coverage
-      if: matrix.python-version == env.PYTHON_VERSION
+      if: matrix.python-version == env.COVERAGE_PYTHON_VERSION
+      env:
+        COVERAGE_CORE: sysmon
       run: |
         uv run pytest -n auto --cov --cov-report=xml -m "not integration and not slow"
 
     - name: Upload coverage to Codacy
-      if: matrix.python-version == env.PYTHON_VERSION
+      if: matrix.python-version == env.COVERAGE_PYTHON_VERSION
       env:
         CODACY_API_TOKEN: ${{ secrets.CODACY_API_TOKEN }}
         CODACY_ORGANIZATION_PROVIDER: gh
