@@ -278,6 +278,48 @@ def test_dilution_watch_normalizes_rows_and_computes_pct_of_shares() -> None:
     assert result["calls"] == len(handlers.dilution.DILUTION_KINDS) + 1
 
 
+def _share_count_dart(rows_by_report: dict):
+    def share_count(**kwargs):
+        rows = rows_by_report.get((kwargs["bsns_year"], kwargs["reprt_code"]))
+        return _event_response(rows) if rows else _event_response([], status="013")
+
+    return SimpleNamespace(periodic_report_key_information=SimpleNamespace(get_total_number_of_shares=share_count))
+
+
+@pytest.mark.parametrize(
+    ("labels", "expected"),
+    [
+        (["의결권 있는 주식", "의결권 없는 주식", "합계"], 1),
+        (["의결권 있는 주식", "보통주"], 2),
+        (["의결권 있는\n보통주", "의결권 없는\n우선주"], 1),
+        (["의결권 없는 주식", "합계"], None),
+    ],
+)
+def test_common_shares_reads_the_voting_stock_label_when_there_is_no_common_row(labels, expected) -> None:
+    shares = handlers.common_shares([{"se": label, "istc_totqy": str(i)} for i, label in enumerate(labels, start=1)])
+    assert (shares and shares["issued"]) == expected
+
+
+def test_latest_common_shares_skips_blank_and_later_reports() -> None:
+    dart = _share_count_dart(
+        {
+            ("2026", "11014"): [{"se": "보통주", "istc_totqy": "300", "rcept_no": "20261114000001"}],  # after as_of
+            ("2026", "11012"): [{"se": "합계", "istc_totqy": "-", "rcept_no": "20260814000001"}],
+            ("2026", "11013"): [{"se": "보통주", "istc_totqy": "-", "rcept_no": "20260515000001"}],
+            ("2025", "11011"): [
+                {"se": "우선주식", "istc_totqy": "10", "rcept_no": "20260315000001"},
+                {"se": "보통주식\n(의결권 있는주식)", "istc_totqy": "1,000", "rcept_no": "20260315000001"},
+            ],
+        }
+    )
+
+    shares, report, calls = handlers.latest_common_shares(dart, "00000001", "20261001")
+
+    assert shares == {"issued": 1000, "treasury": None, "outstanding": None}
+    assert report == {"bsns_year": "2025", "reprt_code": "11011", "rcept_no": "20260315000001"}
+    assert calls == 5
+
+
 def test_dilution_watch_defaults_to_the_last_three_years_ending_today_kst(monkeypatch) -> None:
     monkeypatch.setattr(handlers, "_kst_today", lambda: "20261104")
     dart = _RecordingDart()

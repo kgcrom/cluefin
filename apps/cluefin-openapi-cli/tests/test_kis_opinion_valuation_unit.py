@@ -218,7 +218,13 @@ def test_valuation_computes_market_cap_per_and_pbr_from_the_three_sources() -> N
     )
 
     assert out["price"] == {"close": 40000.0, "date": "20261017", "adjusted": False}
-    assert out["shares"] == {"issued": 1_000_000, "treasury": 100_000, "outstanding": 900_000, "report": "2026-11013"}
+    assert out["shares"] == {
+        "issued": 1_000_000,
+        "treasury": 100_000,
+        "outstanding": 900_000,
+        "report": "2026-11013",
+        "share_factor": 1.0,
+    }
     assert out["market_cap"] == pytest.approx(400)  # 40,000 × 1,000,000 / 1e8 억원
     assert out["ttm_net_income_owners"] == pytest.approx(400)
     assert out["per_ttm"] == pytest.approx(1.0)
@@ -241,6 +247,55 @@ def test_valuation_without_a_common_share_row_leaves_market_cap_null() -> None:
     assert out["per_ttm"] is None
     assert out["pbr"] is None
     assert out["per_by_year"][0]["per"] == pytest.approx(1.0)  # EPS-based PER needs no share count
+
+
+class _DartBlankQuarter(_Dart):
+    """The 2026 Q1 report states no share count — only 합계·비고 rows of "-", as DART answers for many filers."""
+
+    def get_total_number_of_shares(self, corp_code, bsns_year, reprt_code):
+        blank = [{"se": "합계", "istc_totqy": "-"}, {"se": "비고", "istc_totqy": "-"}]
+        stated, self._shares = self._shares, blank if (bsns_year, reprt_code) == ("2026", "11013") else self._shares
+        try:
+            return super().get_total_number_of_shares(corp_code, bsns_year, reprt_code)
+        finally:
+            self._shares = stated
+
+
+class _KisSplit(_Kis):
+    """Raw close 200,000 at the 2025 year end, then a 1:5 split; adjusted closes are 40,000 throughout."""
+
+    def get_stock_period_quote(self, market, code, start, end, period, adj):  # noqa: PLR0913
+        self._candles = (
+            [_candle("20251230", "200000" if adj == "1" else "40000")]
+            if end == "20251231"
+            else [_candle("20261017", "40000")]
+        )
+        return super().get_stock_period_quote(market, code, start, end, period, adj)
+
+
+def test_valuation_falls_back_to_the_last_report_that_states_a_share_count() -> None:
+    session = _Session(_session().kis, _DartBlankQuarter(_statements(), list(SHARES)))
+
+    out = handlers.handle_kis_stock_valuation(
+        {"stock_code": "000001", "corp_code": "00000001", "as_of": "20261018"}, session
+    )
+
+    assert out["shares"]["report"] == "2025-11011"
+    assert out["shares"]["share_factor"] == 1.0
+    assert out["market_cap"] == pytest.approx(400)
+    assert out["calls"] == len(session.dart.calls) + len(session.kis.calls)
+
+
+def test_valuation_rescales_an_older_share_count_across_a_split() -> None:
+    session = _Session(_KisSplit([], dict(ESTIMATE), []), _DartBlankQuarter(_statements(), list(SHARES)))
+
+    out = handlers.handle_kis_stock_valuation(
+        {"stock_code": "000001", "corp_code": "00000001", "as_of": "20261018"}, session
+    )
+
+    assert out["shares"]["issued"] == 1_000_000  # as filed
+    assert out["shares"]["share_factor"] == pytest.approx(5.0)
+    assert out["market_cap"] == pytest.approx(2000)  # 40,000 × 5,000,000 / 1e8 억원
 
 
 def test_valuation_without_a_close_is_exit_4_before_any_dart_call() -> None:

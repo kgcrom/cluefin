@@ -1071,36 +1071,53 @@ def _default_bgn_de(end_de: str) -> str:
     return max(start.strftime("%Y%m%d"), _MAJOR_EVENT_MIN_DATE)
 
 
-# Candidates in descending filing-order so the first one filed on or before `end_de` is the
-# closest periodic report to it — mirrors `fetch_reports`'s windowing but for `share-count`,
-# which has no statement basis and returns one snapshot per (year, reprt_code), not a series.
+# Newest period first. Mirrors `fetch_reports`'s windowing but for `share-count`, which has no
+# statement basis and returns one snapshot per (year, reprt_code), not a series.
 _SHARE_COUNT_REPRT_CODES = ("11011", "11014", "11012", "11013")
 
 
-def _latest_share_count(dart, corp_code: str, end_de: str) -> tuple[float | None, dict | None, int]:
-    """Outstanding common-share count (`istc_totqy`, se=보통주) nearest `end_de`, and call count.
+def common_shares(rows: list[dict]) -> dict | None:
+    """The common-stock row of `share-count` as numbers, or None without a common-stock count."""
+    # 공시마다 라벨이 다르다: "보통주", "보통주식\n(의결권 있는주식)", "의결권 있는\n보통주", "의결권 있는 주식" 등.
+    labelled = [("".join(str(row.get("se") or "").split()), row) for row in rows]
+    prefixes = ("보통주", "의결권있는보통주", "의결권있는주식")
+    common = next((row for prefix in prefixes for label, row in labelled if label.startswith(prefix)), None)
+    issued = statements.won(common.get("istc_totqy")) if common else None
+    if common is None or issued is None:
+        return None
+    return {
+        "issued": issued,
+        "treasury": statements.won(common.get("tesstk_co")),
+        "outstanding": statements.won(common.get("distb_stock_co")),
+    }
 
-    Returns `(issued_common_shares, report, calls)`; `report` is `None` when no periodic report's
-    share-count was received by `end_de` (e.g. a company too newly listed for the window).
+
+def latest_common_shares(
+    dart, corp_code: str, as_of: str, keys: list[tuple[int, str]] | None = None
+) -> tuple[dict | None, dict | None, int]:
+    """(common shares, report, calls) from the newest report received by `as_of` that states a count.
+
+    Many filers leave the table blank in Q1/Q3 reports (only 합계·비고 rows of "-"; 28 of 40 large caps for 2026 Q3),
+    so a report without a common-stock count is skipped, not taken as the answer. `keys` are the
+    (year, reprt_code) candidates, newest first; default this year's and last year's four reports.
     """
-    year = int(end_de[:4])
+    year = int(as_of[:4])
+    keys = keys or [(y, code) for y in (year, year - 1) for code in _SHARE_COUNT_REPRT_CODES]
     calls = 0
-    for y in (year, year - 1):
-        for reprt_code in _SHARE_COUNT_REPRT_CODES:
-            rows = dart_rows(
-                dart.periodic_report_key_information.get_total_number_of_shares(
-                    corp_code=corp_code, bsns_year=str(y), reprt_code=reprt_code
-                )
+    for bsns_year, reprt_code in keys:
+        rows = dart_rows(
+            dart.periodic_report_key_information.get_total_number_of_shares(
+                corp_code=corp_code, bsns_year=str(bsns_year), reprt_code=reprt_code
             )
-            calls += 1
-            if not rows:
-                continue
-            rcept_no = str(rows[0].get("rcept_no") or "")
-            if not rcept_no or rcept_no[:8] > end_de:
-                continue
-            common = next((row for row in rows if str(row.get("se") or "").strip() == "보통주"), None)
-            issued = statements.won(common.get("istc_totqy")) if common else None
-            return issued, {"bsns_year": str(y), "reprt_code": reprt_code, "rcept_no": rcept_no}, calls
+        )
+        calls += 1
+        shares = common_shares(rows)
+        if shares is None:
+            continue
+        rcept_no = str(rows[0].get("rcept_no") or "")
+        if rcept_no[:8] > as_of:
+            continue
+        return shares, {"bsns_year": str(bsns_year), "reprt_code": reprt_code, "rcept_no": rcept_no}, calls
     return None, None, calls
 
 
@@ -1113,8 +1130,8 @@ def _latest_share_count(dart, corp_code: str, end_de: str) -> tuple[float | None
         "each row mapped to common fields (rcept_dt, kind, amount_won, conversion_price, refixing_floor "
         "[the lowest adjusted conversion/exercise price a CB/BW can refix to], new_shares [signed: positive "
         "adds to the float, negative removes from it], pct_of_shares). pct_of_shares divides new_shares by "
-        "the outstanding common-share count (dart share-count, se=보통주) of the periodic report closest to "
-        "end_de — see share_base. Treasury-stock *retirement* (소각) is a periodic-report item, not a "
+        "the issued common-share count (dart share-count, se=보통주) of the newest periodic report received by "
+        "end_de that states one — see share_base. Treasury-stock *retirement* (소각) is a periodic-report item, not a "
         "major-event report, so it is not covered here; see not_covered and use dart report-item "
         "treasury-stock for it. status 013 (no report of that kind in range) is not an error — that kind "
         "contributes no rows and is listed in empty_kinds. Default range is the last 3 years ending today "
@@ -1165,7 +1182,8 @@ def handle_dilution_watch(params: dict, session) -> dict:
             continue
         rows.extend(dilution.normalize_row(kind, item) for item in items)
 
-    total_shares, share_report, share_calls = _latest_share_count(dart, corp_code, end_de)
+    shares, share_report, share_calls = latest_common_shares(dart, corp_code, end_de)
+    total_shares = shares["issued"] if shares else None
     calls += share_calls
     rows = [dilution.with_pct_of_shares(row, total_shares) for row in rows]
     rows.sort(key=lambda row: row.rcept_dt, reverse=True)
