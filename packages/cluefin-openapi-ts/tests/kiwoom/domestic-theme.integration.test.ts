@@ -24,7 +24,8 @@ describe('Kiwoom DomesticTheme', () => {
       stexTp: '1',
     });
     assertKiwoomResponse(res);
-    assertKiwoomSpecConformance(themeGroupResponseSchema);
+    // 테마명은 문서 Length(20)를 넘는다 — VENDOR_DOC_ERRATA "길이"
+    assertKiwoomSpecConformance(themeGroupResponseSchema, { ignoreLength: ['thema_grp.thema_nm'] });
   });
 
   it('getThemeGroupStocks', async () => {

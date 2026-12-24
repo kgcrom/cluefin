@@ -20,7 +20,8 @@ def test_get_theme_group(client: Client):
         flu_pl_amt_tp="1",
         stex_tp="1",
     )
-    assert_spec_conformance(client, response)
+    # 테마명은 문서 Length(20)를 넘는다 — VENDOR_DOC_ERRATA "길이"
+    assert_spec_conformance(client, response, ignore_length=["thema_grp.thema_nm"])
     assert response.headers is not None
     assert response.body is not None
     assert isinstance(response.body, DomesticThemeGroup)
