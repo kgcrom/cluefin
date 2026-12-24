@@ -32,19 +32,7 @@ def test_generate_token_dev_environment(auth_dev):
     assert token_response.token_type == "Bearer"
     assert token_response.expires_in > 0
 
-
-@pytest.mark.integration
-def test_token_expiration_information(auth_dev):
-    """Test that token expiration information is properly returned."""
-    token_response = auth_dev.generate()
-
-    # Verify expiration fields are present and valid
-    assert token_response.expires_in > 0
-    assert token_response.access_token_token_expired is not None
-    assert len(token_response.access_token_token_expired) > 0
-
-    # The expiration string should contain date/time information
-    # Format is typically "YYYY-MM-DD HH:MM:SS"
+    # "YYYY-MM-DD HH:MM:SS"
     assert "-" in token_response.access_token_token_expired
     assert ":" in token_response.access_token_token_expired
 

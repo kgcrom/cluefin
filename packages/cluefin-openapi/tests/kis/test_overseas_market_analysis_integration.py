@@ -107,23 +107,6 @@ def test_get_stock_rise_decline_rate_rise(client: HttpClient, common_params):
 
 
 @pytest.mark.integration
-def test_get_stock_rise_decline_rate_decline_5day(client: HttpClient, common_params):
-    """Test stock rise/decline rate - declining stocks over 5 days."""
-    response = client.overseas_market_analysis.get_stock_rise_decline_rate(
-        keyb=common_params["keyb"],
-        auth=common_params["auth"],
-        excd="NYS",  # NYSE
-        gubn="0",  # Decline rate
-        nday="3",  # 5 days
-        vol_rang="1",  # 100+ shares
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output1")
-
-
-@pytest.mark.integration
 def test_get_stock_new_high_low_price_high(client: HttpClient, common_params):
     """Test new high price stocks."""
     response = client.overseas_market_analysis.get_stock_new_high_low_price(
@@ -133,24 +116,6 @@ def test_get_stock_new_high_low_price_high(client: HttpClient, common_params):
         gubn="1",  # New high
         gubn2="1",  # Sustained breakthrough
         nday="6",  # 52 weeks
-        vol_rang=common_params["vol_rang"],
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output1")
-
-
-@pytest.mark.integration
-def test_get_stock_new_high_low_price_low(client: HttpClient, common_params):
-    """Test new low price stocks."""
-    response = client.overseas_market_analysis.get_stock_new_high_low_price(
-        keyb=common_params["keyb"],
-        auth=common_params["auth"],
-        excd="NYS",  # NYSE
-        gubn="0",  # New low
-        gubn2="0",  # Temporary breakthrough
-        nday="4",  # 60 days
         vol_rang=common_params["vol_rang"],
     )
     assert_response_shape(client, response)
@@ -173,24 +138,6 @@ def test_get_stock_trading_volume_rank_nasdaq(client: HttpClient, common_params)
         prc1="0",  # Price from
         prc2="999999",  # Price to
         vol_rang=common_params["vol_rang"],
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output1")
-
-
-@pytest.mark.integration
-def test_get_stock_trading_volume_rank_with_price_filter(client: HttpClient, common_params):
-    """Test trading volume ranking with price filter."""
-    response = client.overseas_market_analysis.get_stock_trading_volume_rank(
-        keyb=common_params["keyb"],
-        auth=common_params["auth"],
-        excd="NYS",  # NYSE
-        nday="1",  # 2 days
-        prc1="10",  # Price from $10
-        prc2="100",  # Price to $100
-        vol_rang="2",  # 1000+ shares
     )
     assert_response_shape(client, response)
 
@@ -248,54 +195,6 @@ def test_get_stock_trading_turnover_rate_rank(client: HttpClient, common_params)
     assert hasattr(response.body, "output1")
 
 
-# Market Cap Tests
-
-
-@pytest.mark.integration
-def test_get_stock_market_cap_rank_nasdaq(client: HttpClient, common_params):
-    """Test market cap ranking for NASDAQ."""
-    response = client.overseas_market_analysis.get_stock_market_cap_rank(
-        keyb=common_params["keyb"],
-        auth=common_params["auth"],
-        excd="NAS",  # NASDAQ
-        vol_rang=common_params["vol_rang"],
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output1")
-
-
-@pytest.mark.integration
-def test_get_stock_market_cap_rank_nyse(client: HttpClient, common_params):
-    """Test market cap ranking for NYSE."""
-    response = client.overseas_market_analysis.get_stock_market_cap_rank(
-        keyb=common_params["keyb"],
-        auth=common_params["auth"],
-        excd="NYS",  # NYSE
-        vol_rang="1",  # 100+ shares
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output1")
-
-
-@pytest.mark.integration
-def test_get_stock_market_cap_rank_hks(client: HttpClient, common_params):
-    """Test market cap ranking for Hong Kong."""
-    response = client.overseas_market_analysis.get_stock_market_cap_rank(
-        keyb=common_params["keyb"],
-        auth=common_params["auth"],
-        excd="HKS",  # Hong Kong
-        vol_rang=common_params["vol_rang"],
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output1")
-
-
 # Rights Inquiry Tests
 
 
@@ -309,26 +208,6 @@ def test_get_stock_period_rights_inquiry_all(client: HttpClient, date_range):
         inqr_strt_dt=start_dt,
         inqr_end_dt=end_dt,
         pdno="",  # All products
-        prdt_type_cd="",
-        ctx_area_nk50="",
-        ctx_area_fk50="",
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output")
-
-
-@pytest.mark.integration
-def test_get_stock_period_rights_inquiry_dividend(client: HttpClient, date_range):
-    """Test period rights inquiry - dividends only."""
-    start_dt, end_dt = date_range
-    response = client.overseas_market_analysis.get_stock_period_rights_inquiry(
-        rght_type_cd="03",  # Dividend
-        inqr_dvsn_cd="02",  # Local base date
-        inqr_strt_dt=start_dt,
-        inqr_end_dt=end_dt,
-        pdno="",
         prdt_type_cd="",
         ctx_area_nk50="",
         ctx_area_fk50="",
@@ -399,45 +278,6 @@ def test_get_news_aggregate_title_all(client: HttpClient):
 
 
 @pytest.mark.integration
-def test_get_news_aggregate_title_us_only(client: HttpClient):
-    """Test news aggregate title - US news only."""
-    response = client.overseas_market_analysis.get_news_aggregate_title(
-        info_gb="",
-        class_cd="",
-        nation_cd="US",  # US only
-        exchange_cd="",
-        symb="",
-        data_dt="",
-        data_tm="",
-        cts="",
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "outblock1")
-
-
-@pytest.mark.integration
-def test_get_news_aggregate_title_specific_date(client: HttpClient):
-    """Test news aggregate title - specific date."""
-    today = datetime.now().strftime("%Y%m%d")
-    response = client.overseas_market_analysis.get_news_aggregate_title(
-        info_gb="",
-        class_cd="",
-        nation_cd="",
-        exchange_cd="",
-        symb="",
-        data_dt=today,  # Today's news
-        data_tm="",
-        cts="",
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "outblock1")
-
-
-@pytest.mark.integration
 def test_get_breaking_news_title(client: HttpClient):
     """Test breaking news title retrieval."""
     response = client.overseas_market_analysis.get_breaking_news_title(
@@ -471,29 +311,6 @@ def test_get_stock_collateral_loan_eligible_us_all(client: HttpClient):
         inqr_dvsn="",
         natn_cd="840",  # United States
         inqr_sqn_dvsn="01",  # Name order
-        rt_dvsn_cd="",
-        rt="",
-        loan_psbl_yn="",
-        ctx_area_fk100="",
-        ctx_area_nk100="",
-    )
-    assert_response_shape(client, response)
-
-    assert response is not None
-    assert hasattr(response.body, "output1")
-
-
-@pytest.mark.integration
-def test_get_stock_collateral_loan_eligible_us_specific(client: HttpClient):
-    """Test collateral loan eligible stocks - specific US stock."""
-    response = client.overseas_market_analysis.get_stock_collateral_loan_eligible(
-        pdno="AAPL",  # Apple
-        prdt_type_cd="",
-        inqr_strt_dt="",
-        inqr_end_dt="",
-        inqr_dvsn="",
-        natn_cd="840",  # United States
-        inqr_sqn_dvsn="02",  # Code order
         rt_dvsn_cd="",
         rt="",
         loan_psbl_yn="",

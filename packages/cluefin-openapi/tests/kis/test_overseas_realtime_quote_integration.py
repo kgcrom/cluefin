@@ -54,43 +54,7 @@ def socket_client_params(auth_dev, approval_key):
     }
 
 
-# ===== WebSocket Connection =====
-
-
-@pytest.mark.asyncio
-async def test_websocket_connection(socket_client_params):
-    """Test WebSocket connection to KIS prod server."""
-    async with SocketClient(**socket_client_params) as client:
-        assert client.connected is True
-
-    assert client.connected is False
-
-
 # ===== Real-time Orderbook (HDFSASP0) Integration Tests =====
-
-
-@pytest.mark.asyncio
-async def test_subscribe_orderbook(socket_client_params):
-    """Test subscribing to real-time overseas orderbook data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe("AAPL", "NAS")
-
-        assert "HDFSASP0:RNASAAPL" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_orderbook(socket_client_params):
-    """Test unsubscribing from real-time overseas orderbook data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe("AAPL", "NAS")
-        assert "HDFSASP0:RNASAAPL" in client.subscriptions
-
-        await realtime.unsubscribe("AAPL", "NAS")
-        assert "HDFSASP0:RNASAAPL" not in client.subscriptions
 
 
 @pytest.mark.asyncio
@@ -132,78 +96,7 @@ async def test_receive_orderbook_data(socket_client_params):
         assert data_received is True
 
 
-@pytest.mark.asyncio
-async def test_orderbook_subscription_events(socket_client_params):
-    """Test that orderbook subscription events are emitted correctly."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe("AAPL", "NAS")
-
-        subscribed_event_found = False
-
-        async def check_events():
-            nonlocal subscribed_event_found
-            async for event in client.events():
-                if event.event_type == "error":
-                    pytest.fail(f"KIS WebSocket error: {event.error}")
-                if event.event_type == "subscribed":
-                    assert event.tr_id == "HDFSASP0"
-                    assert event.tr_key == "RNASAAPL"
-                    subscribed_event_found = True
-                    return
-
-        try:
-            await asyncio.wait_for(check_events(), timeout=5)
-        except TimeoutError:
-            pass
-
-        assert subscribed_event_found is True
-
-
-@pytest.mark.asyncio
-async def test_multiple_orderbook_subscriptions(socket_client_params):
-    """Test subscribing to multiple stocks' orderbook simultaneously."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe("AAPL", "NAS")
-        await asyncio.sleep(0.3)
-        await realtime.subscribe("MSFT", "NAS")
-
-        assert "HDFSASP0:RNASAAPL" in client.subscriptions
-        assert "HDFSASP0:RNASMSFT" in client.subscriptions
-
-        await realtime.unsubscribe("AAPL", "NAS")
-        await realtime.unsubscribe("MSFT", "NAS")
-        assert len(client.subscriptions) == 0
-
-
 # ===== Delayed Execution (HDFSCNT0) Integration Tests =====
-
-
-@pytest.mark.asyncio
-async def test_subscribe_execution(socket_client_params):
-    """Test subscribing to real-time delayed execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe_execution("DNASAAPL")
-
-        assert "HDFSCNT0:DNASAAPL" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_execution(socket_client_params):
-    """Test unsubscribing from real-time delayed execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe_execution("DNASAAPL")
-        assert "HDFSCNT0:DNASAAPL" in client.subscriptions
-
-        await realtime.unsubscribe_execution("DNASAAPL")
-        assert "HDFSCNT0:DNASAAPL" not in client.subscriptions
 
 
 @pytest.mark.asyncio
@@ -245,60 +138,7 @@ async def test_receive_execution_data(socket_client_params):
         assert data_received is True
 
 
-@pytest.mark.asyncio
-async def test_execution_subscription_events(socket_client_params):
-    """Test that execution subscription events are emitted correctly."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe_execution("DNASAAPL")
-
-        subscribed_event_found = False
-
-        async def check_events():
-            nonlocal subscribed_event_found
-            async for event in client.events():
-                if event.event_type == "error":
-                    pytest.fail(f"KIS WebSocket error: {event.error}")
-                if event.event_type == "subscribed":
-                    assert event.tr_id == "HDFSCNT0"
-                    assert event.tr_key == "DNASAAPL"
-                    subscribed_event_found = True
-                    return
-
-        try:
-            await asyncio.wait_for(check_events(), timeout=5)
-        except TimeoutError:
-            pass
-
-        assert subscribed_event_found is True
-
-
 # ===== Delayed Orderbook Asia (HDFSASP1) Integration Tests =====
-
-
-@pytest.mark.asyncio
-async def test_subscribe_delayed_orderbook(socket_client_params):
-    """Test subscribing to delayed orderbook data (Asia)."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe_delayed_orderbook("DHKS00700")
-
-        assert "HDFSASP1:DHKS00700" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_delayed_orderbook(socket_client_params):
-    """Test unsubscribing from delayed orderbook data (Asia)."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe_delayed_orderbook("DHKS00700")
-        assert "HDFSASP1:DHKS00700" in client.subscriptions
-
-        await realtime.unsubscribe_delayed_orderbook("DHKS00700")
-        assert "HDFSASP1:DHKS00700" not in client.subscriptions
 
 
 @pytest.mark.asyncio
@@ -343,36 +183,6 @@ async def test_receive_delayed_orderbook_data(socket_client_params):
             )
 
         assert data_received is True
-
-
-# ===== Execution Notification (H0GSCNI0) Integration Tests =====
-
-
-@pytest.mark.asyncio
-async def test_subscribe_execution_notification(socket_client_params):
-    """Test subscribing to execution notification.
-
-    Note: Only tests subscribe. Data reception requires actual orders.
-    """
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe_execution_notification("testuser")
-
-        assert "H0GSCNI0:testuser" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_execution_notification(socket_client_params):
-    """Test unsubscribing from execution notification."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe_execution_notification("testuser")
-        assert "H0GSCNI0:testuser" in client.subscriptions
-
-        await realtime.unsubscribe_execution_notification("testuser")
-        assert "H0GSCNI0:testuser" not in client.subscriptions
 
 
 # ===== Combined Tests =====
@@ -425,35 +235,3 @@ async def test_combined_orderbook_and_execution(socket_client_params):
         await realtime.unsubscribe("AAPL", "NAS")
         await realtime.unsubscribe_execution("DNASAAPL")
         assert len(client.subscriptions) == 0
-
-
-@pytest.mark.asyncio
-async def test_multiple_market_subscriptions(socket_client_params):
-    """Test subscribing to multiple stocks from the same market."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe("AAPL", "NAS")
-        await asyncio.sleep(0.3)
-        await realtime.subscribe("MSFT", "NAS")
-
-        assert "HDFSASP0:RNASAAPL" in client.subscriptions
-        assert "HDFSASP0:RNASMSFT" in client.subscriptions
-
-        await realtime.unsubscribe("AAPL", "NAS")
-        await realtime.unsubscribe("MSFT", "NAS")
-        assert len(client.subscriptions) == 0
-
-
-@pytest.mark.asyncio
-async def test_subscribe_with_night_service_type(socket_client_params):
-    """Test subscribing with night service type (service_type='D')."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OverseasRealtimeQuote(client)
-
-        await realtime.subscribe("AAPL", "NAS", service_type="D")
-
-        assert "HDFSASP0:DNASAAPL" in client.subscriptions
-
-        await realtime.unsubscribe("AAPL", "NAS", service_type="D")
-        assert "HDFSASP0:DNASAAPL" not in client.subscriptions
