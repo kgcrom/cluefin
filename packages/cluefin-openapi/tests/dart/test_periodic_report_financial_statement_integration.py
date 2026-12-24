@@ -1,11 +1,7 @@
 import io
 import logging
-import os
-import time
 import zipfile
-from pathlib import Path
 
-import dotenv
 import pytest
 
 from cluefin_openapi.dart._client import Client
@@ -33,7 +29,6 @@ BSNS_YEAR = "2024"
 REPRT_CODE = "11011"
 IDX_CL_CODE = "M210000"
 FS_DIV = "CFS"
-REQUEST_DELAY_SECONDS = 1.0
 
 REQUEST_PARAMS = {
     "corp_code": CORP_CODE,
@@ -61,12 +56,6 @@ ENDPOINTS = [
         {"fs_div": FS_DIV},
     ),
     (
-        "get_single_company_major_indicators",
-        SingleCompanyMajorIndicator,
-        SingleCompanyMajorIndicatorItem,
-        {"idx_cl_code": IDX_CL_CODE},
-    ),
-    (
         "get_multi_company_major_indicators",
         MultiCompanyMajorIndicator,
         MultiCompanyMajorIndicatorItem,
@@ -75,14 +64,7 @@ ENDPOINTS = [
 ]
 
 
-@pytest.fixture
-def client() -> Client:
-    time.sleep(REQUEST_DELAY_SECONDS)
-    dotenv.load_dotenv(dotenv_path=Path(__file__).resolve().parents[4] / ".env.test")
-    return Client(auth_key=os.getenv("DART_AUTH_KEY", ""))
-
-
-@pytest.fixture
+@pytest.fixture(scope="module")
 def service(client: Client) -> PeriodicReportFinancialStatement:
     return PeriodicReportFinancialStatement(client)
 
@@ -99,8 +81,6 @@ def test_periodic_report_financial_statement_endpoints(
     item_type: type,
     extra_kwargs: dict,
 ) -> None:
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     method = getattr(service, method_name)
     response = method(**REQUEST_PARAMS, **extra_kwargs)
 
@@ -118,11 +98,9 @@ def test_periodic_report_financial_statement_endpoints(
 
 
 @pytest.mark.integration
-def test_get_single_company_major_indicators_returns_expected_fields(
+def test_get_single_company_major_indicators(
     service: PeriodicReportFinancialStatement,
 ) -> None:
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     response = service.get_single_company_major_indicators(
         corp_code=CORP_CODE,
         bsns_year=BSNS_YEAR,
@@ -135,44 +113,24 @@ def test_get_single_company_major_indicators_returns_expected_fields(
     assert response.result.status == DartStatusCode.SUCCESS
 
     items = response.result.list or []
-    assert all(item.idx_cl_code == IDX_CL_CODE for item in items)
-
-    if items:
-        first_item = items[0]
-        assert first_item.corp_code == CORP_CODE
-        assert first_item.idx_nm
-        if first_item.idx_val is not None:
-            assert first_item.idx_val
-
-
-@pytest.mark.integration
-def test_get_single_company_major_indicators_matches_request_metadata(
-    service: PeriodicReportFinancialStatement,
-) -> None:
-    time.sleep(REQUEST_DELAY_SECONDS)
-
-    response = service.get_single_company_major_indicators(
-        corp_code=CORP_CODE,
-        bsns_year=BSNS_YEAR,
-        reprt_code=REPRT_CODE,
-        idx_cl_code=IDX_CL_CODE,
-    )
-
-    assert response.result is not None
-    assert response.result.status == DartStatusCode.SUCCESS
-
-    items = response.result.list or []
+    assert items
     for item in items:
+        assert isinstance(item, SingleCompanyMajorIndicatorItem)
+        assert item.corp_code == CORP_CODE
         assert item.bsns_year == BSNS_YEAR
         assert item.reprt_code == REPRT_CODE
+        assert item.idx_cl_code == IDX_CL_CODE
+
+    first_item = items[0]
+    assert first_item.idx_nm
+    if first_item.idx_val is not None:
+        assert first_item.idx_val
 
 
 @pytest.mark.integration
 def test_periodic_report_financial_statement_xbrl_taxonomy(
     service: PeriodicReportFinancialStatement,
 ) -> None:
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     response = service.get_xbrl_taxonomy("BS1")
 
     assert isinstance(response, XbrlTaxonomy)
@@ -195,16 +153,12 @@ def test_download_financial_statement_xbrl(
 ) -> None:
     logger.info(f"tmp_path: {tmp_path}")
 
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     major_accounts = service.get_single_company_major_accounts(**REQUEST_PARAMS)
     account_items = major_accounts.result.list or []
     assert account_items, "단일회사 주요계정 데이터가 비어 있습니다."
 
     rcept_no = account_items[0].rcept_no
     logger.info(f"rcept_no: {rcept_no}")
-
-    time.sleep(REQUEST_DELAY_SECONDS)
 
     # ZIP 파일 내용 확인을 위해 raw 바이트 저장
     raw_path = tmp_path / "fnlttXbrl_raw.zip"
@@ -269,8 +223,6 @@ def test_quarterly_report_single_company_major_accounts_bfefrmtrm_is_none(
     reprt_name: str,
 ) -> None:
     """분기/반기 보고서의 단일회사 주요계정에서 bfefrmtrm_* 필드가 None인지 검증"""
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     response = service.get_single_company_major_accounts(
         corp_code=CORP_CODE,
         bsns_year=BSNS_YEAR,
@@ -304,8 +256,6 @@ def test_quarterly_report_multi_company_major_accounts_bfefrmtrm_is_none(
     reprt_name: str,
 ) -> None:
     """분기/반기 보고서의 다중회사 주요계정에서 bfefrmtrm_* 필드가 None인지 검증"""
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     response = service.get_multi_company_major_accounts(
         corp_code=CORP_CODE,
         bsns_year=BSNS_YEAR,
@@ -339,8 +289,6 @@ def test_quarterly_report_single_company_full_statements_bfefrmtrm_is_none(
     reprt_name: str,
 ) -> None:
     """분기/반기 보고서의 전체 재무제표에서 bfefrmtrm_* 필드가 None인지 검증"""
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     response = service.get_single_company_full_statements(
         corp_code=CORP_CODE,
         bsns_year=BSNS_YEAR,

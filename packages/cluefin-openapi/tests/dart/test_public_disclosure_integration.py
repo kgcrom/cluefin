@@ -1,8 +1,3 @@
-import os
-import time
-from pathlib import Path
-
-import dotenv
 import pytest
 
 from cluefin_openapi.dart._client import Client
@@ -17,22 +12,13 @@ from cluefin_openapi.dart._public_disclosure_types import (
 )
 
 
-@pytest.fixture
-def client() -> Client:
-    time.sleep(1)
-    dotenv.load_dotenv(dotenv_path=Path(__file__).resolve().parents[4] / ".env.test")
-    return Client(auth_key=os.getenv("DART_AUTH_KEY", ""))
-
-
-@pytest.fixture
+@pytest.fixture(scope="module")
 def service(client: Client) -> PublicDisclosure:
     return PublicDisclosure(client)
 
 
 @pytest.mark.integration
 def test_public_disclosure_search(service: PublicDisclosure) -> None:
-    time.sleep(1)
-
     response = service.public_disclosure_search(
         corp_code="00126380",
         page_count=5,
@@ -47,8 +33,6 @@ def test_public_disclosure_search(service: PublicDisclosure) -> None:
 
 @pytest.mark.integration
 def test_company_overview(service: PublicDisclosure) -> None:
-    time.sleep(1)
-
     overview = service.company_overview("00126380")
     assert isinstance(overview, CompanyOverview)
     assert overview.stock_name == "삼성전자"
@@ -57,8 +41,6 @@ def test_company_overview(service: PublicDisclosure) -> None:
 
 @pytest.mark.integration
 def test_corp_code(service: PublicDisclosure) -> None:
-    time.sleep(1)
-
     response = service.corp_code()
 
     assert isinstance(response, UniqueNumber)
@@ -81,7 +63,6 @@ def test_disclosure_document_file_integration(
     service: PublicDisclosure,
     tmp_path,
 ) -> None:
-    time.sleep(1)
     search = service.public_disclosure_search(
         corp_code="00126380",
         page_count=1,
@@ -89,7 +70,6 @@ def test_disclosure_document_file_integration(
     items = search.result.list or []
     assert items, "공시 검색 결과가 비어 있습니다."
 
-    time.sleep(1)
     destination = tmp_path / "document.xml"
     saved_path = service.disclosure_document_file(
         items[0].rcept_no,
@@ -106,7 +86,6 @@ def test_disclosure_document_files_integration(
     service: PublicDisclosure,
     tmp_path,
 ) -> None:
-    time.sleep(1)
     search = service.public_disclosure_search(
         corp_code="00126380",
         pblntf_ty="A",
@@ -118,7 +97,6 @@ def test_disclosure_document_files_integration(
     assert items, "공시 검색 결과가 비어 있습니다."
     rcept_no = items[0].rcept_no
 
-    time.sleep(1)
     saved = service.disclosure_document_files(rcept_no, destination=tmp_path, overwrite=True)
 
     assert saved[0].name == f"{rcept_no}.xml"
@@ -132,8 +110,6 @@ def test_public_disclosure_search_pblntf_ty_a_ignores_detail_type(service: Publi
     DART API에서 pblntf_ty=A를 지정하면 pblntf_detail_ty 파라미터와 관계없이
     모든 정기공시(사업보고서, 반기보고서, 분기보고서)를 반환합니다.
     """
-    time.sleep(1)
-
     # pblntf_ty=A와 pblntf_detail_ty=A001(사업보고서) 함께 지정
     response_with_detail = service.public_disclosure_search(
         pblntf_ty="A",

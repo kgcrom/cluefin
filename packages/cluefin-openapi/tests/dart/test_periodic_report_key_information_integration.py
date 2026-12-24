@@ -1,8 +1,3 @@
-import os
-import time
-from pathlib import Path
-
-import dotenv
 import pytest
 
 from cluefin_openapi.dart._client import Client
@@ -70,7 +65,6 @@ from cluefin_openapi.dart._periodic_report_key_information_types import (
 CORP_CODE = "00126380"
 BSNS_YEAR = "2023"
 REPRT_CODE = "11011"
-REQUEST_DELAY_SECONDS = 1.0
 
 REQUEST_PARAMS = {
     "corp_code": CORP_CODE,
@@ -222,14 +216,7 @@ ENDPOINTS = [
 ]
 
 
-@pytest.fixture
-def client() -> Client:
-    time.sleep(REQUEST_DELAY_SECONDS)
-    dotenv.load_dotenv(dotenv_path=Path(__file__).resolve().parents[4] / ".env.test")
-    return Client(auth_key=os.getenv("DART_AUTH_KEY", ""))
-
-
-@pytest.fixture
+@pytest.fixture(scope="module")
 def service(client: Client) -> PeriodicReportKeyInformation:
     return PeriodicReportKeyInformation(client)
 
@@ -245,8 +232,6 @@ def test_periodic_report_key_information_endpoints(
     response_type: type,
     item_type: type,
 ) -> None:
-    time.sleep(REQUEST_DELAY_SECONDS)
-
     method = getattr(service, method_name)
     response = method(**REQUEST_PARAMS)
 
