@@ -20,6 +20,10 @@ won't tell you. `apps/AGENTS.md` and `packages/AGENTS.md` cover their side; each
   09:00–15:20 KST — after 15:20 is the closing auction and no trades arrive; bonds until 15:30; US 09:30–16:00 ET).
   The gate does not know holidays, so they fail on one. `mutation` places real orders; its opt-in rules are in
   `packages/cluefin-openapi/AGENTS.md`.
+- Run integration tests in parallel only with `-n <N> --dist loadgroup`: the root `conftest.py` keeps each service (KIS,
+  Kiwoom, NH, DART, ECOS, SEC) on one worker. Plain `-n` splits a service across workers and breaks its rate limit.
+- Unit tests run under `-n auto` in CI and pre-push, in any order: restore global state in teardown to the production
+  default (CLI registry → `RpcRegistry`), not to a test stub.
 - Integration tests read `.env.test` from the repo root whatever the cwd. A broker whose mock keys or mock account
   expired fails at authentication for every test — suspect the account before the code (symptoms in
   `packages/cluefin-openapi/AGENTS.md`).

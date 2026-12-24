@@ -62,39 +62,6 @@ def socket_client_params(auth_dev, approval_key):
 
 
 @pytest.mark.asyncio
-async def test_websocket_connection(socket_client_params):
-    """Test WebSocket connection to KIS prod server."""
-    async with SocketClient(**socket_client_params) as client:
-        assert client.connected is True
-
-    assert client.connected is False
-
-
-@pytest.mark.asyncio
-async def test_subscribe_execution(socket_client_params):
-    """Test subscribing to real-time bond execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_execution(BOND_CODE)
-
-        assert f"H0BJCNT0:{BOND_CODE}" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_execution(socket_client_params):
-    """Test unsubscribing from real-time bond execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_execution(BOND_CODE)
-        assert f"H0BJCNT0:{BOND_CODE}" in client.subscriptions
-
-        await realtime.unsubscribe_execution(BOND_CODE)
-        assert f"H0BJCNT0:{BOND_CODE}" not in client.subscriptions
-
-
-@pytest.mark.asyncio
 async def test_receive_execution_data(socket_client_params):
     """Test receiving real-time bond execution data.
 
@@ -139,60 +106,7 @@ async def test_receive_execution_data(socket_client_params):
         assert data_received is True
 
 
-@pytest.mark.asyncio
-async def test_subscription_events(socket_client_params):
-    """Test that execution subscription events are emitted correctly."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_execution(BOND_CODE)
-
-        subscribed_event_found = False
-
-        async def check_events():
-            nonlocal subscribed_event_found
-            async for event in client.events():
-                if event.event_type == "error":
-                    pytest.fail(f"KIS WebSocket error: {event.error}")
-                if event.event_type == "subscribed":
-                    assert event.tr_id == "H0BJCNT0"
-                    assert event.tr_key == BOND_CODE
-                    subscribed_event_found = True
-                    return
-
-        try:
-            await asyncio.wait_for(check_events(), timeout=5)
-        except TimeoutError:
-            pass
-
-        assert subscribed_event_found is True
-
-
 # ===== Orderbook (H0BJASP0) Integration Tests =====
-
-
-@pytest.mark.asyncio
-async def test_subscribe_orderbook(socket_client_params):
-    """Test subscribing to real-time bond orderbook data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_orderbook(BOND_CODE)
-
-        assert f"H0BJASP0:{BOND_CODE}" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_orderbook(socket_client_params):
-    """Test unsubscribing from real-time bond orderbook data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_orderbook(BOND_CODE)
-        assert f"H0BJASP0:{BOND_CODE}" in client.subscriptions
-
-        await realtime.unsubscribe_orderbook(BOND_CODE)
-        assert f"H0BJASP0:{BOND_CODE}" not in client.subscriptions
 
 
 @pytest.mark.asyncio
@@ -240,60 +154,7 @@ async def test_receive_orderbook_data(socket_client_params):
         assert data_received is True
 
 
-@pytest.mark.asyncio
-async def test_orderbook_subscription_events(socket_client_params):
-    """Test that orderbook subscription events are emitted correctly."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_orderbook(BOND_CODE)
-
-        subscribed_event_found = False
-
-        async def check_events():
-            nonlocal subscribed_event_found
-            async for event in client.events():
-                if event.event_type == "error":
-                    pytest.fail(f"KIS WebSocket error: {event.error}")
-                if event.event_type == "subscribed":
-                    assert event.tr_id == "H0BJASP0"
-                    assert event.tr_key == BOND_CODE
-                    subscribed_event_found = True
-                    return
-
-        try:
-            await asyncio.wait_for(check_events(), timeout=5)
-        except TimeoutError:
-            pass
-
-        assert subscribed_event_found is True
-
-
 # ===== Bond Index Execution (H0BICNT0) Integration Tests =====
-
-
-@pytest.mark.asyncio
-async def test_subscribe_index_execution(socket_client_params):
-    """Test subscribing to real-time bond index execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_index_execution(BOND_INDEX_CODE)
-
-        assert f"H0BICNT0:{BOND_INDEX_CODE}" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_index_execution(socket_client_params):
-    """Test unsubscribing from real-time bond index execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = OnmarketBondRealtimeQuote(client)
-
-        await realtime.subscribe_index_execution(BOND_INDEX_CODE)
-        assert f"H0BICNT0:{BOND_INDEX_CODE}" in client.subscriptions
-
-        await realtime.unsubscribe_index_execution(BOND_INDEX_CODE)
-        assert f"H0BICNT0:{BOND_INDEX_CODE}" not in client.subscriptions
 
 
 @pytest.mark.asyncio

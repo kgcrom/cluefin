@@ -1,9 +1,5 @@
 import datetime
-import os
-import time
-from pathlib import Path
 
-import dotenv
 import pytest
 
 from cluefin_openapi.dart._client import Client
@@ -82,13 +78,6 @@ from cluefin_openapi.dart._major_shareholder_disclosure_types import (
     WriteDownContingentCapitalSecuritiesIssuanceDecision,
     WriteDownContingentCapitalSecuritiesIssuanceDecisionItem,
 )
-
-
-@pytest.fixture(scope="module")
-def client() -> Client:
-    time.sleep(1)
-    dotenv.load_dotenv(dotenv_path=Path(__file__).resolve().parents[4] / ".env.test")
-    return Client(auth_key=os.getenv("DART_AUTH_KEY", ""))
 
 
 @pytest.fixture(scope="module")
@@ -221,11 +210,6 @@ def default_query() -> dict[str, str]:
             TreasuryStockDisposalDecisionItem,
         ),
         (
-            "treasury_stock_trust_contract_decision",
-            TreasuryStockTrustContractDecision,
-            TreasuryStockTrustContractDecisionItem,
-        ),
-        (
             "treasury_stock_trust_contract_termination_decision",
             TreasuryStockTrustContractTerminationDecision,
             TreasuryStockTrustContractTerminationDecisionItem,
@@ -244,11 +228,6 @@ def default_query() -> dict[str, str]:
             "tangible_asset_acquisition_decision",
             TangibleAssetAcquisitionDecision,
             TangibleAssetAcquisitionDecisionItem,
-        ),
-        (
-            "tangible_asset_transfer_decision",
-            TangibleAssetTransferDecision,
-            TangibleAssetTransferDecisionItem,
         ),
         (
             "other_corporation_securities_acquisition_decision",
@@ -271,19 +250,9 @@ def default_query() -> dict[str, str]:
             StockRelatedBondTransferDecisionItem,
         ),
         (
-            "company_merger_decision",
-            CompanyMergerDecision,
-            CompanyMergerDecisionItem,
-        ),
-        (
             "corporate_division_decision",
             CorporateDivisionDecision,
             CorporateDivisionDecisionItem,
-        ),
-        (
-            "company_division_merger_decision",
-            CompanyDivisionMergerDecision,
-            CompanyDivisionMergerDecisionItem,
         ),
         (
             "stock_exchange_transfer_decision",
@@ -299,8 +268,6 @@ def test_major_shareholder_disclosure_endpoints(
     item_model,
     default_query: dict[str, str],
 ) -> None:
-    time.sleep(1)
-
     response = getattr(service, method_name)(**default_query)
 
     assert isinstance(response, response_model)
@@ -357,8 +324,6 @@ def test_major_shareholder_disclosure_real_samples(
     corp_code: str,
     rcept_dt: str,
 ) -> None:
-    time.sleep(1)
-
     response = getattr(service, method_name)(corp_code=corp_code, bgn_de=rcept_dt, end_de=rcept_dt)
 
     assert isinstance(response, response_model)

@@ -17,7 +17,7 @@ from cluefin_openapi_cli import registry as registry_module
 from cluefin_openapi_cli.errors import CliError, classify_exception
 from cluefin_openapi_cli.handlers import dart as handlers
 from cluefin_openapi_cli.main import run_cli
-from cluefin_openapi_cli.registry import EmptyRegistry, RpcRegistry, set_registry_provider
+from cluefin_openapi_cli.registry import RpcRegistry, set_registry_provider
 
 CORP = "00000001"
 OTHER_CORP = "00000002"
@@ -372,7 +372,7 @@ def cli(monkeypatch):
         set_registry_provider(lambda: RpcRegistry(client_factory=factory))
 
     yield install
-    set_registry_provider(EmptyRegistry)
+    set_registry_provider(RpcRegistry)
 
 
 def test_cli_section_flags_and_json(cli) -> None:

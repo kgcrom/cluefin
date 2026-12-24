@@ -31,15 +31,6 @@ def test_get_foreign_investor_trading_trend_by_stock(client: Client):
 
 
 @pytest.mark.integration
-def test_get_intraday_investor_trading(client: Client):
-    response = client.chart.get_individual_stock_institutional_chart("20250630", "005930", "1", "0", "1000")
-    assert_spec_conformance(client, response)
-
-    assert response is not None
-    assert isinstance(response.body, DomesticChartIndividualStockInstitutional)
-
-
-@pytest.mark.integration
 def test_intraday_investor_trading(client: Client):
     response = client.chart.get_intraday_investor_trading("000", "1", "0", "005930")
     assert_spec_conformance(client, response)

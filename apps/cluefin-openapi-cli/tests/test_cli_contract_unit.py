@@ -21,7 +21,7 @@ from cluefin_openapi_cli import registry as registry_module
 from cluefin_openapi_cli.audit.cli import SUBCOMMANDS as AUDIT_SUBCOMMANDS
 from cluefin_openapi_cli.cache.cli import SUBCOMMANDS as CACHE_SUBCOMMANDS
 from cluefin_openapi_cli.main import META_COMMANDS, run_cli
-from cluefin_openapi_cli.registry import EmptyRegistry, RpcRegistry, build_cli_registry, set_registry_provider
+from cluefin_openapi_cli.registry import RpcRegistry, build_cli_registry, set_registry_provider
 from cluefin_openapi_cli.review.cli import SUBCOMMANDS as REVIEW_SUBCOMMANDS
 
 README = Path("apps/cluefin-openapi-cli/README.md")
@@ -47,7 +47,7 @@ def _registry_without_network(monkeypatch):
     monkeypatch.setattr(registry_module, "BrokerClientFactory", _ExplodingFactory)
     set_registry_provider(lambda: RpcRegistry(client_factory=_ExplodingFactory()))
     yield
-    set_registry_provider(EmptyRegistry)
+    set_registry_provider(RpcRegistry)
 
 
 def _argv_from_example(command: str) -> list[str]:

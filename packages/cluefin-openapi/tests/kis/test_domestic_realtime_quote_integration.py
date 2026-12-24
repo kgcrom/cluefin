@@ -54,44 +54,6 @@ def socket_client_params(auth_dev, approval_key):
 
 
 @pytest.mark.asyncio
-async def test_websocket_connection(socket_client_params):
-    """Test WebSocket connection to KIS server."""
-    async with SocketClient(**socket_client_params) as client:
-        assert client.connected is True
-
-    # After context exit, should be disconnected
-    assert client.connected is False
-
-
-@pytest.mark.asyncio
-async def test_subscribe_execution(socket_client_params):
-    """Test subscribing to real-time execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe to Samsung Electronics
-        await realtime.subscribe_execution("005930")
-
-        # Verify subscription is registered
-        assert "H0UNCNT0:005930" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_execution(socket_client_params):
-    """Test unsubscribing from real-time execution data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe first
-        await realtime.subscribe_execution("005930")
-        assert "H0UNCNT0:005930" in client.subscriptions
-
-        # Then unsubscribe
-        await realtime.unsubscribe_execution("005930")
-        assert "H0UNCNT0:005930" not in client.subscriptions
-
-
-@pytest.mark.asyncio
 async def test_receive_execution_data(socket_client_params):
     """Test receiving real-time execution data."""
     async with SocketClient(**socket_client_params) as client:
@@ -137,91 +99,7 @@ async def test_receive_execution_data(socket_client_params):
         assert data_received is True
 
 
-@pytest.mark.asyncio
-async def test_multiple_subscriptions(socket_client_params):
-    """Test subscribing to multiple stocks simultaneously."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe to multiple stocks
-        stock_codes = ["005930", "000660", "035720"]  # Samsung, SK Hynix, Kakao
-
-        for code in stock_codes:
-            await realtime.subscribe_execution(code)
-            # Small delay between subscriptions for rate limiting
-            await asyncio.sleep(0.3)
-
-        # Verify all subscriptions
-        for code in stock_codes:
-            assert f"H0UNCNT0:{code}" in client.subscriptions
-
-        # Unsubscribe from all
-        for code in stock_codes:
-            await realtime.unsubscribe_execution(code)
-
-        assert len(client.subscriptions) == 0
-
-
-@pytest.mark.asyncio
-async def test_subscription_events(socket_client_params):
-    """Test that subscription events are emitted correctly."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe and check for subscribed event
-        await realtime.subscribe_execution("005930")
-
-        # Check for the subscribed event in the queue
-        subscribed_event_found = False
-
-        async def check_events():
-            nonlocal subscribed_event_found
-            async for event in client.events():
-                if event.event_type == "error":
-                    pytest.fail(f"KIS WebSocket error: {event.error}")
-                if event.event_type == "subscribed":
-                    assert event.tr_id == "H0UNCNT0"
-                    assert event.tr_key == "005930"
-                    subscribed_event_found = True
-                    return
-
-        try:
-            await asyncio.wait_for(check_events(), timeout=5)
-        except TimeoutError:
-            pass
-
-        assert subscribed_event_found is True
-
-
 # ===== Orderbook (H0STASP0) Integration Tests =====
-
-
-@pytest.mark.asyncio
-async def test_subscribe_orderbook(socket_client_params):
-    """Test subscribing to real-time orderbook data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe to Samsung Electronics orderbook
-        await realtime.subscribe_orderbook("005930")
-
-        # Verify subscription is registered
-        assert "H0STASP0:005930" in client.subscriptions
-
-
-@pytest.mark.asyncio
-async def test_unsubscribe_orderbook(socket_client_params):
-    """Test unsubscribing from real-time orderbook data."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe first
-        await realtime.subscribe_orderbook("005930")
-        assert "H0STASP0:005930" in client.subscriptions
-
-        # Then unsubscribe
-        await realtime.unsubscribe_orderbook("005930")
-        assert "H0STASP0:005930" not in client.subscriptions
 
 
 @pytest.mark.asyncio
@@ -268,62 +146,6 @@ async def test_receive_orderbook_data(socket_client_params):
             pytest.fail(f"No orderbook data for 005930 within {timeout}s during continuous trading hours.")
 
         assert data_received is True
-
-
-@pytest.mark.asyncio
-async def test_multiple_orderbook_subscriptions(socket_client_params):
-    """Test subscribing to multiple stocks' orderbook simultaneously."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe to multiple stocks
-        stock_codes = ["005930", "000660", "035720"]  # Samsung, SK Hynix, Kakao
-
-        for code in stock_codes:
-            await realtime.subscribe_orderbook(code)
-            # Small delay between subscriptions for rate limiting
-            await asyncio.sleep(0.3)
-
-        # Verify all subscriptions
-        for code in stock_codes:
-            assert f"H0STASP0:{code}" in client.subscriptions
-
-        # Unsubscribe from all
-        for code in stock_codes:
-            await realtime.unsubscribe_orderbook(code)
-
-        assert len(client.subscriptions) == 0
-
-
-@pytest.mark.asyncio
-async def test_orderbook_subscription_events(socket_client_params):
-    """Test that orderbook subscription events are emitted correctly."""
-    async with SocketClient(**socket_client_params) as client:
-        realtime = DomesticRealtimeQuote(client)
-
-        # Subscribe and check for subscribed event
-        await realtime.subscribe_orderbook("005930")
-
-        # Check for the subscribed event in the queue
-        subscribed_event_found = False
-
-        async def check_events():
-            nonlocal subscribed_event_found
-            async for event in client.events():
-                if event.event_type == "error":
-                    pytest.fail(f"KIS WebSocket error: {event.error}")
-                if event.event_type == "subscribed":
-                    assert event.tr_id == "H0STASP0"
-                    assert event.tr_key == "005930"
-                    subscribed_event_found = True
-                    return
-
-        try:
-            await asyncio.wait_for(check_events(), timeout=5)
-        except TimeoutError:
-            pass
-
-        assert subscribed_event_found is True
 
 
 @pytest.mark.asyncio

@@ -12,7 +12,7 @@ from cluefin_openapi_cli.errors import (
 from cluefin_openapi_cli.main import run_cli
 from cluefin_openapi_cli.metadata import BROKER_ORDER, BROKER_ROLES, KIWOOM_KIS_ALTERNATIVES
 from cluefin_openapi_cli.output import select_fields
-from cluefin_openapi_cli.registry import EmptyRegistry, RpcRegistry, build_cli_registry, set_registry_provider
+from cluefin_openapi_cli.registry import RpcRegistry, build_cli_registry, set_registry_provider
 from cluefin_openapi_cli.validation import validate_params
 
 
@@ -20,7 +20,7 @@ from cluefin_openapi_cli.validation import validate_params
 def _real_registry():
     set_registry_provider(RpcRegistry)
     yield
-    set_registry_provider(EmptyRegistry)
+    set_registry_provider(RpcRegistry)
 
 
 def _json(argv: list[str]) -> tuple[int, dict]:

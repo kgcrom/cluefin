@@ -296,4 +296,5 @@ TS `src/<broker>/token-cache.ts` and `core/token-file.ts`.
 - `.env.test` must be loaded at module import (collection) time, not inside a fixture —
   module-level `skipif`s read `KIWOOM_ENV` during collection.
 - The kis, kiwoom and nhplug integration suites each add an autouse `time.sleep(1)` between tests on top of the
-  in-client rate limiter; the limiter alone is not enough against live throttling.
+  in-client rate limiter; the limiter alone is not enough against live throttling. DART needs no sleep: its suite
+  shares one session-scoped `Client` (`tests/dart/conftest.py`), so the limiter paces every call.

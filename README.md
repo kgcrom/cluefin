@@ -77,8 +77,8 @@ uv run cluefin-desk                                             # TUI 대시보�
 
 ```bash
 uv run lefthook install                            # Git hooks 설정 (최초 1회)
-uv run pytest -m "not integration and not slow"    # 단위 테스트 (네트워크 없음)
-uv run pytest <테스트 파일> -m integration          # 통합 테스트. 루트 .env.test 의 실제 키로 호출한다 (KIS 는 실계좌)
+uv run pytest -n auto -m "not integration and not slow"    # 단위 테스트 (네트워크 없음)
+uv run pytest -n 4 --dist loadgroup <대상> -m integration    # 통합 테스트(서비스별로 한 워커). 루트 .env.test 의 실제 키로 호출한다 (KIS 는 실계좌)
 uv run ruff format . && uv run ruff check . --fix  # 린트
 uv run pyright                                     # 타입 검사 (pyproject 의 include 목록만)
 ```

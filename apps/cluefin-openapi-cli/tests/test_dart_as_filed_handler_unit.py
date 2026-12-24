@@ -32,7 +32,7 @@ from cluefin_openapi_cli import registry as registry_module
 from cluefin_openapi_cli.errors import CliError
 from cluefin_openapi_cli.handlers import dart as handlers
 from cluefin_openapi_cli.main import run_cli
-from cluefin_openapi_cli.registry import EmptyRegistry, RpcRegistry, set_registry_provider
+from cluefin_openapi_cli.registry import RpcRegistry, set_registry_provider
 
 CORP = "01328170"
 ORIGINAL = "20250318001317"
@@ -434,7 +434,7 @@ def cli(monkeypatch):
     monkeypatch.setattr(registry_module, "BrokerClientFactory", _ExplodingFactory)
     set_registry_provider(lambda: RpcRegistry(client_factory=_ExplodingFactory()))
     yield
-    set_registry_provider(EmptyRegistry)
+    set_registry_provider(RpcRegistry)
 
 
 def _argv(**params) -> list[str]:

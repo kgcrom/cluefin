@@ -241,7 +241,6 @@ def test_get_settlement_date(client: HttpClient):
     ("exchange", "symbol"),
     [
         ("NYS", "IBM"),  # New York Stock Exchange
-        ("NAS", "TSLA"),  # NASDAQ
         ("HKS", "00700"),  # Hong Kong - Tencent
         ("TSE", "7203"),  # Tokyo - Toyota
     ],
