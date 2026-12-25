@@ -11,7 +11,7 @@ type ZodLike = { _zod: { def: Record<string, unknown> & { type: string } } };
 
 const WRAPPERS = new Set(['optional', 'default', 'nullable', 'prefault', 'catch', 'readonly', 'nonoptional']);
 
-function unwrap(schema: ZodLike): { kind: Kind; shape?: Record<string, ZodLike> } {
+function unwrap(schema: ZodLike): { kind: Kind; shape?: Record<string, ZodLike> | undefined } {
   let current = schema;
   for (;;) {
     const def = current._zod.def;
