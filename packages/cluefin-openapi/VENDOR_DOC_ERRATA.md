@@ -45,6 +45,8 @@
 | 해외주식 거래회전율순위 `ranking/trade-turnover` (HHDFS76340000) | 표: output2 에 `n_tvol` | 안 보냄 | 2026-09-27 | 모델에 없음 |
 | 해외주식 분봉조회 `inquire-time-itemchartprice` (HHDFS76950200) | 표: output1 array·output2 object / 예시: 반대 | 예시대로 (output1 object, output2 array) | 2026-09-27 | 예시대로 |
 | 해외결제일자조회 `countries-holiday` (CTOS5011R), 기간별권리조회 `period-rights` (CTRGT011R), 담보대출가능종목 `colable-by-company` (CTLN4050R) | 표: 최상위 연속조회 키 `ctx_area_*` 없음 / 예시: 있음 | 보냄 | 2026-09-27 | 모델에 있음 |
+| 담보대출가능종목 `colable-by-company` (CTLN4050R) | 표: output1 에 `mgge_evlu_objt_yn`·`erlm_hour`, output2 에 `mgge_psbl_item_num` 없음. 예시: output1 에 `stff_name`(직원명) | 앞의 셋은 보내고 `stff_name` 은 안 보냄 | 2026-12-25, 미국·홍콩·중국 | 셋은 선택 필드로 추가, `stff_name` 은 삭제 |
+| 장내채권 발행정보 `issue-info` (CTPF1101R) | 표: 직원 필드 `oprt_stfno`·`oprt_stff_name`·`frst_erlm_stfno` 없음 / 예시: 있음 | 안 보냄 | 2026-12-25, KR6449111CB8 | 모델에서 삭제 |
 | 채권 실시간호가 `H0BJASP0` | 5호가 잔량 필드명 `askp_rsqn52`·`bidp_rsqn53` | 위치상 `askp_rsqn5`·`bidp_rsqn5` (오타) | 2026-09-27 정적 | `askp_rsqn5`·`bidp_rsqn5` |
 
 ### 요청 파라미터

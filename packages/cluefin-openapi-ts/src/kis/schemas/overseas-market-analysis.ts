@@ -515,18 +515,20 @@ export const getStockCollateralLoanEligibleOutput1ItemSchema = z
     mgge_mntn_rt: s(),
     mgge_ensu_rt: s(),
     loan_exec_psbl_yn: s(),
-    stff_name: s(),
     erlm_dt: s(),
     tr_mket_name: s(),
     crcy_cd: s(),
     natn_kor_name: s(),
     ovrs_excg_cd: s(),
+    mgge_evlu_objt_yn: s().optional(),
+    erlm_hour: s().optional(),
   })
   .passthrough();
 
 export const getStockCollateralLoanEligibleOutput2ItemSchema = z
   .object({
     loan_psbl_item_num: s(),
+    mgge_psbl_item_num: s().optional(),
   })
   .passthrough();
 

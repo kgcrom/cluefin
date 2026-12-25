@@ -423,16 +423,19 @@ class StockCollateralLoanEligibleItem1(BaseModel):
     mgge_mntn_rt: str = Field(title="담보유지비율")
     mgge_ensu_rt: str = Field(title="담보확보비율")
     loan_exec_psbl_yn: str = Field(title="대출실행가능여부")
-    stff_name: str = Field(title="직원명")
     erlm_dt: str = Field(title="등록일자")
     tr_mket_name: str = Field(title="거래시장명")
     crcy_cd: str = Field(title="통화코드")
     natn_kor_name: str = Field(title="국가한글명")
     ovrs_excg_cd: str = Field(title="해외거래소코드")
+    # 문서에 없지만 실서버가 보낸다 (2026-12-25 실측) — VENDOR_DOC_ERRATA.md. 제목은 이름으로 추정
+    mgge_evlu_objt_yn: str | None = Field(default=None, title="담보평가대상여부")
+    erlm_hour: str | None = Field(default=None, title="등록시각")
 
 
 class StockCollateralLoanEligibleItem2(BaseModel):
     loan_psbl_item_num: str = Field(title="대출가능종목수")
+    mgge_psbl_item_num: str | None = Field(default=None, title="담보가능종목수")
 
 
 class StockCollateralLoanEligible(BaseModel, KisHttpBody):
