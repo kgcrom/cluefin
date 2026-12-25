@@ -1,36 +1,20 @@
 import { describe, test } from 'vitest';
 import {
-  getConclusionTrendOutput2ItemSchema,
   getConclusionTrendResponseSchema,
   getCurrentPriceFirstQuoteResponseSchema,
-  getIndexMinuteChartOutput2ItemSchema,
   getIndexMinuteChartResponseSchema,
-  getItemIndexExchangePeriodPriceOutput2ItemSchema,
   getItemIndexExchangePeriodPriceResponseSchema,
   getProductBaseInfoResponseSchema,
-  getSectorCodesOutput2ItemSchema,
   getSectorCodesResponseSchema,
-  getSectorPriceOutput2ItemSchema,
   getSectorPriceResponseSchema,
-  getSettlementDateItemSchema,
   getSettlementDateResponseSchema,
   getStockCurrentPriceConclusionResponseSchema,
   getStockCurrentPriceDetailResponseSchema,
-  getStockMinuteChartOutput2ItemSchema,
   getStockMinuteChartResponseSchema,
-  getStockPeriodQuoteOutput2ItemSchema,
   getStockPeriodQuoteResponseSchema,
-  searchByConditionOutput2ItemSchema,
   searchByConditionResponseSchema,
 } from '../../src/kis/schemas/overseas-basic-quote';
-import {
-  assertKisResponse,
-  assertResponseShape,
-  getKisClient,
-  ONE_MONTH_AGO,
-  runIntegration,
-  TODAY,
-} from '../_helpers/integration-setup';
+import { assertKisResponse, getKisClient, ONE_MONTH_AGO, runIntegration, TODAY } from '../_helpers/integration-setup';
 import { assertKisResponseShapeDeep } from '../_helpers/kis-response-shape';
 
 const it = runIntegration ? test : test.skip;
@@ -62,7 +46,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockPeriodQuoteResponseSchema);
-    assertResponseShape(res.body, getStockPeriodQuoteResponseSchema, 'output2', getStockPeriodQuoteOutput2ItemSchema);
   });
 
   it('getProductBaseInfo', async () => {
@@ -107,7 +90,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getConclusionTrendResponseSchema);
-    assertResponseShape(res.body, getConclusionTrendResponseSchema, 'output2', getConclusionTrendOutput2ItemSchema);
   });
 
   it('getStockMinuteChart', async () => {
@@ -125,7 +107,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockMinuteChartResponseSchema);
-    assertResponseShape(res.body, getStockMinuteChartResponseSchema, 'output2', getStockMinuteChartOutput2ItemSchema);
   });
 
   it('getIndexMinuteChart', async () => {
@@ -138,7 +119,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getIndexMinuteChartResponseSchema);
-    assertResponseShape(res.body, getIndexMinuteChartResponseSchema, 'output2', getIndexMinuteChartOutput2ItemSchema);
   });
 
   it('getItemIndexExchangePeriodPrice', async () => {
@@ -152,12 +132,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getItemIndexExchangePeriodPriceResponseSchema, PERIOD_PRICE_DOC_ONLY);
-    assertResponseShape(
-      res.body,
-      getItemIndexExchangePeriodPriceResponseSchema,
-      'output2',
-      getItemIndexExchangePeriodPriceOutput2ItemSchema,
-    );
   });
 
   it('searchByCondition', async () => {
@@ -168,7 +142,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, searchByConditionResponseSchema);
-    assertResponseShape(res.body, searchByConditionResponseSchema, 'output2', searchByConditionOutput2ItemSchema);
   });
 
   it('getSettlementDate', async () => {
@@ -180,7 +153,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSettlementDateResponseSchema);
-    assertResponseShape(res.body, getSettlementDateResponseSchema, 'output', getSettlementDateItemSchema);
   });
 
   it('getSectorPrice', async () => {
@@ -197,7 +169,6 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorPriceResponseSchema);
-    assertResponseShape(res.body, getSectorPriceResponseSchema, 'output2', getSectorPriceOutput2ItemSchema);
   });
 
   it('getSectorCodes', async () => {
@@ -208,6 +179,5 @@ describe('KIS OverseasBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorCodesResponseSchema);
-    assertResponseShape(res.body, getSectorCodesResponseSchema, 'output2', getSectorCodesOutput2ItemSchema);
   });
 });

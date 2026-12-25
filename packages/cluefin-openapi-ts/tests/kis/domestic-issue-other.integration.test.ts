@@ -1,42 +1,22 @@
 import { describe, expect, test } from 'vitest';
 import {
-  getExpectedIndexAllOutput2ItemSchema,
   getExpectedIndexAllResponseSchema,
-  getExpectedIndexTrendItemSchema,
   getExpectedIndexTrendResponseSchema,
-  getFuturesBusinessDayInquiryItemSchema,
   getFuturesBusinessDayInquiryResponseSchema,
-  getHolidayInquiryItemSchema,
   getHolidayInquiryResponseSchema,
-  getInterestRateSummaryOutput1ItemSchema,
   getInterestRateSummaryOutput2ItemSchema,
   getInterestRateSummaryResponseSchema,
-  getMarketAnnouncementScheduleItemSchema,
   getMarketAnnouncementScheduleResponseSchema,
-  getSectorAllQuoteByCategoryOutput2ItemSchema,
   getSectorAllQuoteByCategoryResponseSchema,
   getSectorCurrentIndexResponseSchema,
-  getSectorDailyIndexOutput2ItemSchema,
   getSectorDailyIndexResponseSchema,
-  getSectorMinuteInquiryOutput2ItemSchema,
   getSectorMinuteInquiryResponseSchema,
-  getSectorPeriodQuoteOutput2ItemSchema,
   getSectorPeriodQuoteResponseSchema,
-  getSectorTimeIndexMinuteItemSchema,
   getSectorTimeIndexMinuteResponseSchema,
-  getSectorTimeIndexSecondItemSchema,
   getSectorTimeIndexSecondResponseSchema,
-  getVolatilityInterruptionStatusItemSchema,
   getVolatilityInterruptionStatusResponseSchema,
 } from '../../src/kis/schemas/domestic-issue-other';
-import {
-  assertKisResponse,
-  assertResponseShape,
-  getKisClient,
-  ONE_MONTH_AGO,
-  runIntegration,
-  TODAY,
-} from '../_helpers/integration-setup';
+import { assertKisResponse, getKisClient, ONE_MONTH_AGO, runIntegration, TODAY } from '../_helpers/integration-setup';
 import { assertKisResponseShapeDeep } from '../_helpers/kis-response-shape';
 
 const it = runIntegration ? test : test.skip;
@@ -65,7 +45,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorDailyIndexResponseSchema);
-    assertResponseShape(res.body, getSectorDailyIndexResponseSchema, 'output2', getSectorDailyIndexOutput2ItemSchema);
   });
 
   it('getSectorTimeIndexSecond', async () => {
@@ -76,7 +55,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorTimeIndexSecondResponseSchema);
-    assertResponseShape(res.body, getSectorTimeIndexSecondResponseSchema, 'output', getSectorTimeIndexSecondItemSchema);
   });
 
   it('getSectorTimeIndexMinute', async () => {
@@ -88,7 +66,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorTimeIndexMinuteResponseSchema);
-    assertResponseShape(res.body, getSectorTimeIndexMinuteResponseSchema, 'output', getSectorTimeIndexMinuteItemSchema);
   });
 
   it('getSectorMinuteInquiry', async () => {
@@ -102,12 +79,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorMinuteInquiryResponseSchema);
-    assertResponseShape(
-      res.body,
-      getSectorMinuteInquiryResponseSchema,
-      'output2',
-      getSectorMinuteInquiryOutput2ItemSchema,
-    );
   });
 
   it('getSectorPeriodQuote', async () => {
@@ -121,7 +92,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorPeriodQuoteResponseSchema);
-    assertResponseShape(res.body, getSectorPeriodQuoteResponseSchema, 'output2', getSectorPeriodQuoteOutput2ItemSchema);
   });
 
   it('getSectorAllQuoteByCategory', async () => {
@@ -135,12 +105,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getSectorAllQuoteByCategoryResponseSchema);
-    assertResponseShape(
-      res.body,
-      getSectorAllQuoteByCategoryResponseSchema,
-      'output2',
-      getSectorAllQuoteByCategoryOutput2ItemSchema,
-    );
   });
 
   it('getExpectedIndexTrend', async () => {
@@ -153,7 +117,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getExpectedIndexTrendResponseSchema);
-    assertResponseShape(res.body, getExpectedIndexTrendResponseSchema, 'output', getExpectedIndexTrendItemSchema);
   });
 
   it('getExpectedIndexAll', async () => {
@@ -167,7 +130,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getExpectedIndexAllResponseSchema, EXPECTED_INDEX_ALL_UNVERIFIED);
-    assertResponseShape(res.body, getExpectedIndexAllResponseSchema, 'output2', getExpectedIndexAllOutput2ItemSchema);
   });
 
   it('getVolatilityInterruptionStatus', async () => {
@@ -184,12 +146,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getVolatilityInterruptionStatusResponseSchema);
-    assertResponseShape(
-      res.body,
-      getVolatilityInterruptionStatusResponseSchema,
-      'output',
-      getVolatilityInterruptionStatusItemSchema,
-    );
   });
 
   it('getInterestRateSummary', async () => {
@@ -202,15 +158,10 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getInterestRateSummaryResponseSchema);
-    assertResponseShape(
-      res.body,
-      getInterestRateSummaryResponseSchema,
-      'output1',
-      getInterestRateSummaryOutput1ItemSchema,
-    );
     expect(getInterestRateSummaryOutput2ItemSchema.parse({}).stck_bsop_date).toBe('');
-    if (res.body.output2.length > 0) {
-      expect(Object.keys(res.body.output2[0]).sort()).toEqual(
+    const [row] = res.body.output2 as Record<string, unknown>[];
+    if (row) {
+      expect(Object.keys(row).sort()).toEqual(
         expect.arrayContaining([
           'bcdtCode',
           'htsKorIsnm',
@@ -238,12 +189,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getMarketAnnouncementScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getMarketAnnouncementScheduleResponseSchema,
-      'output',
-      getMarketAnnouncementScheduleItemSchema,
-    );
   });
 
   it('getHolidayInquiry', async () => {
@@ -255,7 +200,6 @@ describe('KIS DomesticIssueOther', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getHolidayInquiryResponseSchema);
-    assertResponseShape(res.body, getHolidayInquiryResponseSchema, 'output', getHolidayInquiryItemSchema);
   });
 
   it('getFuturesBusinessDayInquiry', async () => {
@@ -263,11 +207,5 @@ describe('KIS DomesticIssueOther', () => {
     const res = await client.domesticIssueOther.getFuturesBusinessDayInquiry({});
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getFuturesBusinessDayInquiryResponseSchema);
-    assertResponseShape(
-      res.body,
-      getFuturesBusinessDayInquiryResponseSchema,
-      'output1',
-      getFuturesBusinessDayInquiryItemSchema,
-    );
   });
 });

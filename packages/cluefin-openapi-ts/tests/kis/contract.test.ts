@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { KisHttpClient } from '../../src/kis/http-client';
 import { domesticAccountEndpoints } from '../../src/kis/metadata/domestic-account';
 import { domesticBasicQuoteEndpoints } from '../../src/kis/metadata/domestic-basic-quote';
 import { domesticIssueOtherEndpoints } from '../../src/kis/metadata/domestic-issue-other';
@@ -10,26 +11,7 @@ import { onmarketBondBasicQuoteEndpoints } from '../../src/kis/metadata/onmarket
 import { overseasAccountEndpoints } from '../../src/kis/metadata/overseas-account';
 import { overseasBasicQuoteEndpoints } from '../../src/kis/metadata/overseas-basic-quote';
 import { overseasMarketAnalysisEndpoints } from '../../src/kis/metadata/overseas-market-analysis';
-
-const sampleValue = (name: string, fallback?: unknown): string => {
-  if (fallback !== undefined) {
-    return String(fallback);
-  }
-  return `v_${name}`;
-};
-
-const buildInput = (
-  params: { name: string; required: boolean; defaultValue?: string | number | boolean | undefined }[],
-) => Object.fromEntries(params.map((param) => [param.name, sampleValue(param.name, param.defaultValue)]));
-
-const hasZodDependency = async (): Promise<boolean> => {
-  try {
-    await import('zod');
-    return true;
-  } catch {
-    return false;
-  }
-};
+import { buildInput, type DomainMethods } from '../_helpers/contract';
 
 test('KIS metadata should expose expected endpoint count', () => {
   expect(domesticBasicQuoteEndpoints.length).toBe(21);
@@ -72,11 +54,6 @@ test('KIS endpoint params should all reach the request (requestMap or header)', 
 });
 
 test('KIS endpoint metadata should map request path, headers, and query/body', async () => {
-  if (!(await hasZodDependency())) {
-    return;
-  }
-
-  const { KisHttpClient } = await import('../../src/kis/http-client');
   const requests: Array<{ url: URL; init: RequestInit }> = [];
   const fetchMock: typeof fetch = async (input, init) => {
     const url = new URL(String(input));
@@ -111,73 +88,43 @@ test('KIS endpoint metadata should map request path, headers, and query/body', a
 
   const domains = [
     {
-      instance: client.domesticBasicQuote as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticBasicQuote as unknown as DomainMethods,
       defs: domesticBasicQuoteEndpoints,
     },
     {
-      instance: client.domesticStockInfo as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticStockInfo as unknown as DomainMethods,
       defs: domesticStockInfoEndpoints,
     },
     {
-      instance: client.overseasAccount as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.overseasAccount as unknown as DomainMethods,
       defs: overseasAccountEndpoints,
     },
     {
-      instance: client.overseasBasicQuote as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.overseasBasicQuote as unknown as DomainMethods,
       defs: overseasBasicQuoteEndpoints,
     },
     {
-      instance: client.overseasMarketAnalysis as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.overseasMarketAnalysis as unknown as DomainMethods,
       defs: overseasMarketAnalysisEndpoints,
     },
     {
-      instance: client.onmarketBondBasicQuote as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.onmarketBondBasicQuote as unknown as DomainMethods,
       defs: onmarketBondBasicQuoteEndpoints,
     },
     {
-      instance: client.domesticIssueOther as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticIssueOther as unknown as DomainMethods,
       defs: domesticIssueOtherEndpoints,
     },
     {
-      instance: client.domesticMarketAnalysis as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticMarketAnalysis as unknown as DomainMethods,
       defs: domesticMarketAnalysisEndpoints,
     },
     {
-      instance: client.domesticRankingAnalysis as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticRankingAnalysis as unknown as DomainMethods,
       defs: domesticRankingAnalysisEndpoints,
     },
     {
-      instance: client.domesticAccount as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticAccount as unknown as DomainMethods,
       defs: domesticAccountEndpoints,
     },
   ];
@@ -214,6 +161,18 @@ test('KIS endpoint metadata should map request path, headers, and query/body', a
           expect(body[apiKey]).toBe(expected);
         }
       }
+
+      // 값도 기본값도 없는 선택 파라미터는 와이어에 나가지 않는다
+      const params = new Map(endpoint.params.map((param) => [param.name, param]));
+      const isSent = (name: string) => params.get(name)?.required || params.get(name)?.defaultValue !== undefined;
+      await method?.(buildInput(endpoint.params.filter((param) => param.required)));
+      const minimal = requests.at(-1);
+      const sent =
+        endpoint.method === 'GET'
+          ? [...(minimal?.url.searchParams.keys() ?? [])]
+          : Object.keys(JSON.parse(String(minimal?.init.body)));
+      const expected = Object.entries(endpoint.requestMap).filter(([, name]) => isSent(name));
+      expect(sent.sort(), endpoint.methodName).toEqual(expected.map(([key]) => key).sort());
     }
   }
 });

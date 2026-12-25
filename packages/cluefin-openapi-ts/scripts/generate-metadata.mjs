@@ -204,7 +204,8 @@ const parseDictFromBlock = (block, variableName) => {
 
 // dict 리터럴 밖에서 조건부로 넣는 항목: `body["key"] = value` / `params["key"] = value`
 const parseDictAssignments = (block, variableName) => {
-  const pattern = new RegExp(`${variableName}\\[["']([^"']+)["']\\]\\s*=\\s*([^\\n]+)`, 'g');
+  // 줄 첫머리만 본다 — 주석 속 예시 코드를 엔트리로 읽지 않게
+  const pattern = new RegExp(`^\\s*${variableName}\\[["']([^"']+)["']\\]\\s*=\\s*([^\\n]+)`, 'gm');
   return [...block.matchAll(pattern)].map((entry) => ({ key: entry[1], expression: entry[2].trim() }));
 };
 

@@ -1,6 +1,6 @@
 {
   "name": "cluefin-openapi",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "TypeScript OpenAPI client for KIS, Kiwoom, NH PLUG, OpenDART and Bank of Korea ECOS",
   "license": "MIT",
   "author": "kgcrom",
@@ -54,7 +54,7 @@
     "lint": "biome lint .",
     "lint:fix": "biome lint --write .",
     "check": "biome check .",
-    "typecheck": "tsc -p tsconfig.build.json --noEmit && tsdown --config ./tsdown.config.ts --silent",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
     "test:unit": "vitest run --config ./vitest.config.ts",
     "test:coverage": "vitest run --config ./vitest.config.ts --coverage",
     "test:integration": "CLUEFIN_OPENAPI_TS_RUN_INTEGRATION=1 vitest run --config ./vitest.integration.config.ts",
@@ -72,8 +72,8 @@
     "@types/node": "^24.3.0",
     "@types/ws": "^8.18.1",
     "@vitest/coverage-v8": "^4.1.12",
-    "tsdown": "^0.22.3",
-    "typescript": "^5.9.2",
+    "tsdown": "^0.23.12",
+    "typescript": "^7.1.2",
     "vitest": "^4.1.12"
   }
 }

@@ -1,17 +1,10 @@
 import { describe, expect, test } from 'vitest';
 
-import {
-  DART_SAMSUNG_CORP_CODE,
-  getDartClient,
-  runDartIntegration,
-  setupDartRateLimit,
-} from '../_helpers/integration-setup';
+import { DART_SAMSUNG_CORP_CODE, getDartClient, runDartIntegration } from '../_helpers/integration-setup';
 
 const it = runDartIntegration ? test : test.skip;
 
 describe('Dart ShareDisclosureComprehensive', () => {
-  setupDartRateLimit();
-
   it('largeHoldingReport', async () => {
     const res = await getDartClient().shareDisclosureComprehensive.largeHoldingReport({
       corpCode: DART_SAMSUNG_CORP_CODE,

@@ -16,7 +16,7 @@ class TestWebSocketClient extends BaseWebSocketClient {
     super({ url: 'ws://example.test', rateLimitBurst: 10, rateLimitRequestsPerSecond: 10 });
   }
 
-  protected buildSubscriptionMessage(trId: string, trKey: string, trType: SubscriptionType): string {
+  protected override buildSubscriptionMessage(trId: string, trKey: string, trType: SubscriptionType): string {
     return JSON.stringify({ trId, trKey, trType });
   }
 }
@@ -27,7 +27,7 @@ interface MutableClient {
   handleMessage(raw: string): void;
 }
 
-const attachSocket = (client: TestWebSocketClient): MutableClient['ws'] => {
+const attachSocket = (client: TestWebSocketClient): NonNullable<MutableClient['ws']> => {
   const socket = {
     sent: [] as string[],
     send(message: string) {

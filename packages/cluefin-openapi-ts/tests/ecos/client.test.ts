@@ -18,10 +18,13 @@ import {
 import type { Logger } from '../../src/core/logger';
 import { silentLogger } from '../../src/core/logger';
 import { camelizeEcosKeys, EcosClient } from '../../src/ecos/client';
+import { useInstantTimers } from '../_helpers/instant-timers';
 import { createFetchMock, jsonResponse, result, SAMPLE_LIMIT_MESSAGE, serveRows } from './_server';
 
 // 누출 검사용 더미 값 — 하드코딩된 시크릿처럼 보이지 않도록 실행마다 새로 만든다.
 const REAL_KEY = `test-${randomUUID()}`;
+
+useInstantTimers();
 
 const rowsOf = (n: number) =>
   Array.from({ length: n }, (_, i) => ({

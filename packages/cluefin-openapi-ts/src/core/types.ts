@@ -96,7 +96,7 @@ export interface HttpRequestOptions {
   body?: Record<string, unknown> | undefined;
 }
 
-export type DomainMethods<T extends string, TResponseMap extends Partial<Record<T, unknown>> = Record<T, never>> = {
+export type DomainMethods<T extends string, TResponseMap extends Partial<Record<T, unknown>> = Record<never, never>> = {
   [K in T]: (
     input: Record<string, unknown>,
   ) => Promise<ApiResponse<K extends keyof TResponseMap ? TResponseMap[K] : Record<string, unknown>>>;

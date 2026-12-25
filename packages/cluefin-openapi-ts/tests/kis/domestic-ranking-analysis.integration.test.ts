@@ -1,59 +1,29 @@
 import { describe, test } from 'vitest';
 import {
-  getHtsInquiryTop20ItemSchema,
   getHtsInquiryTop20ResponseSchema,
-  getStockAfterHoursFluctuationRankOutput2ItemSchema,
   getStockAfterHoursFluctuationRankResponseSchema,
-  getStockAfterHoursVolumeRankOutput2ItemSchema,
   getStockAfterHoursVolumeRankResponseSchema,
-  getStockCreditBalanceTopOutput1ItemSchema,
-  getStockCreditBalanceTopOutput2ItemSchema,
   getStockCreditBalanceTopResponseSchema,
-  getStockDisparityIndexRankItemSchema,
   getStockDisparityIndexRankResponseSchema,
-  getStockDividendYieldTopItemSchema,
   getStockDividendYieldTopResponseSchema,
-  getStockExecutionStrengthTopItemSchema,
   getStockExecutionStrengthTopResponseSchema,
-  getStockExpectedExecutionRiseDeclineTopItemSchema,
   getStockExpectedExecutionRiseDeclineTopResponseSchema,
-  getStockFinanceRatioRankItemSchema,
   getStockFinanceRatioRankResponseSchema,
-  getStockFluctuationRankItemSchema,
   getStockFluctuationRankResponseSchema,
-  getStockHogaQuantityRankItemSchema,
   getStockHogaQuantityRankResponseSchema,
-  getStockLargeExecutionCountTopItemSchema,
   getStockLargeExecutionCountTopResponseSchema,
-  getStockMarketCapTopItemSchema,
   getStockMarketCapTopResponseSchema,
-  getStockMarketPriceRankItemSchema,
   getStockMarketPriceRankResponseSchema,
-  getStockNewHighLowApproachingTopItemSchema,
   getStockNewHighLowApproachingTopResponseSchema,
-  getStockPreferredStockRatioTopItemSchema,
   getStockPreferredStockRatioTopResponseSchema,
-  getStockProfitabilityIndicatorRankItemSchema,
   getStockProfitabilityIndicatorRankResponseSchema,
-  getStockProprietaryTradingTopItemSchema,
   getStockProprietaryTradingTopResponseSchema,
-  getStockShortSellingTopItemSchema,
   getStockShortSellingTopResponseSchema,
-  getStockTimeHogaRankItemSchema,
   getStockTimeHogaRankResponseSchema,
-  getStockWatchlistRegistrationTopItemSchema,
   getStockWatchlistRegistrationTopResponseSchema,
-  getTradingVolumeRankItemSchema,
   getTradingVolumeRankResponseSchema,
 } from '../../src/kis/schemas/domestic-ranking-analysis';
-import {
-  assertKisResponse,
-  assertResponseShape,
-  getKisClient,
-  ONE_MONTH_AGO,
-  runIntegration,
-  TODAY,
-} from '../_helpers/integration-setup';
+import { assertKisResponse, getKisClient, ONE_MONTH_AGO, runIntegration, TODAY } from '../_helpers/integration-setup';
 import { assertKisResponseShapeDeep } from '../_helpers/kis-response-shape';
 
 const it = runIntegration ? test : test.skip;
@@ -75,7 +45,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getTradingVolumeRankResponseSchema);
-    assertResponseShape(res.body, getTradingVolumeRankResponseSchema, 'output', getTradingVolumeRankItemSchema);
   });
 
   it('getStockFluctuationRank', async () => {
@@ -98,7 +67,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockFluctuationRankResponseSchema);
-    assertResponseShape(res.body, getStockFluctuationRankResponseSchema, 'output', getStockFluctuationRankItemSchema);
   });
 
   it('getStockHogaQuantityRank', async () => {
@@ -117,7 +85,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockHogaQuantityRankResponseSchema);
-    assertResponseShape(res.body, getStockHogaQuantityRankResponseSchema, 'output', getStockHogaQuantityRankItemSchema);
   });
 
   it('getStockProfitabilityIndicatorRank', async () => {
@@ -139,12 +106,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockProfitabilityIndicatorRankResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockProfitabilityIndicatorRankResponseSchema,
-      'output',
-      getStockProfitabilityIndicatorRankItemSchema,
-    );
   });
 
   it('getStockMarketCapTop', async () => {
@@ -162,7 +123,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockMarketCapTopResponseSchema);
-    assertResponseShape(res.body, getStockMarketCapTopResponseSchema, 'output', getStockMarketCapTopItemSchema);
   });
 
   it('getStockFinanceRatioRank', async () => {
@@ -184,7 +144,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockFinanceRatioRankResponseSchema);
-    assertResponseShape(res.body, getStockFinanceRatioRankResponseSchema, 'output', getStockFinanceRatioRankItemSchema);
   });
 
   it('getStockTimeHogaRank', async () => {
@@ -203,7 +162,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockTimeHogaRankResponseSchema);
-    assertResponseShape(res.body, getStockTimeHogaRankResponseSchema, 'output', getStockTimeHogaRankItemSchema);
   });
 
   it('getStockPreferredStockRatioTop', async () => {
@@ -221,12 +179,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockPreferredStockRatioTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockPreferredStockRatioTopResponseSchema,
-      'output',
-      getStockPreferredStockRatioTopItemSchema,
-    );
   });
 
   it('getStockDisparityIndexRank', async () => {
@@ -246,12 +198,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockDisparityIndexRankResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockDisparityIndexRankResponseSchema,
-      'output',
-      getStockDisparityIndexRankItemSchema,
-    );
   });
 
   it('getStockMarketPriceRank', async () => {
@@ -273,7 +219,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockMarketPriceRankResponseSchema);
-    assertResponseShape(res.body, getStockMarketPriceRankResponseSchema, 'output', getStockMarketPriceRankItemSchema);
   });
 
   it('getStockExecutionStrengthTop', async () => {
@@ -291,12 +236,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockExecutionStrengthTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockExecutionStrengthTopResponseSchema,
-      'output',
-      getStockExecutionStrengthTopItemSchema,
-    );
   });
 
   it('getStockWatchlistRegistrationTop', async () => {
@@ -316,12 +255,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockWatchlistRegistrationTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockWatchlistRegistrationTopResponseSchema,
-      'output',
-      getStockWatchlistRegistrationTopItemSchema,
-    );
   });
 
   it('getStockExpectedExecutionRiseDeclineTop', async () => {
@@ -340,12 +273,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockExpectedExecutionRiseDeclineTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockExpectedExecutionRiseDeclineTopResponseSchema,
-      'output',
-      getStockExpectedExecutionRiseDeclineTopItemSchema,
-    );
   });
 
   it('getStockProprietaryTradingTop', async () => {
@@ -366,12 +293,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockProprietaryTradingTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockProprietaryTradingTopResponseSchema,
-      'output',
-      getStockProprietaryTradingTopItemSchema,
-    );
   });
 
   it('getStockNewHighLowApproachingTop', async () => {
@@ -392,12 +313,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockNewHighLowApproachingTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockNewHighLowApproachingTopResponseSchema,
-      'output',
-      getStockNewHighLowApproachingTopItemSchema,
-    );
   });
 
   it('getStockShortSellingTop', async () => {
@@ -416,7 +331,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockShortSellingTopResponseSchema);
-    assertResponseShape(res.body, getStockShortSellingTopResponseSchema, 'output', getStockShortSellingTopItemSchema);
   });
 
   it('getStockAfterHoursFluctuationRank', async () => {
@@ -435,12 +349,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockAfterHoursFluctuationRankResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockAfterHoursFluctuationRankResponseSchema,
-      'output2',
-      getStockAfterHoursFluctuationRankOutput2ItemSchema,
-    );
   });
 
   it('getStockAfterHoursVolumeRank', async () => {
@@ -458,12 +366,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockAfterHoursVolumeRankResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockAfterHoursVolumeRankResponseSchema,
-      'output2',
-      getStockAfterHoursVolumeRankOutput2ItemSchema,
-    );
   });
 
   it('getStockCreditBalanceTop', async () => {
@@ -477,18 +379,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCreditBalanceTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCreditBalanceTopResponseSchema,
-      'output1',
-      getStockCreditBalanceTopOutput1ItemSchema,
-    );
-    assertResponseShape(
-      res.body,
-      getStockCreditBalanceTopResponseSchema,
-      'output2',
-      getStockCreditBalanceTopOutput2ItemSchema,
-    );
   });
 
   it('getStockDividendYieldTop', async () => {
@@ -505,7 +395,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockDividendYieldTopResponseSchema);
-    assertResponseShape(res.body, getStockDividendYieldTopResponseSchema, 'output', getStockDividendYieldTopItemSchema);
   });
 
   it('getStockLargeExecutionCountTop', async () => {
@@ -526,12 +415,6 @@ describe('KIS DomesticRankingAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockLargeExecutionCountTopResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockLargeExecutionCountTopResponseSchema,
-      'output',
-      getStockLargeExecutionCountTopItemSchema,
-    );
   });
 
   it('getHtsInquiryTop20', async () => {
@@ -539,6 +422,5 @@ describe('KIS DomesticRankingAnalysis', () => {
     const res = await client.domesticRankingAnalysis.getHtsInquiryTop20({});
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getHtsInquiryTop20ResponseSchema);
-    assertResponseShape(res.body, getHtsInquiryTop20ResponseSchema, 'output1', getHtsInquiryTop20ItemSchema);
   });
 });

@@ -6,30 +6,12 @@ import {
   type BondRealtimeIndexExecutionItem,
   type BondRealtimeOrderbookItem,
 } from './metadata/onmarket-bond-realtime-quote.js';
+import { parseRecords } from './realtime-records.js';
 import type { KisSocketClient } from './socket-client.js';
 
 const TR_ID_BOND_EXECUTION = 'H0BJCNT0';
 const TR_ID_BOND_ORDERBOOK = 'H0BJASP0';
 const TR_ID_BOND_INDEX_EXECUTION = 'H0BICNT0';
-
-function parseRecords<T>(data: string[], fieldNames: readonly string[]): T[] {
-  const fieldCount = fieldNames.length;
-
-  if (data.length < fieldCount) {
-    throw new Error(`Expected at least ${fieldCount} fields, got ${data.length}. First field: ${data[0] ?? 'empty'}`);
-  }
-
-  const numRecords = Math.floor(data.length / fieldCount);
-  const results: T[] = [];
-
-  for (let i = 0; i < numRecords; i++) {
-    const startIdx = i * fieldCount;
-    const entries = fieldNames.map((name, j) => [name, data[startIdx + j] ?? ''] as const);
-    results.push(Object.fromEntries(entries) as T);
-  }
-
-  return results;
-}
 
 export class OnmarketBondRealtimeQuote {
   static readonly TR_ID_BOND_EXECUTION = TR_ID_BOND_EXECUTION;

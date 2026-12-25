@@ -364,13 +364,6 @@ export const runDartIntegration = runIntegration && !!process.env.DART_AUTH_KEY;
 /** 삼성전자 DART 고유번호 */
 export const DART_SAMSUNG_CORP_CODE = '00126380';
 
-/** DART 는 키당 일일 호출 한도가 있고 서버가 느려, 테스트마다 1초 쉰다 (파이썬 통합 스위트와 동일). */
-export function setupDartRateLimit(): void {
-  beforeEach(async () => {
-    await sleep(1000);
-  });
-}
-
 export function getDartClient(): DartClient {
   if (!g.__dartClient) {
     const authKey = process.env.DART_AUTH_KEY;

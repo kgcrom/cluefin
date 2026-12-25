@@ -4,9 +4,12 @@ import { silentLogger } from '../../src/core/logger';
 import { EcosClient } from '../../src/ecos/client';
 import { CPI_TOTAL, KTB_10Y, MARKET_RATES, USD_KRW } from '../../src/ecos/constants';
 import { parseEcosValue } from '../../src/ecos/statistic-search';
+import { useInstantTimers } from '../_helpers/instant-timers';
 import { fixtureRows, serveRows } from './_server';
 
 const sampleClient = (fetchMock: typeof fetch) => new EcosClient({ fetchImpl: fetchMock, logger: silentLogger });
+
+useInstantTimers();
 
 describe('StatisticSearch', () => {
   it('817Y002 픽스처를 쪽 넘김으로 다 받아 camelCase 행으로 돌려준다', async () => {

@@ -9,13 +9,13 @@ import { toCamelCase } from '../../src/core/case-convert';
 // 최상위에서 빠진 것은 문제로 보지 않는다 (잘못된 이름의 블록은 extra 로 드러난다).
 
 type Kind = 'object' | 'array' | 'scalar';
-type ZodLike = { _zod: { def: Record<string, unknown> & { type: string } } };
+export type ZodLike = { _zod: { def: Record<string, unknown> & { type: string } } };
 type Shape = Record<string, ZodLike>;
 
 const WRAPPERS = new Set(['optional', 'default', 'nullable', 'prefault', 'catch', 'readonly', 'nonoptional']);
 
 /** Every (kind, nested shape) a schema accepts — unions (object | array) yield several. */
-function candidates(schema: ZodLike): { kind: Kind; shape?: Shape }[] {
+export function candidates(schema: ZodLike): { kind: Kind; shape?: Shape }[] {
   let current = schema;
   for (;;) {
     const def = current._zod.def;

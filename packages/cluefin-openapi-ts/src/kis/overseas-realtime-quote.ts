@@ -8,31 +8,13 @@ import {
   type OverseasRealtimeExecutionNotificationItem,
   type OverseasRealtimeOrderbookItem,
 } from './metadata/overseas-realtime-quote.js';
+import { parseRecords } from './realtime-records.js';
 import type { KisSocketClient } from './socket-client.js';
 
 const TR_ID_ORDERBOOK = 'HDFSASP0';
 const TR_ID_EXECUTION = 'HDFSCNT0';
 const TR_ID_DELAYED_ORDERBOOK = 'HDFSASP1';
 const TR_ID_EXECUTION_NOTIFICATION = 'H0GSCNI0';
-
-function parseRecords<T>(data: string[], fieldNames: readonly string[]): T[] {
-  const fieldCount = fieldNames.length;
-
-  if (data.length < fieldCount) {
-    throw new Error(`Expected at least ${fieldCount} fields, got ${data.length}. First field: ${data[0] ?? 'empty'}`);
-  }
-
-  const numRecords = Math.floor(data.length / fieldCount);
-  const results: T[] = [];
-
-  for (let i = 0; i < numRecords; i++) {
-    const startIdx = i * fieldCount;
-    const entries = fieldNames.map((name, j) => [name, data[startIdx + j] ?? ''] as const);
-    results.push(Object.fromEntries(entries) as T);
-  }
-
-  return results;
-}
 
 export class OverseasRealtimeQuote {
   static readonly TR_ID_ORDERBOOK = TR_ID_ORDERBOOK;

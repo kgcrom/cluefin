@@ -3,9 +3,11 @@ name: CI cluefin-openapi-ts
 "on":
   push:
     branches: [ main ]
-    # TS 패키지는 자기 폴더 밖 파일을 빌드·단위 테스트에 쓰지 않는다
+    # Python 소스는 메타데이터 생성·스키마 대조에, spec_lengths.json 은 단위 테스트에 쓰인다
     paths:
       - 'packages/cluefin-openapi-ts/**'
+      - 'packages/cluefin-openapi/src/**'
+      - 'packages/cluefin-openapi/tests/*/spec_lengths.json'
       - '.github/workflows/ci-openapi-ts.yml'
   workflow_dispatch:
 
@@ -35,6 +37,10 @@ jobs:
 
     - name: Install dependencies
       run: npm ci
+
+    # Python 엔드포인트를 고치고 재생성을 빠뜨리면 여기서 diff 가 남는다
+    - name: Check generated metadata is up to date
+      run: npm run generate:metadata && git diff --exit-code -- src
 
     # npm publish 직전에 도는 것과 같은 게이트: build → biome check → typecheck → unit test
     - name: Run publish check

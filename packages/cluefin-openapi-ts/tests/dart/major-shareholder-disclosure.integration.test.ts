@@ -3,7 +3,7 @@ import type { z } from 'zod';
 
 import { majorMattersReportEndpoints } from '../../src/dart/metadata/major-shareholder-disclosure';
 import * as schemas from '../../src/dart/schemas/major-shareholder-disclosure';
-import { getDartClient, runDartIntegration, setupDartRateLimit } from '../_helpers/integration-setup';
+import { getDartClient, runDartIntegration } from '../_helpers/integration-setup';
 import { majorShareholderSamples } from './fixtures/major-shareholder-samples';
 
 const it = runDartIntegration ? test : test.skip;
@@ -17,8 +17,6 @@ const schemaFor = (methodName: string): z.ZodTypeAny => {
 
 // 주요사항보고서는 사건성 공시라 해당 연도에 샘플이 없을 수 있다 — 실패가 아니라 skip 으로 남긴다.
 describe('Dart MajorMattersReport', () => {
-  setupDartRateLimit();
-
   for (const endpoint of majorMattersReportEndpoints) {
     const sample = majorShareholderSamples[endpoint.methodName];
     const run = sample ? it : test.skip;

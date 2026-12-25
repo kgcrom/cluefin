@@ -19,12 +19,17 @@ TypeScript-only and what must be mirrored by hand.
 
 ## Mirror the Python sibling by hand
 
-Nothing enforces any of this automatically.
+What is checked and what is not:
+
+- **Checked**: `tests/core/python-parity.test.ts` reads the Python models and compares field names and block kinds of every
+  KIS/Kiwoom/nhplug response schema, plus the KIS realtime field order. It compares sets per module, not schema by schema,
+  and not scalar types, optionality or request params. A new schema file must be added to `tests/_helpers/schema-modules.ts`.
+- **Checked in CI**: `generate:metadata` must leave no diff.
+- **Not checked**: ECOS, token cache files, nhplug body codes, KIS/Kiwoom scalar types. Mirror these by eye.
 
 - `npm run generate:metadata` regex-parses `packages/cluefin-openapi`'s Python source into the KIS/Kiwoom/nhplug
-  metadata and the DART metadata **and Zod schemas**. Re-run it when Python endpoints change, or the TS side silently
-  goes stale. **Check it by regenerating on a clean tree: `git diff` must be empty** (#225 — after Python switched to `X | None`
-  annotations the generator crashed on DART and nobody saw, because nothing runs it).
+  metadata and the DART metadata **and Zod schemas**. Re-run it when Python endpoints change, or the TS side goes stale
+  and CI fails on the leftover diff.
   - It chains `npm run format`: raw `JSON.stringify` output doesn't match Biome's quoting, so without it every
     metadata file shows up in the diff.
   - A Python param is required when it has no default, even if typed `X | None`.
@@ -117,13 +122,15 @@ Nothing enforces any of this automatically.
   a directory barrel — never `./kis.js`). `tsc` copies specifiers into the emitted declarations verbatim, and
   extensionless ones are illegal under `moduleResolution: node16`/`nodenext`: the consumer gets TS2834 on the `.d.ts`
   and then TS2305 for *every* imported name. `tests/` may stay extensionless.
-- `tests/core/dts-consumer.test.ts` compiles a consumer fixture twice, under Bundler and NodeNext — a Bundler-only
+- `tests/core/dts-consumer.test.ts` compiles a consumer fixture under Bundler and NodeNext — a Bundler-only
   check cannot see the failure above. The NodeNext project's `skipLibCheck: false` + `types: ["node"]` are what surface
   TS2834 in every emitted file; don't "simplify" them.
 - `tsconfig.build.json` turns off `declarationMap`/`sourceMap` — turning them back on doubles the shipped file count
   with maps pointing at absent `src`.
-- **`npm run typecheck` checks `src` only.** The base `tsconfig.json` also includes `tests`, which carries pre-existing
-  type errors, so no gate type-checks tests; run `npx tsc -p tsconfig.json --noEmit` and grep for your file.
+- **TypeScript 7 has no `createProgram`** — `import ts from 'typescript'` gives only the version. Check types by compiling a
+  fixture with `tsc`, as `tests/fixtures/dts-consumer/barrels.ts` does for missing barrel exports.
+- Consumers may be on older TypeScript. After a compiler upgrade, compile both consumer projects with 5.9 as well
+  (done for 7.1.2 on 2026-12-25); no gate does this.
 - `npx @arethetypeswrong/cli --pack` reports **`node16 (from CJS)`: Masquerading as ESM**. Known and accepted: the
   package is `"type": "module"` with a dual build but one `types` field. Fixing it means a `.d.cts` plus
   `exports.require.types` — a distribution-shape change.
@@ -162,6 +169,8 @@ These came from `src/dart` (19 findings, then 6, then 0); the fixed shapes are i
   20 or 22.
 - `tests/nhplug/readme-samples.test.ts` executes the README's NH PLUG examples against a fake `fetch` and pins which
   host each call reaches. Change the README example and that test together.
+- Client tests that hit retry backoff or the rate limiter call `useInstantTimers()` (`tests/_helpers/instant-timers.ts`)
+  so they never really wait.
 - Integration tests are gated by `CLUEFIN_OPENAPI_TS_RUN_INTEGRATION=1` and run serialized; keep them out of the
   parallel unit config. KIS account tests skip silently without `KIS_CANO`.
 - **Kiwoom mock (dev) app keys expire.** Token issuance then returns HTTP 200 without a token, and every Kiwoom
