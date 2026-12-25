@@ -7,7 +7,7 @@ import { KTB_10Y } from '../../src/ecos/constants';
 import { keyStatisticSchema, statisticItemSchema, statisticTableSchema } from '../../src/ecos/statistic-catalog';
 import { statisticMetaItemSchema, statisticWordSchema } from '../../src/ecos/statistic-glossary';
 import { statisticObservationSchema } from '../../src/ecos/statistic-search';
-import { runIntegration, setupDartRateLimit } from '../_helpers/integration-setup';
+import { runIntegration } from '../_helpers/integration-setup';
 
 // sample 키는 가입 없이 늘 돈다. 실키 경로는 ECOS_AUTH_KEY 가 있을 때만.
 const it = runIntegration ? test : test.skip;
@@ -24,9 +24,6 @@ const expectKnownKeys = (rows: readonly object[], schema: z.ZodObject) => {
 };
 
 describe('ECOS (sample 키)', () => {
-  // DART 와 같은 1초 간격. ECOS 공식 한도는 미확인이다.
-  setupDartRateLimit();
-
   it('StatisticSearch — 웹 명세 예시 200Y101/A/2020/2023/10101', async () => {
     const page = await sample.statisticSearch.search({
       statCode: '200Y101',

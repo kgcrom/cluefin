@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { DomesticRealtimeQuote } from '../../src/kis/domestic-realtime-quote';
-import { createKisSocketClient, kisEnv, receiveFirstKisData } from '../_helpers/kis-realtime';
+import { kisEnv, receiveFirstKisData } from '../_helpers/kis-realtime';
 import { isKrxContinuousHours } from '../_helpers/market-hours';
 
 const runIntegration = process.env.CLUEFIN_OPENAPI_TS_RUN_INTEGRATION === '1';
@@ -38,33 +38,5 @@ describe('DomesticRealtimeQuote integration', () => {
     const items = DomesticRealtimeQuote.parseOrderbookData(event?.data?.values ?? []);
     expect(items.length).toBeGreaterThan(0);
     expect(items[0]?.mkscShrnIscd).toBe(STOCK_CODE);
-  });
-
-  integrationTest('should approve, connect, and disconnect cleanly', async () => {
-    const client = await createKisSocketClient('prod');
-
-    const connected = await new Promise<boolean>((resolve) => {
-      const timeout = setTimeout(() => {
-        client.close();
-        resolve(false);
-      }, 5_000);
-
-      client.on('connected', () => {
-        clearTimeout(timeout);
-        expect(client.connected).toBe(true);
-        client.close();
-        resolve(true);
-      });
-
-      client.on('error', () => {
-        clearTimeout(timeout);
-        client.close();
-        resolve(false);
-      });
-
-      client.connect();
-    });
-
-    expect(connected).toBe(true);
   });
 });

@@ -3,12 +3,7 @@ import type { z } from 'zod';
 
 import { periodicReportKeyInformationEndpoints } from '../../src/dart/metadata/periodic-report-key-information';
 import * as schemas from '../../src/dart/schemas/periodic-report-key-information';
-import {
-  DART_SAMSUNG_CORP_CODE,
-  getDartClient,
-  runDartIntegration,
-  setupDartRateLimit,
-} from '../_helpers/integration-setup';
+import { DART_SAMSUNG_CORP_CODE, getDartClient, runDartIntegration } from '../_helpers/integration-setup';
 
 const it = runDartIntegration ? test : test.skip;
 
@@ -25,8 +20,6 @@ const schemaFor = (methodName: string): z.ZodTypeAny => {
 
 // 삼성전자 2023 사업보고서는 28개 모두 데이터가 있다 (2026-10 실측) — 013 을 허용하면 파라미터 오류가 가려진다.
 describe('Dart PeriodicReportKeyInformation', () => {
-  setupDartRateLimit();
-
   it.each(periodicReportKeyInformationEndpoints.map((endpoint) => endpoint.methodName))('%s', async (methodName) => {
     const endpoint = periodicReportKeyInformationEndpoints.find((item) => item.methodName === methodName);
     if (!endpoint) throw new Error(methodName);

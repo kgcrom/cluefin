@@ -1,19 +1,12 @@
 import { describe, expect, test } from 'vitest';
 
-import {
-  DART_SAMSUNG_CORP_CODE,
-  getDartClient,
-  runDartIntegration,
-  setupDartRateLimit,
-} from '../_helpers/integration-setup';
+import { DART_SAMSUNG_CORP_CODE, getDartClient, runDartIntegration } from '../_helpers/integration-setup';
 
 const it = runDartIntegration ? test : test.skip;
 
 const ACCOUNT = { corpCode: DART_SAMSUNG_CORP_CODE, bsnsYear: '2023', reprtCode: '11011' };
 
 describe('Dart PeriodicReportFinancialStatement', () => {
-  setupDartRateLimit();
-
   it('getSingleCompanyMajorAccounts', async () => {
     const res = await getDartClient().periodicReportFinancialStatement.getSingleCompanyMajorAccounts(ACCOUNT);
 

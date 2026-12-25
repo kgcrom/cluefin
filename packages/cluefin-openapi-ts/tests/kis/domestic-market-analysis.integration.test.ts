@@ -1,57 +1,32 @@
 import { describe, test } from 'vitest';
 import {
-  getAfterHoursExpectedFluctuationItemSchema,
   getAfterHoursExpectedFluctuationResponseSchema,
-  getBuySellVolumeByStockDailyOutput2ItemSchema,
   getBuySellVolumeByStockDailyResponseSchema,
   getConditionSearchListItemSchema,
   getConditionSearchListResponseSchema,
   getConditionSearchResultItemSchema,
   getConditionSearchResultResponseSchema,
-  getCreditBalanceTrendDailyItemSchema,
   getCreditBalanceTrendDailyResponseSchema,
-  getExpectedPriceTrendOutput2ItemSchema,
   getExpectedPriceTrendResponseSchema,
-  getForeignBrokerageTradingAggregateItemSchema,
   getForeignBrokerageTradingAggregateResponseSchema,
-  getForeignInstitutionalEstimateByStockItemSchema,
   getForeignInstitutionalEstimateByStockResponseSchema,
-  getForeignNetBuyTrendByStockItemSchema,
   getForeignNetBuyTrendByStockResponseSchema,
-  getInstitutionalForeignTradingAggregateItemSchema,
   getInstitutionalForeignTradingAggregateResponseSchema,
-  getInvestorTradingTrendByMarketDailyItemSchema,
   getInvestorTradingTrendByMarketDailyResponseSchema,
-  getInvestorTradingTrendByMarketIntradayItemSchema,
   getInvestorTradingTrendByMarketIntradayResponseSchema,
-  getInvestorTradingTrendByStockDailyOutput2ItemSchema,
   getInvestorTradingTrendByStockDailyResponseSchema,
-  getLimitPriceStocksItemSchema,
   getLimitPriceStocksResponseSchema,
-  getMarketFundSummaryItemSchema,
   getMarketFundSummaryResponseSchema,
-  getMemberTradingTrendByStockItemSchema,
   getMemberTradingTrendByStockResponseSchema,
-  getMemberTradingTrendTickOutput1ItemSchema,
-  getMemberTradingTrendTickOutput2ItemSchema,
   getMemberTradingTrendTickResponseSchema,
-  getProgramTradingInvestorTrendTodayItemSchema,
   getProgramTradingInvestorTrendTodayResponseSchema,
-  getProgramTradingSummaryDailyItemSchema,
   getProgramTradingSummaryDailyResponseSchema,
-  getProgramTradingSummaryIntradayItemSchema,
   getProgramTradingSummaryIntradayResponseSchema,
-  getProgramTradingTrendByStockDailyItemSchema,
   getProgramTradingTrendByStockDailyResponseSchema,
-  getProgramTradingTrendByStockIntradayItemSchema,
   getProgramTradingTrendByStockIntradayResponseSchema,
-  getResistanceLevelTradingWeightOutput2ItemSchema,
   getResistanceLevelTradingWeightResponseSchema,
-  getShortSellingTrendDailyOutput2ItemSchema,
   getShortSellingTrendDailyResponseSchema,
-  getStockLoanTrendDailyItemSchema,
   getStockLoanTrendDailyResponseSchema,
-  getTradingWeightByAmountItemSchema,
   getTradingWeightByAmountResponseSchema,
   getWatchlistGroupsItemSchema,
   getWatchlistGroupsResponseSchema,
@@ -87,12 +62,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getInvestorTradingTrendByMarketDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getInvestorTradingTrendByMarketDailyResponseSchema,
-      'output',
-      getInvestorTradingTrendByMarketDailyItemSchema,
-    );
   });
 
   it('getInvestorTradingTrendByMarketIntraday', async () => {
@@ -103,12 +72,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getInvestorTradingTrendByMarketIntradayResponseSchema);
-    assertResponseShape(
-      res.body,
-      getInvestorTradingTrendByMarketIntradayResponseSchema,
-      'output',
-      getInvestorTradingTrendByMarketIntradayItemSchema,
-    );
   });
 
   it('getInvestorTradingTrendByStockDaily', async () => {
@@ -122,12 +85,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getInvestorTradingTrendByStockDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getInvestorTradingTrendByStockDailyResponseSchema,
-      'output2',
-      getInvestorTradingTrendByStockDailyOutput2ItemSchema,
-    );
   });
 
   it('getForeignNetBuyTrendByStock', async () => {
@@ -139,12 +96,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getForeignNetBuyTrendByStockResponseSchema);
-    assertResponseShape(
-      res.body,
-      getForeignNetBuyTrendByStockResponseSchema,
-      'output',
-      getForeignNetBuyTrendByStockItemSchema,
-    );
   });
 
   it('getForeignBrokerageTradingAggregate', async () => {
@@ -158,12 +109,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getForeignBrokerageTradingAggregateResponseSchema);
-    assertResponseShape(
-      res.body,
-      getForeignBrokerageTradingAggregateResponseSchema,
-      'output',
-      getForeignBrokerageTradingAggregateItemSchema,
-    );
   });
 
   it('getForeignInstitutionalEstimateByStock', async () => {
@@ -173,12 +118,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getForeignInstitutionalEstimateByStockResponseSchema);
-    assertResponseShape(
-      res.body,
-      getForeignInstitutionalEstimateByStockResponseSchema,
-      'output2',
-      getForeignInstitutionalEstimateByStockItemSchema,
-    );
   });
 
   it('getMemberTradingTrendByStock', async () => {
@@ -193,12 +132,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getMemberTradingTrendByStockResponseSchema);
-    assertResponseShape(
-      res.body,
-      getMemberTradingTrendByStockResponseSchema,
-      'output',
-      getMemberTradingTrendByStockItemSchema,
-    );
   });
 
   it('getMemberTradingTrendTick', async () => {
@@ -213,18 +146,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getMemberTradingTrendTickResponseSchema);
-    assertResponseShape(
-      res.body,
-      getMemberTradingTrendTickResponseSchema,
-      'output1',
-      getMemberTradingTrendTickOutput1ItemSchema,
-    );
-    assertResponseShape(
-      res.body,
-      getMemberTradingTrendTickResponseSchema,
-      'output2',
-      getMemberTradingTrendTickOutput2ItemSchema,
-    );
   });
 
   it('getBuySellVolumeByStockDaily', async () => {
@@ -240,12 +161,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getBuySellVolumeByStockDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getBuySellVolumeByStockDailyResponseSchema,
-      'output2',
-      getBuySellVolumeByStockDailyOutput2ItemSchema,
-    );
   });
 
   it('getCreditBalanceTrendDaily', async () => {
@@ -258,12 +173,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getCreditBalanceTrendDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getCreditBalanceTrendDailyResponseSchema,
-      'output',
-      getCreditBalanceTrendDailyItemSchema,
-    );
   });
 
   it('getStockLoanTrendDaily', async () => {
@@ -277,7 +186,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockLoanTrendDailyResponseSchema);
-    assertResponseShape(res.body, getStockLoanTrendDailyResponseSchema, 'output1', getStockLoanTrendDailyItemSchema);
   });
 
   it('getProgramTradingSummaryDaily', async () => {
@@ -291,12 +199,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getProgramTradingSummaryDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getProgramTradingSummaryDailyResponseSchema,
-      'output',
-      getProgramTradingSummaryDailyItemSchema,
-    );
   });
 
   it('getProgramTradingSummaryIntraday', async () => {
@@ -311,12 +213,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getProgramTradingSummaryIntradayResponseSchema);
-    assertResponseShape(
-      res.body,
-      getProgramTradingSummaryIntradayResponseSchema,
-      'output',
-      getProgramTradingSummaryIntradayItemSchema,
-    );
   });
 
   it('getProgramTradingTrendByStockDaily', async () => {
@@ -328,12 +224,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getProgramTradingTrendByStockDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getProgramTradingTrendByStockDailyResponseSchema,
-      'output',
-      getProgramTradingTrendByStockDailyItemSchema,
-    );
   });
 
   it('getProgramTradingTrendByStockIntraday', async () => {
@@ -344,12 +234,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getProgramTradingTrendByStockIntradayResponseSchema);
-    assertResponseShape(
-      res.body,
-      getProgramTradingTrendByStockIntradayResponseSchema,
-      'output',
-      getProgramTradingTrendByStockIntradayItemSchema,
-    );
   });
 
   it('getProgramTradingInvestorTrendToday', async () => {
@@ -360,12 +244,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getProgramTradingInvestorTrendTodayResponseSchema);
-    assertResponseShape(
-      res.body,
-      getProgramTradingInvestorTrendTodayResponseSchema,
-      'output1',
-      getProgramTradingInvestorTrendTodayItemSchema,
-    );
   });
 
   it('getShortSellingTrendDaily', async () => {
@@ -378,12 +256,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getShortSellingTrendDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getShortSellingTrendDailyResponseSchema,
-      'output2',
-      getShortSellingTrendDailyOutput2ItemSchema,
-    );
   });
 
   it('getExpectedPriceTrend', async () => {
@@ -395,12 +267,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getExpectedPriceTrendResponseSchema);
-    assertResponseShape(
-      res.body,
-      getExpectedPriceTrendResponseSchema,
-      'output2',
-      getExpectedPriceTrendOutput2ItemSchema,
-    );
   });
 
   it('getAfterHoursExpectedFluctuation', async () => {
@@ -417,12 +283,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getAfterHoursExpectedFluctuationResponseSchema);
-    assertResponseShape(
-      res.body,
-      getAfterHoursExpectedFluctuationResponseSchema,
-      'output',
-      getAfterHoursExpectedFluctuationItemSchema,
-    );
   });
 
   it('getLimitPriceStocks', async () => {
@@ -441,7 +301,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getLimitPriceStocksResponseSchema);
-    assertResponseShape(res.body, getLimitPriceStocksResponseSchema, 'output', getLimitPriceStocksItemSchema);
   });
 
   it('getTradingWeightByAmount', async () => {
@@ -453,7 +312,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getTradingWeightByAmountResponseSchema);
-    assertResponseShape(res.body, getTradingWeightByAmountResponseSchema, 'output', getTradingWeightByAmountItemSchema);
   });
 
   it('getResistanceLevelTradingWeight', async () => {
@@ -466,12 +324,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getResistanceLevelTradingWeightResponseSchema);
-    assertResponseShape(
-      res.body,
-      getResistanceLevelTradingWeightResponseSchema,
-      'output2',
-      getResistanceLevelTradingWeightOutput2ItemSchema,
-    );
   });
 
   it('getMarketFundSummary', async () => {
@@ -481,7 +333,6 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getMarketFundSummaryResponseSchema);
-    assertResponseShape(res.body, getMarketFundSummaryResponseSchema, 'output', getMarketFundSummaryItemSchema);
   });
 
   it('getWatchlistMultiQuote', async () => {
@@ -566,11 +417,5 @@ describe('KIS DomesticMarketAnalysis', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getInstitutionalForeignTradingAggregateResponseSchema);
-    assertResponseShape(
-      res.body,
-      getInstitutionalForeignTradingAggregateResponseSchema,
-      'output',
-      getInstitutionalForeignTradingAggregateItemSchema,
-    );
   });
 });

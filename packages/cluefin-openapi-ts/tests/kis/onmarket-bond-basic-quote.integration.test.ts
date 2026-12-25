@@ -1,27 +1,15 @@
 import { describe, test } from 'vitest';
 import {
   getBondAskingPriceResponseSchema,
-  getBondAvgUnitPriceOutput1ItemSchema,
-  getBondAvgUnitPriceOutput2ItemSchema,
-  getBondAvgUnitPriceOutput3ItemSchema,
   getBondAvgUnitPriceResponseSchema,
-  getBondDailyChartPriceItemSchema,
   getBondDailyChartPriceResponseSchema,
-  getBondDailyPriceItemSchema,
   getBondDailyPriceResponseSchema,
-  getBondExecutionItemSchema,
   getBondExecutionResponseSchema,
   getBondInfoResponseSchema,
   getBondIssueInfoResponseSchema,
   getBondPriceResponseSchema,
 } from '../../src/kis/schemas/onmarket-bond-basic-quote';
-import {
-  assertKisResponse,
-  assertResponseShape,
-  getKisClient,
-  runIntegration,
-  TODAY,
-} from '../_helpers/integration-setup';
+import { assertKisResponse, getKisClient, runIntegration, TODAY } from '../_helpers/integration-setup';
 import { assertKisResponseShapeDeep } from '../_helpers/kis-response-shape';
 
 const it = runIntegration ? test : test.skip;
@@ -63,7 +51,6 @@ describe('KIS OnmarketBondBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getBondExecutionResponseSchema);
-    assertResponseShape(res.body, getBondExecutionResponseSchema, 'output', getBondExecutionItemSchema);
   });
 
   it('getBondDailyPrice', async () => {
@@ -73,7 +60,6 @@ describe('KIS OnmarketBondBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getBondDailyPriceResponseSchema);
-    assertResponseShape(res.body, getBondDailyPriceResponseSchema, 'output', getBondDailyPriceItemSchema);
   });
 
   it('getBondDailyChartPrice', async () => {
@@ -83,7 +69,6 @@ describe('KIS OnmarketBondBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getBondDailyChartPriceResponseSchema);
-    assertResponseShape(res.body, getBondDailyChartPriceResponseSchema, 'output', getBondDailyChartPriceItemSchema);
   });
 
   it('getBondAvgUnitPrice', async () => {
@@ -94,9 +79,6 @@ describe('KIS OnmarketBondBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getBondAvgUnitPriceResponseSchema);
-    assertResponseShape(res.body, getBondAvgUnitPriceResponseSchema, 'output1', getBondAvgUnitPriceOutput1ItemSchema);
-    assertResponseShape(res.body, getBondAvgUnitPriceResponseSchema, 'output2', getBondAvgUnitPriceOutput2ItemSchema);
-    assertResponseShape(res.body, getBondAvgUnitPriceResponseSchema, 'output3', getBondAvgUnitPriceOutput3ItemSchema);
   });
 
   it('getBondIssueInfo', async () => {

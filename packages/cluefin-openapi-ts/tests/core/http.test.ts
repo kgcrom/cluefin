@@ -18,6 +18,7 @@ const clientOptions: HttpClientOptions = {
   timeoutMs: 50,
   retry: { maxRetries: 0, baseDelayMs: 1 },
   rateLimit: { requestsPerSecond: 1_000, burst: 1_000 },
+  debug: false,
 };
 
 describe('BaseHttpClient', () => {

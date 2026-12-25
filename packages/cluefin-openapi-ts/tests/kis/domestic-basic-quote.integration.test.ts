@@ -1,44 +1,29 @@
 import { describe, test } from 'vitest';
 import {
-  getEtfComponentStockPriceOutput2ItemSchema,
   getEtfComponentStockPriceResponseSchema,
   getEtfetnCurrentPriceResponseSchema,
-  getEtfNavComparisonDailyTrendItemSchema,
   getEtfNavComparisonDailyTrendResponseSchema,
-  getEtfNavComparisonTimeTrendItemSchema,
   getEtfNavComparisonTimeTrendResponseSchema,
   getEtfNavComparisonTrendResponseSchema,
-  getStockClosingExpectedPriceItemSchema,
   getStockClosingExpectedPriceResponseSchema,
   getStockCurrentPrice2ResponseSchema,
   getStockCurrentPriceAskingExpectedConclusionResponseSchema,
-  getStockCurrentPriceConclusionItemSchema,
   getStockCurrentPriceConclusionResponseSchema,
-  getStockCurrentPriceDailyItemSchema,
-  getStockCurrentPriceDailyOvertimePriceOutput2ItemSchema,
   getStockCurrentPriceDailyOvertimePriceResponseSchema,
   getStockCurrentPriceDailyResponseSchema,
-  getStockCurrentPriceInvestorItemSchema,
   getStockCurrentPriceInvestorResponseSchema,
-  getStockCurrentPriceMemberItemSchema,
   getStockCurrentPriceMemberResponseSchema,
-  getStockCurrentPriceOvertimeConclusionOutput2ItemSchema,
   getStockCurrentPriceOvertimeConclusionResponseSchema,
   getStockCurrentPriceResponseSchema,
-  getStockCurrentPriceTimeItemConclusionOutput2ItemSchema,
   getStockCurrentPriceTimeItemConclusionResponseSchema,
-  getStockDailyMinuteChartOutput2ItemSchema,
   getStockDailyMinuteChartResponseSchema,
   getStockOvertimeAskingPriceResponseSchema,
   getStockOvertimeCurrentPriceResponseSchema,
-  getStockPeriodQuoteOutput2ItemSchema,
   getStockPeriodQuoteResponseSchema,
-  getStockTodayMinuteChartOutput2ItemSchema,
   getStockTodayMinuteChartResponseSchema,
 } from '../../src/kis/schemas/domestic-basic-quote';
 import {
   assertKisResponse,
-  assertResponseShape,
   getKisClient,
   KODEX200,
   ONE_MONTH_AGO,
@@ -118,12 +103,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCurrentPriceConclusionResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCurrentPriceConclusionResponseSchema,
-      'output',
-      getStockCurrentPriceConclusionItemSchema,
-    );
   });
 
   it('getStockCurrentPriceDaily', async () => {
@@ -136,12 +115,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCurrentPriceDailyResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCurrentPriceDailyResponseSchema,
-      'output',
-      getStockCurrentPriceDailyItemSchema,
-    );
   });
 
   it('getStockCurrentPriceAskingExpectedConclusion', async () => {
@@ -162,12 +135,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCurrentPriceInvestorResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCurrentPriceInvestorResponseSchema,
-      'output',
-      getStockCurrentPriceInvestorItemSchema,
-    );
   });
 
   it('getStockCurrentPriceMember', async () => {
@@ -178,12 +145,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCurrentPriceMemberResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCurrentPriceMemberResponseSchema,
-      'output',
-      getStockCurrentPriceMemberItemSchema,
-    );
   });
 
   it('getStockPeriodQuote', async () => {
@@ -198,7 +159,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockPeriodQuoteResponseSchema, PERIOD_QUOTE_ALIAS);
-    assertResponseShape(res.body, getStockPeriodQuoteResponseSchema, 'output2', getStockPeriodQuoteOutput2ItemSchema);
   });
 
   it('getStockTodayMinuteChart', async () => {
@@ -212,12 +172,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockTodayMinuteChartResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockTodayMinuteChartResponseSchema,
-      'output2',
-      getStockTodayMinuteChartOutput2ItemSchema,
-    );
   });
 
   it('getStockDailyMinuteChart', async () => {
@@ -231,12 +185,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockDailyMinuteChartResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockDailyMinuteChartResponseSchema,
-      'output2',
-      getStockDailyMinuteChartOutput2ItemSchema,
-    );
   });
 
   it('getStockCurrentPriceTimeItemConclusion', async () => {
@@ -248,12 +196,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCurrentPriceTimeItemConclusionResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCurrentPriceTimeItemConclusionResponseSchema,
-      'output2',
-      getStockCurrentPriceTimeItemConclusionOutput2ItemSchema,
-    );
   });
 
   it('getStockCurrentPriceDailyOvertimePrice', async () => {
@@ -264,12 +206,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCurrentPriceDailyOvertimePriceResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCurrentPriceDailyOvertimePriceResponseSchema,
-      'output2',
-      getStockCurrentPriceDailyOvertimePriceOutput2ItemSchema,
-    );
   });
 
   it('getStockCurrentPriceOvertimeConclusion', async () => {
@@ -281,12 +217,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockCurrentPriceOvertimeConclusionResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockCurrentPriceOvertimeConclusionResponseSchema,
-      'output2',
-      getStockCurrentPriceOvertimeConclusionOutput2ItemSchema,
-    );
   });
 
   it('getStockOvertimeCurrentPrice', async () => {
@@ -317,12 +247,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockClosingExpectedPriceResponseSchema);
-    assertResponseShape(
-      res.body,
-      getStockClosingExpectedPriceResponseSchema,
-      'output',
-      getStockClosingExpectedPriceItemSchema,
-    );
   });
 
   it('getEtfetnCurrentPrice', async () => {
@@ -341,12 +265,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getEtfComponentStockPriceResponseSchema);
-    assertResponseShape(
-      res.body,
-      getEtfComponentStockPriceResponseSchema,
-      'output2',
-      getEtfComponentStockPriceOutput2ItemSchema,
-    );
   });
 
   it('getEtfNavComparisonTrend', async () => {
@@ -367,12 +285,6 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getEtfNavComparisonDailyTrendResponseSchema);
-    assertResponseShape(
-      res.body,
-      getEtfNavComparisonDailyTrendResponseSchema,
-      'output',
-      getEtfNavComparisonDailyTrendItemSchema,
-    );
   });
 
   it('getEtfNavComparisonTimeTrend', async () => {
@@ -383,11 +295,5 @@ describe('KIS DomesticBasicQuote', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getEtfNavComparisonTimeTrendResponseSchema);
-    assertResponseShape(
-      res.body,
-      getEtfNavComparisonTimeTrendResponseSchema,
-      'output',
-      getEtfNavComparisonTimeTrendItemSchema,
-    );
   });
 });

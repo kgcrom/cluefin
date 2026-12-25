@@ -1,47 +1,27 @@
 import { describe, test } from 'vitest';
 import {
-  getEstimatedEarningsOutput2ItemSchema,
-  getEstimatedEarningsOutput3ItemSchema,
-  getEstimatedEarningsOutput4ItemSchema,
   getEstimatedEarningsResponseSchema,
-  getInvestmentOpinionByBrokerageItemSchema,
   getInvestmentOpinionByBrokerageResponseSchema,
-  getInvestmentOpinionItemSchema,
   getInvestmentOpinionResponseSchema,
-  getKsdCapitalReductionScheduleItemSchema,
   getKsdCapitalReductionScheduleResponseSchema,
-  getKsdDepositScheduleItemSchema,
   getKsdDepositScheduleResponseSchema,
-  getKsdDividendDecisionItemSchema,
   getKsdDividendDecisionResponseSchema,
-  getKsdForfeitedShareScheduleItemSchema,
   getKsdForfeitedShareScheduleResponseSchema,
-  getKsdIpoSubscriptionScheduleItemSchema,
   getKsdIpoSubscriptionScheduleResponseSchema,
-  getKsdListingInfoScheduleItemSchema,
   getKsdListingInfoScheduleResponseSchema,
-  getKsdMergerSplitDecisionItemSchema,
   getKsdMergerSplitDecisionResponseSchema,
-  getKsdPaidInCapitalIncreaseScheduleItemSchema,
   getKsdPaidInCapitalIncreaseScheduleResponseSchema,
-  getKsdParValueChangeDecisionItemSchema,
   getKsdParValueChangeDecisionResponseSchema,
-  getKsdShareholderMeetingScheduleItemSchema,
   getKsdShareholderMeetingScheduleResponseSchema,
-  getKsdStockDividendDecisionItemSchema,
   getKsdStockDividendDecisionResponseSchema,
-  getKsdStockDividendScheduleItemSchema,
   getKsdStockDividendScheduleResponseSchema,
-  getMarginTradableStocksItemSchema,
   getMarginTradableStocksResponseSchema,
   getProductBasicInfoResponseSchema,
   getStockBasicInfoResponseSchema,
-  getStockLoanableListOutput1ItemSchema,
   getStockLoanableListResponseSchema,
 } from '../../src/kis/schemas/domestic-stock-info';
 import {
   assertKisResponse,
-  assertResponseShape,
   getKisClient,
   ONE_MONTH_AGO,
   runIntegration,
@@ -84,7 +64,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getMarginTradableStocksResponseSchema);
-    assertResponseShape(res.body, getMarginTradableStocksResponseSchema, 'output', getMarginTradableStocksItemSchema);
   });
 
   it('getKsdDividendDecision', async () => {
@@ -99,7 +78,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdDividendDecisionResponseSchema);
-    assertResponseShape(res.body, getKsdDividendDecisionResponseSchema, 'output1', getKsdDividendDecisionItemSchema);
   });
 
   it('getKsdStockDividendDecision', async () => {
@@ -112,12 +90,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdStockDividendDecisionResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdStockDividendDecisionResponseSchema,
-      'output1',
-      getKsdStockDividendDecisionItemSchema,
-    );
   });
 
   it('getKsdMergerSplitDecision', async () => {
@@ -130,12 +102,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdMergerSplitDecisionResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdMergerSplitDecisionResponseSchema,
-      'output1',
-      getKsdMergerSplitDecisionItemSchema,
-    );
   });
 
   it('getKsdParValueChangeDecision', async () => {
@@ -149,12 +115,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdParValueChangeDecisionResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdParValueChangeDecisionResponseSchema,
-      'output1',
-      getKsdParValueChangeDecisionItemSchema,
-    );
   });
 
   it('getKsdCapitalReductionSchedule', async () => {
@@ -167,12 +127,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdCapitalReductionScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdCapitalReductionScheduleResponseSchema,
-      'output1',
-      getKsdCapitalReductionScheduleItemSchema,
-    );
   });
 
   it('getKsdListingInfoSchedule', async () => {
@@ -185,12 +139,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdListingInfoScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdListingInfoScheduleResponseSchema,
-      'output1',
-      getKsdListingInfoScheduleItemSchema,
-    );
   });
 
   it('getKsdIpoSubscriptionSchedule', async () => {
@@ -203,12 +151,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdIpoSubscriptionScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdIpoSubscriptionScheduleResponseSchema,
-      'output1',
-      getKsdIpoSubscriptionScheduleItemSchema,
-    );
   });
 
   it('getKsdForfeitedShareSchedule', async () => {
@@ -221,12 +163,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdForfeitedShareScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdForfeitedShareScheduleResponseSchema,
-      'output1',
-      getKsdForfeitedShareScheduleItemSchema,
-    );
   });
 
   it('getKsdDepositSchedule', async () => {
@@ -239,7 +175,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdDepositScheduleResponseSchema);
-    assertResponseShape(res.body, getKsdDepositScheduleResponseSchema, 'output1', getKsdDepositScheduleItemSchema);
   });
 
   it('getKsdPaidInCapitalIncreaseSchedule', async () => {
@@ -253,12 +188,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdPaidInCapitalIncreaseScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdPaidInCapitalIncreaseScheduleResponseSchema,
-      'output1',
-      getKsdPaidInCapitalIncreaseScheduleItemSchema,
-    );
   });
 
   it('getKsdStockDividendSchedule', async () => {
@@ -271,12 +200,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdStockDividendScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdStockDividendScheduleResponseSchema,
-      'output1',
-      getKsdStockDividendScheduleItemSchema,
-    );
   });
 
   it('getKsdShareholderMeetingSchedule', async () => {
@@ -289,12 +212,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getKsdShareholderMeetingScheduleResponseSchema);
-    assertResponseShape(
-      res.body,
-      getKsdShareholderMeetingScheduleResponseSchema,
-      'output1',
-      getKsdShareholderMeetingScheduleItemSchema,
-    );
   });
 
   it('getEstimatedEarnings', async () => {
@@ -304,9 +221,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getEstimatedEarningsResponseSchema);
-    assertResponseShape(res.body, getEstimatedEarningsResponseSchema, 'output2', getEstimatedEarningsOutput2ItemSchema);
-    assertResponseShape(res.body, getEstimatedEarningsResponseSchema, 'output3', getEstimatedEarningsOutput3ItemSchema);
-    assertResponseShape(res.body, getEstimatedEarningsResponseSchema, 'output4', getEstimatedEarningsOutput4ItemSchema);
   });
 
   it('getStockLoanableList', async () => {
@@ -321,7 +235,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getStockLoanableListResponseSchema);
-    assertResponseShape(res.body, getStockLoanableListResponseSchema, 'output1', getStockLoanableListOutput1ItemSchema);
   });
 
   it('getInvestmentOpinion', async () => {
@@ -335,7 +248,6 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getInvestmentOpinionResponseSchema);
-    assertResponseShape(res.body, getInvestmentOpinionResponseSchema, 'output', getInvestmentOpinionItemSchema);
   });
 
   it('getInvestmentOpinionByBrokerage', async () => {
@@ -350,11 +262,5 @@ describe('KIS DomesticStockInfo', () => {
     });
     assertKisResponse(res);
     assertKisResponseShapeDeep(res.body, getInvestmentOpinionByBrokerageResponseSchema);
-    assertResponseShape(
-      res.body,
-      getInvestmentOpinionByBrokerageResponseSchema,
-      'output',
-      getInvestmentOpinionByBrokerageItemSchema,
-    );
   });
 });

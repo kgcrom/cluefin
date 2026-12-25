@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 
+import { KiwoomClient } from '../../src/kiwoom/client';
 import { domesticAccountEndpoints } from '../../src/kiwoom/metadata/domestic-account';
 import { domesticChartEndpoints } from '../../src/kiwoom/metadata/domestic-chart';
 import { domesticEtfEndpoints } from '../../src/kiwoom/metadata/domestic-etf';
@@ -10,26 +11,7 @@ import { domesticRankInfoEndpoints } from '../../src/kiwoom/metadata/domestic-ra
 import { domesticSectorEndpoints } from '../../src/kiwoom/metadata/domestic-sector';
 import { domesticStockInfoEndpoints } from '../../src/kiwoom/metadata/domestic-stock-info';
 import { domesticThemeEndpoints } from '../../src/kiwoom/metadata/domestic-theme';
-
-const sampleValue = (name: string, fallback?: unknown): string => {
-  if (fallback !== undefined) {
-    return String(fallback);
-  }
-  return `v_${name}`;
-};
-
-const buildInput = (
-  params: { name: string; required: boolean; defaultValue?: string | number | boolean | undefined }[],
-) => Object.fromEntries(params.map((param) => [param.name, sampleValue(param.name, param.defaultValue)]));
-
-const hasZodDependency = async (): Promise<boolean> => {
-  try {
-    await import('zod');
-    return true;
-  } catch {
-    return false;
-  }
-};
+import { buildInput, type DomainMethods } from '../_helpers/contract';
 
 test('Kiwoom metadata should expose expected endpoint count', () => {
   expect(domesticChartEndpoints.length).toBe(14);
@@ -45,11 +27,6 @@ test('Kiwoom metadata should expose expected endpoint count', () => {
 });
 
 test('Kiwoom endpoint metadata should map request path, headers, and body', async () => {
-  if (!(await hasZodDependency())) {
-    return;
-  }
-
-  const { KiwoomClient } = await import('../../src/kiwoom/client');
   const requests: Array<{ url: URL; init: RequestInit }> = [];
   const fetchMock: typeof fetch = async (input, init) => {
     const url = new URL(String(input));
@@ -81,61 +58,43 @@ test('Kiwoom endpoint metadata should map request path, headers, and body', asyn
 
   const domains = [
     {
-      instance: client.domesticChart as unknown as Record<string, (input: Record<string, unknown>) => Promise<unknown>>,
+      instance: client.domesticChart as unknown as DomainMethods,
       defs: domesticChartEndpoints,
     },
     {
-      instance: client.domesticStockInfo as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticStockInfo as unknown as DomainMethods,
       defs: domesticStockInfoEndpoints,
     },
     {
-      instance: client.domesticRankInfo as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticRankInfo as unknown as DomainMethods,
       defs: domesticRankInfoEndpoints,
     },
     {
-      instance: client.domesticAccount as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticAccount as unknown as DomainMethods,
       defs: domesticAccountEndpoints,
     },
     {
-      instance: client.domesticEtf as unknown as Record<string, (input: Record<string, unknown>) => Promise<unknown>>,
+      instance: client.domesticEtf as unknown as DomainMethods,
       defs: domesticEtfEndpoints,
     },
     {
-      instance: client.domesticForeign as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticForeign as unknown as DomainMethods,
       defs: domesticForeignEndpoints,
     },
     {
-      instance: client.domesticMarketCondition as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticMarketCondition as unknown as DomainMethods,
       defs: domesticMarketConditionEndpoints,
     },
     {
-      instance: client.domesticOrder as unknown as Record<string, (input: Record<string, unknown>) => Promise<unknown>>,
+      instance: client.domesticOrder as unknown as DomainMethods,
       defs: domesticOrderEndpoints,
     },
     {
-      instance: client.domesticSector as unknown as Record<
-        string,
-        (input: Record<string, unknown>) => Promise<unknown>
-      >,
+      instance: client.domesticSector as unknown as DomainMethods,
       defs: domesticSectorEndpoints,
     },
     {
-      instance: client.domesticTheme as unknown as Record<string, (input: Record<string, unknown>) => Promise<unknown>>,
+      instance: client.domesticTheme as unknown as DomainMethods,
       defs: domesticThemeEndpoints,
     },
   ];
@@ -167,6 +126,15 @@ test('Kiwoom endpoint metadata should map request path, headers, and body', asyn
       for (const [headerName, inputName] of Object.entries(endpoint.headerParamMap)) {
         expect(headers[headerName]).toBe(String(input[inputName]));
       }
+
+      // 값도 기본값도 없는 선택 파라미터는 와이어에 나가지 않는다
+      const params = new Map(endpoint.params.map((param) => [param.name, param]));
+      const isSent = (name: string) => params.get(name)?.required || params.get(name)?.defaultValue !== undefined;
+      await method?.(buildInput(endpoint.params.filter((param) => param.required)));
+      const minimal = requests.at(-1);
+      const sent = Object.keys(JSON.parse(String(minimal?.init.body)));
+      const expected = Object.entries(endpoint.bodyMap).filter(([, name]) => isSent(name));
+      expect(sent.sort(), endpoint.methodName).toEqual(expected.map(([key]) => key).sort());
     }
   }
 });

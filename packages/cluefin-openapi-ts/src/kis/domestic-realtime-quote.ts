@@ -6,30 +6,12 @@ import {
   EXECUTION_NOTIFICATION_FIELD_NAMES,
   ORDERBOOK_FIELD_NAMES,
 } from './metadata/domestic-realtime-quote.js';
+import { parseRecords } from './realtime-records.js';
 import type { KisSocketClient } from './socket-client.js';
 
 const TR_ID_EXECUTION = 'H0UNCNT0';
 const TR_ID_ORDERBOOK = 'H0STASP0';
 const TR_ID_EXECUTION_NOTIFICATION = 'H0STCNI0';
-
-function parseRecords<T>(data: string[], fieldNames: readonly string[]): T[] {
-  const fieldCount = fieldNames.length;
-
-  if (data.length < fieldCount) {
-    throw new Error(`Expected at least ${fieldCount} fields, got ${data.length}. First field: ${data[0] ?? 'empty'}`);
-  }
-
-  const numRecords = Math.floor(data.length / fieldCount);
-  const results: T[] = [];
-
-  for (let i = 0; i < numRecords; i++) {
-    const startIdx = i * fieldCount;
-    const entries = fieldNames.map((name, j) => [name, data[startIdx + j] ?? ''] as const);
-    results.push(Object.fromEntries(entries) as T);
-  }
-
-  return results;
-}
 
 export class DomesticRealtimeQuote {
   static readonly TR_ID_EXECUTION = TR_ID_EXECUTION;
