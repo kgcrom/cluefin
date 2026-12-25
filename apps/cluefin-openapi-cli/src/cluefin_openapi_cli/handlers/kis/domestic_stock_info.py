@@ -1003,7 +1003,9 @@ def handle_kis_opinion_summary(params: dict, session) -> dict:
 # ---------------------------------------------------------------------------
 
 _VALUATION_NOTES = (
-    "시가총액 = 기준 종가(수정 전 원주가) × 보통주 발행주식총수(DART 주식의 총수, 최신 정기보고서). 우선주는 빼고 센다.",
+    "시가총액 = 기준 종가(수정 전 원주가) × 보통주 발행주식총수(DART 주식의 총수). 우선주는 빼고 센다. "
+    "1·3분기보고서는 주식총수를 비워 두는 회사가 많아, 비었으면 보통주 수가 있는 직전 보고서를 쓴다(shares.report). "
+    "그때는 KIS 수정주가 비율(shares.share_factor)로 그 뒤의 액면분할·무상증자를 맞춘다. 유상증자·소각은 다 반영되지 않는다.",
     "per_ttm 은 시가총액 ÷ 최근 4개 분기 지배주주순이익 합, pbr 은 시가총액 ÷ 최신 보고 기간 지배주주지분. 분모가 0 이하면 null.",
     "per_by_year 의 EPS 는 한국투자증권 리서치 추정(kis stock estimated-earnings)이지 컨센서스가 아니다. 실적 연도 PER 도 기준 종가로 다시 계산한 값이다.",
     "재무 수치는 dart financial-summary 와 같은 규칙(최신 정정본, 연결 우선)이다.",
@@ -1032,16 +1034,38 @@ def _ratio_if_positive(numerator: float | None, denominator: float | None) -> fl
     return numerator / denominator
 
 
-def _common_shares(rows: list[dict]) -> dict | None:
-    # 공시마다 라벨이 다르다: "보통주", "보통주식\n(의결권 있는주식)" 등.
-    common = next((row for row in rows if str(row.get("se") or "").strip().startswith("보통주")), None)
-    if common is None:
-        return None
-    return {
-        "issued": statements.won(common.get("istc_totqy")),
-        "treasury": statements.won(common.get("tesstk_co")),
-        "outstanding": statements.won(common.get("distb_stock_co")),
-    }
+def _price_factor(kis, stock_code: str, day: str) -> float:
+    """Adjusted ÷ raw close of the last bar on or before `day`; 1.0 without a bar."""
+    raw, adjusted = (
+        fetch_kis_daily_series(kis, stock_code, count=1, end_date=day, adjusted=flag).candles for flag in (False, True)
+    )
+    if not raw or not adjusted or not raw[-1].close or not adjusted[-1].close:
+        return 1.0
+    return adjusted[-1].close / raw[-1].close
+
+
+def _shares_at_close(
+    kis, dart, stock_code: str, corp_code: str, reports: list, as_of: str
+) -> tuple[dict | None, float | None, int]:
+    """(shares block for the response, issued shares on the as_of price base, calls).
+
+    When the latest report leaves the count blank an older one is used, and a split or bonus issue since
+    then would put it on another base than the close. Only then the count is rescaled by the KIS adjusted price.
+    """
+    newest_first = sorted(reports, key=lambda r: r.order, reverse=True)
+    shares, report, calls = dart_handlers.latest_common_shares(
+        dart, corp_code, as_of, [(r.year, r.reprt_code) for r in newest_first]
+    )
+    if shares is None or report is None:
+        return None, None, calls
+    year, reprt_code = report["bsns_year"], report["reprt_code"]
+    factor = 1.0
+    if (int(year), reprt_code) != (newest_first[0].year, newest_first[0].reprt_code):
+        period_end = f"{year}{_PERIOD_END[reprt_code].replace('-', '')}"
+        factor = _price_factor(kis, stock_code, as_of) / _price_factor(kis, stock_code, period_end)
+        calls += 4
+    block = {**shares, "report": f"{year}-{reprt_code}", "share_factor": factor}
+    return block, shares["issued"] * factor, calls
 
 
 @rpc_method(
@@ -1049,9 +1073,9 @@ def _common_shares(rows: list[dict]) -> dict | None:
     description=(
         "Value a stock at a reference close: market cap, TTM PER, PBR, and PER on each year of the KIS "
         "research estimate (periods ending in E are estimates). Combines the KIS close (unadjusted, as of a "
-        "date), the DART common share count of the latest periodic report, and dart financial-summary's "
+        "date), the DART common share count of the newest periodic report that states one, and dart financial-summary's "
         "quarters. Needs corp_code as well as stock_code. About 11 calls (1 KIS price, 8+1 DART, 1 KIS "
-        "estimate); call once per stock and reuse."
+        "estimate), up to about 6 more when recent reports leave the share count blank; call once per stock and reuse."
     ),
     parameters={
         "type": "object",
@@ -1103,18 +1127,12 @@ def handle_kis_stock_valuation(params: dict, session) -> dict:
             hint="Check the corp_code with dart company-overview; it must belong to the same company as stock_code.",
         )
     latest_report = max(reports, key=lambda r: r.order)
-    share_rows = dart_handlers.dart_rows(
-        dart.periodic_report_key_information.get_total_number_of_shares(
-            corp_code=corp_code, bsns_year=str(latest_report.year), reprt_code=latest_report.reprt_code
-        )
-    )
-    shares = _common_shares(share_rows)
-    issued = shares["issued"] if shares else None
+    shares, issued_at_close, share_calls = _shares_at_close(kis, dart, stock_code, corp_code, reports, as_of)
 
     quarter_list = statements.quarters(reports)
     ttm_net_income = statements.trailing(quarter_list, "net_income_owners")
     equity_owners = statements.latest(latest_report)["equity_owners"]
-    market_cap = None if issued is None else close * issued
+    market_cap = None if issued_at_close is None else close * issued_at_close
 
     estimate = kis.domestic_stock_info.get_estimated_earnings(stock_code)
     periods = [row.get("dt") for row in _estimate_rows(extract_output(estimate, "output4"))]
@@ -1142,7 +1160,7 @@ def handle_kis_stock_valuation(params: dict, session) -> dict:
         "corp_code": corp_code,
         "as_of": as_of,
         "price": {"close": close, "date": last.timestamp[:8], "adjusted": False},
-        "shares": {**shares, "report": f"{latest_report.year}-{latest_report.reprt_code}"} if shares else None,
+        "shares": shares,
         "statement_basis": basis,
         "unit": "억원",
         "market_cap": None if market_cap is None else market_cap / eok,
@@ -1151,7 +1169,7 @@ def handle_kis_stock_valuation(params: dict, session) -> dict:
         "per_ttm": _ratio_if_positive(market_cap, ttm_net_income),
         "pbr": _ratio_if_positive(market_cap, equity_owners),
         "per_by_year": per_by_year,
-        "calls": 1 + dart_calls + 1 + 1,
+        "calls": 1 + dart_calls + share_calls + 1,
         "notes": list(_VALUATION_NOTES),
     }
 
@@ -1175,7 +1193,7 @@ _CORP_AA_3Y_ITEM = "010300000"
 _IMPLIED_EXPECTATIONS_NOTES = (
     "계산값이다 — 추천·라벨(싸다/비싸다)을 내지 않는다. RIM·역DCF 는 가정(ERP, 베타, 페이드·구간 연수, 배당성향, "
     "재투자율, 터미널 성장률)에 민감하다. assumptions 에 쓴 값과 출처를 바꾸면 결과가 바뀐다.",
-    "시가총액 = kis stock valuation 과 같은 식(기준 종가 × DART 보통주 발행주식총수, 우선주 제외).",
+    "시가총액 = kis stock valuation 과 같은 식(기준 종가 × DART 보통주 발행주식총수, 우선주 제외). 주식수의 출처 보고서는 shares.report.",
     "RIM: B0 은 DART 최신 지배기업지분(연결 우선). 1년차 ROE 가 fade_years 년에 걸쳐 자기자본비용으로 선형 수렴하고, "
     "그 뒤는 초과 ROE 가 정확히 0 이라고 가정한다(별도 터미널 값 없음). 장부가는 배당성향만큼만 유보해 성장한다.",
     "역DCF: EV = 시가총액 + DART 차입금(최신 보고 기준, 계정 합산 기준은 borrowings_basis) − 현금. 차입금·현금을 못 읽으면 "
@@ -1403,13 +1421,7 @@ def handle_kis_implied_expectations(params: dict, session) -> dict:  # noqa: PLR
     annual_report = max(annual_reports, key=lambda r: r.year) if annual_reports else None
     annual_years = statements.annual(annual_report) if annual_report else []
 
-    share_rows = dart_handlers.dart_rows(
-        dart.periodic_report_key_information.get_total_number_of_shares(
-            corp_code=corp_code, bsns_year=str(latest_report.year), reprt_code=latest_report.reprt_code
-        )
-    )
-    shares = _common_shares(share_rows)
-    issued = shares["issued"] if shares else None
+    shares, issued_at_close, share_calls = _shares_at_close(kis, dart, stock_code, corp_code, reports, as_of)
 
     quarter_list = statements.quarters(reports)
     latest_figures = statements.latest(latest_report)
@@ -1421,7 +1433,7 @@ def handle_kis_implied_expectations(params: dict, session) -> dict:  # noqa: PLR
     ttm_revenue = statements.trailing(quarter_list, "revenue")
     ttm_operating_income = statements.trailing(quarter_list, "operating_income")
 
-    market_cap = None if issued is None else close * issued
+    market_cap = None if issued_at_close is None else close * issued_at_close
     ev_target = _enterprise_value(market_cap, borrowings, cash)
     operating_margin = None if not ttm_revenue or ttm_operating_income is None else ttm_operating_income / ttm_revenue
 
@@ -1556,6 +1568,7 @@ def handle_kis_implied_expectations(params: dict, session) -> dict:  # noqa: PLR
         "corp_code": corp_code,
         "as_of": as_of,
         "price": {"close": close, "date": last.timestamp[:8], "adjusted": False},
+        "shares": shares,
         "statement_basis": basis,
         "unit": "억원",
         "market_cap": market_cap_eok,
@@ -1614,7 +1627,7 @@ def handle_kis_implied_expectations(params: dict, session) -> dict:  # noqa: PLR
             "terminal_growth": terminal_growth_pct,
             "sales_to_capital": sales_to_capital,
         },
-        "calls": 2 + dart_calls + 1 + 2,
+        "calls": 2 + dart_calls + share_calls + 2,
         "notes": list(_IMPLIED_EXPECTATIONS_NOTES),
     }
 
@@ -1633,7 +1646,7 @@ _VALUATION_BAND_NOTES = (
     "같은 잣대의 비교다. 결산월이 다른 종목은 기간이 어긋날 수 있다.",
     "EPS·BPS 는 cache financials(fnlttMultiAcnt, 지배/비지배 구분 없음) 대신 종목별 전체 재무제표를 "
     "연도마다 직접 불러 계산한다(지배주주순이익·지배기업지분 ÷ share_base.base_shares, 우선주 제외). "
-    "base_shares 는 as_of 까지 공시된 가장 최근 정기보고서의 보통주 발행주식총수를 수정주가 기준으로 맞춘 값이고 "
+    "base_shares 는 as_of 까지 공시되고 보통주 수가 적힌 가장 최근 정기보고서의 보통주 발행주식총수를 수정주가 기준으로 맞춘 값이고 "
     "모든 연도에 같이 쓴다 — 그 해 주식수로 나누면 무상증자·액면분할 뒤 다음 사업보고서까지 배수가 끊긴다"
     "(2026-11-08 194370). 유상증자·CB 전환으로 주식수가 실제로 늘어난 종목은 과거 배수가 조금 낮게 나온다. "
     "결정 2026-11-04, 2026-11-08 주식수 기준 변경.",
@@ -1654,30 +1667,6 @@ def _factor_on(priced: list[dict], day: str) -> float:
     before = [bar for bar in priced if bar["date"] <= day]
     bar = before[-1] if before else priced[0]
     return bar["adj_factor"] or 1.0
-
-
-def _share_count_as_of(dart, corp_code: str, as_of: str) -> tuple[float | None, dict | None, int]:
-    """(issued common shares, report, calls) from the latest periodic report received by `as_of`.
-
-    Tries this year's and last year's reports, newest period first; a report filed after `as_of` is skipped.
-    """
-    year = int(as_of[:4])
-    calls = 0
-    for bsns_year in (year, year - 1):
-        for reprt_code in ("11011", "11014", "11012", "11013"):  # newest period first
-            rows = dart_handlers.dart_rows(
-                dart.periodic_report_key_information.get_total_number_of_shares(
-                    corp_code=corp_code, bsns_year=str(bsns_year), reprt_code=reprt_code
-                )
-            )
-            calls += 1
-            rcept_no = str(rows[0].get("rcept_no") or "") if rows else ""
-            if not rcept_no or rcept_no[:8] > as_of:
-                continue
-            shares = _common_shares(rows)
-            report = {"bsns_year": str(bsns_year), "reprt_code": reprt_code, "rcept_no": rcept_no}
-            return (shares["issued"] if shares else None), report, calls
-    return None, None, calls
 
 
 def _fetch_band_annual_reports(dart, corp_code: str, years: list[int], as_of: str) -> tuple[str | None, list, int]:
@@ -1781,7 +1770,8 @@ def handle_kis_stock_valuation_band(params: dict, session) -> dict:
     # Adjusted prices sit on the share base after the latest corporate action in the cache. The share count is as
     # of the report's period end, so dividing by that day's factor puts it on the adjusted base — a bonus issue
     # between the period end and as_of is then still counted.
-    issued, share_report, share_calls = _share_count_as_of(dart, corp_code, as_of)
+    shares, share_report, share_calls = dart_handlers.latest_common_shares(dart, corp_code, as_of)
+    issued = shares["issued"] if shares else None
     dart_calls += share_calls
     last_factor = priced[-1]["adj_factor"] or 1.0
     share_factor = (
@@ -1847,7 +1837,7 @@ def handle_kis_stock_valuation_band(params: dict, session) -> dict:
 
 _INVESTOR_METRICS_NOTES = (
     "계산값이다 — 추천·라벨(싸다/비싸다)을 내지 않는다. 시가총액 = kis stock valuation 과 같은 식(기준 "
-    "종가 × DART 보통주 발행주식총수, 우선주 제외).",
+    "종가 × DART 보통주 발행주식총수, 우선주 제외). 주식수의 출처 보고서는 shares.report.",
     "fcf_yield·owner_earnings·shareholder_yield 는 최신 사업보고서(annual report)의 1개년(annual 의 "
     "마지막 해) 현금흐름표 기준이다 — 최신 분기가 그 이후면 그만큼 뒤처진다. statements.py 는 분기 "
     "현금흐름을 연환산하지 않는다(YTD 뿐). ev_ebit·earnings_yield·PEG 의 PER 은 직전 4개 분기 합산(TTM) "
@@ -1931,20 +1921,13 @@ def handle_kis_investor_metrics(params: dict, session) -> dict:  # noqa: PLR0914
     annual_report = max(annual_reports, key=lambda r: r.year) if annual_reports else None
     annual_years = statements.annual(annual_report) if annual_report else []
 
-    share_rows = dart_handlers.dart_rows(
-        dart.periodic_report_key_information.get_total_number_of_shares(
-            corp_code=corp_code, bsns_year=str(latest_report.year), reprt_code=latest_report.reprt_code
-        )
-    )
-    dart_calls += 1
-    shares = _common_shares(share_rows)
-    issued = shares["issued"] if shares else None
+    shares, issued_at_close, share_calls = _shares_at_close(kis, dart, stock_code, corp_code, reports, as_of)
 
     quarter_list = statements.quarters(reports)
     latest_figures = statements.latest(latest_report)
     eok = statements.EOK
 
-    market_cap = None if issued is None else close * issued
+    market_cap = None if issued_at_close is None else close * issued_at_close
     borrowings = latest_figures["borrowings"]
     cash = latest_figures["cash"]
     ev = _enterprise_value(market_cap, borrowings, cash)
@@ -2001,10 +1984,10 @@ def handle_kis_investor_metrics(params: dict, session) -> dict:  # noqa: PLR0914
     altman_z_result = quality.altman_z(latest_fy, market_cap) if latest_fy else quality.altman_z({}, market_cap)
 
     # DART 3년 EPS CAGR: 최신 사업보고서의 당기(latest_fy)·전전기(oldest_fy) 지배주주순이익을 그 사업연도
-    # 말 보통주 발행주식수로 나눈다. 최신 연도는 위에서 받은 issued 를 그대로 쓰고, 2개년 전은 그 해의
+    # 말 보통주 발행주식수로 나눈다. 최신 연도는 위에서 받은 shares["issued"] 를 그대로 쓰고, 2개년 전은 그 해의
     # 사업보고서(reprt_code 11011)를 따로 한 번 더 부른다.
     dart_eps_cagr_result: dict
-    if oldest_fy is None or latest_fy is None or issued is None:
+    if oldest_fy is None or latest_fy is None or shares is None:
         dart_eps_cagr_result = investor_metrics.eps_cagr(None, None, None)
     else:
         try:
@@ -2019,14 +2002,15 @@ def handle_kis_investor_metrics(params: dict, session) -> dict:  # noqa: PLR0914
         else:
             oldest_shares_error = None
         dart_calls += 1
-        oldest_shares = _common_shares(oldest_share_rows)
+        oldest_shares = dart_handlers.common_shares(oldest_share_rows)
         oldest_issued = oldest_shares["issued"] if oldest_shares else None
         eps_oldest = (
             None
             if oldest_issued is None or oldest_fy.get("net_income_owners") is None
             else oldest_fy["net_income_owners"] / oldest_issued
         )
-        eps_latest = None if latest_fy.get("net_income_owners") is None else latest_fy["net_income_owners"] / issued
+        latest_income = latest_fy.get("net_income_owners")
+        eps_latest = None if latest_income is None else latest_income / shares["issued"]
         years = latest_fy["year"] - oldest_fy["year"]
         dart_eps_cagr_result = investor_metrics.eps_cagr(eps_oldest, eps_latest, years)
         if dart_eps_cagr_result["value"] is None and oldest_issued is None:
@@ -2052,7 +2036,7 @@ def handle_kis_investor_metrics(params: dict, session) -> dict:  # noqa: PLR0914
         "corp_code": corp_code,
         "as_of": as_of,
         "price": {"close": close, "date": last.timestamp[:8], "adjusted": False},
-        "shares": {**shares, "report": f"{latest_report.year}-{latest_report.reprt_code}"} if shares else None,
+        "shares": shares,
         "statement_basis": basis,
         "unit": "억원",
         "market_cap": None if market_cap is None else market_cap / eok,
@@ -2067,7 +2051,7 @@ def handle_kis_investor_metrics(params: dict, session) -> dict:  # noqa: PLR0914
         "peg": {"dart_3y_eps_cagr": peg_dart, "kis_estimated_eps_growth": peg_kis},
         "shareholder_yield": shareholder_yield_result,
         "altman_z": altman_z_result,
-        "calls": 1 + dart_calls + 1,
+        "calls": 1 + dart_calls + share_calls + 1,
         "notes": list(_INVESTOR_METRICS_NOTES),
     }
 

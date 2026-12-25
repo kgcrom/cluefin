@@ -329,3 +329,17 @@ def test_valuation_band_counts_a_bonus_issue_after_the_share_reports_period_end(
     assert out["share_base"]["base_shares"] == 2_000_000
     # FY2024 EPS on 2,000,000 shares = 10,000; 2025-10 adjusted close 11,000 → 1.1 (not 0.55)
     assert out["per"]["current"] == pytest.approx(1.1)
+
+
+def test_valuation_band_skips_a_report_that_leaves_the_share_count_blank(cache_conn) -> None:
+    blank = [{"se": "합계", "istc_totqy": "-", "rcept_no": "20251114000001"}]
+    session = _Session(
+        _Dart(_statements(), [], shares_by_report={("2025", "11014"): blank, ("2024", "11011"): list(SHARES)})
+    )
+
+    out = handlers.handle_kis_stock_valuation_band(
+        {"stock_code": "000001", "corp_code": "00000001", "as_of": "20251231", "years": 2}, session
+    )
+
+    assert (out["share_base"]["report"]["bsns_year"], out["share_base"]["report"]["reprt_code"]) == ("2024", "11011")
+    assert out["share_base"]["base_shares"] == 1_000_000

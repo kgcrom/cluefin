@@ -139,6 +139,10 @@ CLI 가 말해 주지 않는 것만 적는다.
   `_BrokerSession` creates clients per broker on demand; each broker still runs its own credentials check, so a
   missing DART key fails with exit 3 only when the command reaches DART. Market cap uses **issued** common shares
   (KRX convention, treasury included); preferred shares are ignored.
+- **Share counts go through `dart.latest_common_shares`**, never a single `share-count` call: many filers leave the table
+  blank in Q1/Q3 reports (28 of 40 large caps for 2026 Q3), so it walks back to the last report that states one. When
+  that is older than the latest statements, the three live commands rescale it by the KIS adjusted/raw price ratio
+  (`shares.share_factor`) so a split in between does not shift the market cap.
 - `kis stock valuation-band` divides every year by **one** common share count — the latest periodic report filed by
   `as_of`, divided by the `adj_factor` on that report's period end (`share_base`). Dividing each year by its own
   count halved PER for a year after a bonus issue or split (post-action price ÷ pre-action EPS; 2026-11-08). The
@@ -428,7 +432,7 @@ CLI 가 말해 주지 않는 것만 적는다.
 - `dilution-watch` 는 `major-event` 를 종류별로 한 번씩 불러 `dilution.normalize_row` 로 공통 필드에 맞춘다(범위 결정
   2026-11-04). **자사주 소각**은 주요사항보고서가 아니라 정기보고서 `report-item treasury-stock` 이라 범위 밖이고 응답
   `not_covered` 에 적는다 — 조용히 빠뜨리지 않는다. 교환사채 모델에는 리픽싱 필드 자체가 없어 `refixing_floor` 는 CB·BW 만
-  있다. `pct_of_shares` 분모는 `end_de` 이전에 접수된 가장 가까운 정기보고서의 보통주 발행주식총수이고, 못 찾으면(신규 상장 등)
+  있다. `pct_of_shares` 분모는 `end_de` 이전에 접수되고 보통주 수가 적힌 가장 최근 정기보고서의 발행주식총수이고, 못 찾으면(신규 상장 등)
   비율이 `null` 이다. `major-event` 와 달리 기간을 생략하면 최근 3년이다 — 한 번에 여러 번 부르는 명령이라 매번 날짜를 쓰게 하지
   않는다. 여러 번 부르는 핸들러라 `test_dart_handlers_unit.py` 의 `_PARSING_HANDLERS` 로 한 번 호출 검사에서 뺐다.
 
