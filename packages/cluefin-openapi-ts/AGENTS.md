@@ -28,7 +28,8 @@ What is checked and what is not:
 - **Not checked**: ECOS, token cache files, nhplug body codes, KIS/Kiwoom scalar types. Mirror these by eye.
 
 - `npm run generate:metadata` regex-parses `packages/cluefin-openapi`'s Python source into the KIS/Kiwoom/nhplug
-  metadata and the DART metadata **and Zod schemas**. Re-run it when Python endpoints change, or the TS side goes stale and CI fails on the leftover diff.
+  metadata and the DART metadata **and Zod schemas**. Re-run it when Python endpoints change, or the TS side goes stale
+  and CI fails on the leftover diff.
   - It chains `npm run format`: raw `JSON.stringify` output doesn't match Biome's quoting, so without it every
     metadata file shows up in the diff.
   - A Python param is required when it has no default, even if typed `X | None`.
