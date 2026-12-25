@@ -1,0 +1,8 @@
+{
+  // src 와 dist 선언을 함께 읽으므로 소비자 설정과 섞지 않는다.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": ["node"]
+  },
+  "include": ["barrels.ts"]
+}

@@ -14,12 +14,15 @@ import { silentLogger } from '../../src/core/logger';
 import type { DartEndpointDefinition } from '../../src/core/types';
 import { DartClient } from '../../src/dart/client';
 import { DartDomainBase } from '../../src/dart/domain-base';
+import { useInstantTimers } from '../_helpers/instant-timers';
 import { buildZip } from '../_helpers/zip-builder';
 
 interface FetchCall {
   url: string;
   init: RequestInit;
 }
+
+useInstantTimers();
 
 const createFetchMock = (responder: (call: FetchCall, index: number) => Response) => {
   const calls: FetchCall[] = [];
