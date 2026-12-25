@@ -273,10 +273,8 @@ TS `src/<broker>/token-cache.ts` and `core/token-file.ts`.
   version itself** from the value in `pyproject.toml`, runs the unit tests, builds, publishes to PyPI (Trusted
   Publishing, environment `development`), then commits `release(openapi): vX.Y.Z`, tags `cluefin-openapi/vX.Y.Z`,
   pushes `main` and starts CI. It checks `uv lock --check` before bumping, so the lock must already be current.
-- So **don't bump the version in a PR** — the workflow bumps on top of it. As of 2026-11-15 `pyproject.toml` says
-  1.1.0 (bumped by hand with the KIS endpoint removal) while the last release and tag are `cluefin-openapi/v1.0.0`:
-  the next dispatch would publish 1.1.1, 1.2.0 or 2.0.0, and 1.1.0 would never exist on PyPI. To ship that change as
-  1.1.0, set `pyproject.toml` and `uv.lock` back to 1.0.0 first and dispatch `minor`.
+- So **don't bump the version in a PR** — the workflow bumps on top of it. 1.1.0 is on PyPI but was uploaded by hand
+  from `a38d102` (2026-11-08), so it has no release commit or tag: compare against that commit, not `v1.0.0`.
 - PyPI upload comes before the commit and tag push. Don't merge into `main` while the workflow runs: a rejected
   push leaves a published version with no release commit or tag.
 - README.md is the PyPI long description: no repo-relative links, and every example must run after
