@@ -53,6 +53,11 @@ declare const kiwoom: KiwoomClient;
 export const kiwoomChart = kiwoom.domesticChart;
 export const kiwoomStockInfo = kiwoom.domesticStockInfo;
 
+// 응답 타입을 따로 선언하지 않은 도메인의 body 는 `never` 가 아니라 레코드여야 필드를 읽을 수 있다.
+declare const kisHttp: KisHttpClient;
+export const kisOutput = async (): Promise<unknown> =>
+  (await kisHttp.domesticBasicQuote.getStockCurrentPrice({})).body.output;
+
 declare const kisSocket: KisSocketClient;
 export const kisSocketEnv: 'prod' | 'dev' = kisSocket.env;
 
